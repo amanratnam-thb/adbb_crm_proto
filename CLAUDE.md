@@ -40,7 +40,7 @@ Deep links (they match the design artboards):
 | `src/callLogs.js`, `src/CallLogs.jsx` | Call log sample data, the Call Logs list and the call details page. |
 | `src/BulkUpload.jsx` | Bulk Upload for Cord Blood Operations: template columns, file checks and record creation. |
 | `src/contacts.js`, `src/CreateContact.jsx` | Shared contacts (patients) list and the Create Contact modal. |
-| `src/bdForms.jsx` | Business Development create forms. |
+| `src/bdForms.jsx`, `src/DealDetail.jsx` | Business Development create forms, and the deal details page. |
 | `src/form.jsx` | Form fields shared by the create modals: `Field`, `Pick`, `PhoneField`. |
 | `src/ui.jsx` | In-app dropdowns (`Select`, `MultiSelect`), the More Filters panel, the workspace switcher and icons. Never use OS-native `<select>` menus. |
 | `src/styles.css` | Shared classes (chips, pills, tables, tabs, journey strip, modal). Most other styling is inline. |
@@ -138,19 +138,22 @@ Left nav order (`CBO_NAV` in `logic.js`): Call Logs, Leads, Enrollments, Tasks, 
 
 ## Business Development workspace
 
-Switch workspace in the sidebar, or open `/?ws=bd&mod=accounts` (also `leads`, `deals`, `contacts`, `visits`, `tasks`, `referral`). Add `&modal=create` to open that module's create form.
+Switch workspace in the sidebar, or open `/?ws=bd&mod=accounts` (also `leads`, `deals`, `contacts`, `activity`, `tasks`, `referral`). Add `&modal=create` to open that module's create form.
 
 - `src/bd.jsx`: one generic `ListPage` driven by a config per module (`MODULES`): columns, status tabs, search fields, date-range field, More Filters fields and CSV report columns. Add a column or filter there, not in `template.jsx`.
-- `src/bdData.js`: fictional, seeded sample data (31 accounts, 57 contacts, 46 B2B leads, 38 deals, 44 visits, 45 tasks, 64 referral leads). Values in AED, regions are UAE emirates. The logged-in user is `ME` (Maryam Al Blooshi); `TEAM` drives the My / Team / All toggle.
+- `src/bdData.js`: fictional, seeded sample data (31 accounts, 57 contacts, 46 B2B leads, 38 deals, 44 activities, 45 tasks, 64 referral leads). Deals are in USD or AED, regions are UAE emirates. The logged-in user is `ME` (Maryam Al Blooshi); `TEAM` drives the My / Team / All toggle.
 - Every list page has: My / Team / All toggle, status tabs with counts, search, ID search, date-range presets, More Filters, Download report (CSV), sortable columns and pagination.
-- Row links show a toast: detail pages are not designed yet. Referral leads can't be created here: the list has no create button.
-- Create forms (`src/bdForms.jsx`): Account, Contact, Lead, Deal, Visit, Task, based on reference screenshots and adapted for the UAE (AED, Emirate, P.O. Box). `useForm` holds the draft, errors and field builders; `Shell` is the modal frame. Saving adds the record to the top of its list in `bdData.js`.
-- Contact, deal and visit pickers only list records of the chosen account, and clear when it changes. Create contact next to a contact picker adds one to that account and selects it. A contact can have several accounts (`accounts`).
+- Deals open a details page. Other row links show a toast: their pages are not designed yet. Referral leads can't be created here: the list has no create button.
+- Create forms (`src/bdForms.jsx`): Account, Contact, Lead, Deal, Activity, Task, based on reference screenshots and adapted for the UAE (AED, Emirate, P.O. Box). `useForm` holds the draft, errors and field builders; `Shell` is the modal frame. Saving adds the record to the top of its list in `bdData.js`.
+- Contact, deal and activity pickers only list records of the chosen account, and clear when it changes. Create contact next to a contact picker adds one to that account and selects it. A contact can have several accounts (`accounts`).
 - Create Account ends with Location search (`src/LocationPicker.jsx`): Leaflet map with OpenStreetMap tiles (needs internet). Search uses a fixed list of UAE areas and fills Area, Emirate and City; clicking the map or dragging the pin only sets the coordinates (`geo`).
-- Account names must be unique, since records link by account name. Deal stage suggests the win probability until it is typed by hand.
-- New Lead, New Deal and New Visit in the header open the form (`newBd` in `logic.js`). Create visit on an account row pre-fills the account.
-- Check out on an open visit opens the Check Out modal (`BdCheckoutForm`): time (not before check-in), outcome, location, next action, all required. It moves the visit to its outcome tab; the next action is only in the report so far.
-- Check-in and check-out locations are simulated from the account's area.
+- Account names must be unique, since records link by account name.
+- Deals: values are in `bdData.js`. Stages `STAGES` (Qualification, Preparation, Submission & Negotiation, Contracting, Closed), sub-statuses `SUB_STATUS` (Won and Lost only when the stage is Closed, see `subsFor()`; leaving Closed clears them), types `DEAL_TYPES` (locked after creation), `UNITS`, `CURRENCIES` (USD default; the other options are assumptions). `probOf()` suggests the win probability until it is typed by hand. Changing the currency never converts amounts. A deal counts as open until its stage is Closed.
+- Deal details (`src/DealDetail.jsx`, `/?ws=bd&mod=deals&deal=B2BD-00114`): stage and sub-status large in the header with the progress path, then Account, Deal Information, Audit Trail and the Update Deal panel (stage, sub-status, operating unit, currency, value, win probability, expected close, assignee, attachments).
+- New Lead, New Deal and New Activity in the header open the form (`newBd` in `logic.js`). Create activity on an account row pre-fills the account.
+- Activity was called Visits; the code still says `visits`. Types are `ACTIVITY_TYPES` in `bdData.js`, shown in the first column of the list.
+- Check out on an open activity opens the Check Out modal (`BdCheckoutForm`): time (not before check-in), outcome, location, probability of conversion to business (0 to 100), remarks and next action, all required. It moves the activity to its outcome tab; remarks and next action are only in the report so far.
+- Check-in and check-out locations are simulated from the account's area. They are kept for every activity type, including Teams Meeting, Email and Call (decided).
 
 ## Open questions for the product owner
 
@@ -168,3 +171,4 @@ Switch workspace in the sidebar, or open `/?ws=bd&mod=accounts` (also `leads`, `
 12. Call dispositions, the Trace tab events and the upload template columns are assumptions: confirm with ADBB.
 13. Business Development forms: picklists not visible in the references (data quality, role type, relationship strength, contact status, frequency of visit) are assumptions.
 14. Account location search: choose the map and geocoding service. The prototype uses OpenStreetMap tiles and a fixed list of UAE areas.
+15. Deals: which currencies are needed besides USD?

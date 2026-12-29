@@ -378,7 +378,8 @@ class Component extends DCLogic {
     var say = function (msg) { self.setState({ toast: { msg: msg } }); clearTimeout(self._tt); self._tt = setTimeout(function () { self.setState({ toast: null }); }, 3000); };
 
     var ws = st.ws || this.props.startWs || 'cbo', isCbo = ws === 'cbo';
-    var bdMod = st.bdMod || (['leads', 'deals', 'contacts', 'visits', 'tasks', 'referral'].indexOf(this.props.startMod) >= 0 ? this.props.startMod : 'accounts');
+    var startMod = this.props.startMod === 'activity' ? 'visits' : this.props.startMod;
+    var bdMod = st.bdMod || (['leads', 'deals', 'contacts', 'visits', 'tasks', 'referral'].indexOf(startMod) >= 0 ? startMod : 'accounts');
     var opts = function (rows, k) { return uniq(rows.map(function (l) { return l[k]; })); };
     var subAll = [].concat.apply([], Object.keys(SUBS).map(function (k) { return SUBS[k]; }));
     var leadFilterFields = [
@@ -438,8 +439,9 @@ class Component extends DCLogic {
       isTasks: isCbo && screen === 'tasks',
       workspaces: WORKSPACES, ws: ws, isCbo: isCbo, wsName: WORKSPACES.filter(function (w) { return w.id === ws; })[0].name,
       setWs: function (id) { self.setState({ ws: id, screen: 'leads', bk: { open: false } }); },
-      isBd: ws === 'bd', bdMod: bdMod, setBdMod: function (m) { self.setState({ bdMod: m, bdNew: null }); },
-      bdNew: st.bdNew !== undefined ? st.bdNew : (this.props.startModal === 'create' ? { m: bdMod, n: 1 } : null), newBd: function (m) { self.setState({ bdMod: m, bdNew: { m: m, n: Date.now() } }); },
+      isBd: ws === 'bd', bdMod: bdMod, setBdMod: function (m) { self.setState({ bdMod: m, bdNew: null, bdDeal: '' }); },
+      bdNew: st.bdNew !== undefined ? st.bdNew : (this.props.startModal === 'create' ? { m: bdMod, n: 1 } : null), newBd: function (m) { self.setState({ bdMod: m, bdNew: { m: m, n: Date.now() }, bdDeal: '' }); },
+      bdDeal: bdMod !== 'deals' ? '' : (st.bdDeal !== undefined ? st.bdDeal : this.props.startDeal || ''), openDeal: function (id) { self.setState({ bdDeal: id }); window.scrollTo(0, 0); },
       navC: !!st.navC, toggleNav: function () { self.setState({ navC: !st.navC }); },
       lChips: lChips, leadFilterFields: leadFilterFields, lf: lf, setLf: function (f) { self.setState({ lf: f , lp: Object.assign({}, st.lp, { page: 1 }) }); },
       enrFilterFields: enrFilterFields, ef: ef, setEf: function (f) { self.setState({ ef: f , ep: Object.assign({}, st.ep, { page: 1 }) }); },

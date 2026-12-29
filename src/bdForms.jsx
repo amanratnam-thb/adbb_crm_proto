@@ -1,4 +1,4 @@
-// Create forms for the Business Development workspace: Account, Contact, Lead, Deal, Visit, Task.
+// Create forms for the Business Development workspace: Account, Contact, Lead, Deal, Activity, Task.
 // Each form saves its record at the top of its list in bdData.js, then calls onCreate(message, record).
 // `preset` pre-fills a form, for example { account: 'Al Bateen Women’s Hospital' }.
 import React, { useEffect, useRef, useState } from 'react';
@@ -9,7 +9,7 @@ import LocationPicker from './LocationPicker.jsx';
 import { localDigits, maskPhone } from './phone.js';
 import { CITY } from './contacts.js';
 import {
-  ME, TODAY, ASSIGNEES, REGIONS, STAGES, PROB, SERVICE_LINES, SPECIALITY, fmtD, fmtDT,
+  ME, TODAY, ASSIGNEES, REGIONS, STAGES, subsFor, DEAL_TYPES, CURRENCIES, UNITS, probOf, toUsd, SERVICE_LINES, SPECIALITY, ACTIVITY_TYPES, fmtD, fmtDT,
   accounts, contacts, b2bLeads, deals, visits, tasks, contactsOf
 } from './bdData.js';
 
@@ -31,8 +31,6 @@ const LEAD_CHANNELS = ['Walk In', 'Tender RFP', 'Trade Show', 'Website', 'Referr
 const INTERESTS = ['Cord Blood Banking', 'Cord Tissue Banking', 'Public Donation', 'Corporate Benefit', 'Antenatal Education'];
 const LEAD_STATUS = ['New', 'Contacted', 'Qualified', 'Converted', 'Disqualified'];
 const PRIORITIES = ['High', 'Medium', 'Low'];
-const DEAL_TYPES = ['New Contract', 'Upsell', 'Cross Sell', 'Renewal'];
-const VISIT_TYPES = ['Intro', 'Follow Up', 'Doctor Visit', 'Demo', 'Contract Signing', 'CME Session', 'Complaint'];
 const OUTCOMES = ['Positive', 'Neutral', 'Negative'];
 const TASK_TYPES = ['Internal', 'Callback', 'Approval', 'Site Visit', 'Follow Up', 'Email', 'Contract Renewal'];
 const TASK_STATUS = ['Pending', 'In Progress', 'Done', 'Cancelled'];
@@ -50,11 +48,11 @@ const GEO = {
 // ---------- helpers ----------
 const nextId = (prefix, list) => prefix + String(list.reduce((m, r) => Math.max(m, +r.id.split('-')[1]), 0) + 1).padStart(5, '0');
 const now = () => new Date(TODAY);
-const day = (s, t) => (s ? new Date(s + 'T' + (t || '18:00')) : null);
+export const day = (s, t) => (s ? new Date(s + 'T' + (t || '18:00')) : null);
 const isoLocal = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 const digitsOnly = (s) => s.replace(/\D/g, '');
 const commas = (s) => (s ? Number(s).toLocaleString('en-US') : '');
-const pct = (s) => (s === '' || (/^\d{1,3}(\.\d{1,2})?$/.test(s) && +s <= 100) ? '' : 'Enter a number from 0 to 100');
+export const pct = (s) => (s === '' || (/^\d{1,3}(\.\d{1,2})?$/.test(s) && +s <= 100) ? '' : 'Enter a number from 0 to 100');
 const accNames = () => accounts.map((a) => a.name).sort((a, b) => a.localeCompare(b));
 const accOf = (name) => accounts.find((a) => a.name === name);
 const conOf = (id) => contacts.find((c) => c.id === id);
@@ -63,7 +61,7 @@ const visitOpts = (acc) => visits.filter((x) => x.account === acc).map((x) => ({
 
 // Draft state, error display and field builders shared by the forms.
 // check(d) returns { field: message }. onSet(next, key, value) can adjust other fields.
-function useForm(prefix, initial, check, onSet) {
+export function useForm(prefix, initial, check, onSet) {
   const [d, setD] = useState(initial);
   const [tried, setTried] = useState(false);
   const errs = check(d), bad = Object.keys(errs).filter((k) => errs[k]);
@@ -91,8 +89,8 @@ function useForm(prefix, initial, check, onSet) {
     multi: (k, label, options, ph) => wrap(k, label, {}, <MultiSelect label={label} options={options} value={d[k]} onChange={set(k)} ph={ph} />),
     area: (k, label, o = {}) => wrap(k, label, o, (
       <div className="ta-w">
-        <textarea id={id(k)} aria-invalid={isBad(k)} className={`in ta ${isBad(k) ? 'bad' : ''}`} maxLength={200} placeholder={label} value={d[k]} onChange={set(k)} />
-        <span aria-hidden="true">{d[k].length + '/200'}</span>
+        <textarea id={id(k)} aria-invalid={isBad(k)} className={`in ta ${isBad(k) ? 'bad' : ''}`} maxLength={o.max || 200} placeholder={o.ph || label} value={d[k]} onChange={set(k)} />
+        <span aria-hidden="true">{d[k].length + '/' + (o.max || 200)}</span>
       </div>
     )),
     toggle: (k, label, text) => wrap(k, label, {}, (
@@ -326,7 +324,7 @@ export function BdLeadForm({ preset, onClose, onCreate }) {
           {f.text('email', 'Email', { req: true, type: 'email' })}
           {f.pick('account', 'Linked account', accNames(), { req: true })}
           {contact}
-          {f.pick('visit', 'Linked visit', vis, { disabled: !vis.length, ph: vis.length ? undefined : depPh(d, 'visits') })}
+          {f.pick('visit', 'Linked activity', vis, { disabled: !vis.length, ph: vis.length ? undefined : depPh(d, 'activities') })}
         </Grid>
       </Sec>
       <Sec title="Lead classification">
@@ -356,15 +354,17 @@ export function BdLeadForm({ preset, onClose, onCreate }) {
 // ---------- deal ----------
 export function BdDealForm({ preset, onClose, onCreate }) {
   const f = useForm('bd', {
-    name: '', account: '', contact: '', type: '', stage: '', lines: [], value: '', close: '', term: '', prob: '', start: '', expiry: '', contractValue: '',
+    name: '', account: '', contact: '', type: '', stage: '', sub: '', unit: '', currency: 'USD', lines: [], value: '', close: '', term: '', prob: '', start: '', expiry: '', contractValue: '',
     assignee: ME, discount: '', approved: false, files: [], remarks: '', ...preset
   }, (d) => ({
-    name: d.name.trim() ? '' : 'Enter the deal name', account: d.account ? '' : 'Select an account', type: d.type ? '' : 'Select a deal type', stage: d.stage ? '' : 'Select a stage',
+    name: d.name.trim() ? '' : 'Enter the deal name', account: d.account ? '' : 'Select an account', type: d.type ? '' : 'Select a deal type', stage: d.stage ? '' : 'Select a deal stage',
+    sub: d.sub ? '' : 'Select a deal sub-status', unit: d.unit ? '' : 'Select an operating unit',
     prob: pct(d.prob), discount: pct(d.discount), expiry: d.start && d.expiry && d.expiry <= d.start ? 'Expiry must be after the start date' : ''
   }), (n, k, v, old) => {
     resetOn('contact')(n, k, v, old);
-    // The stage suggests a win probability until someone types their own.
-    if (k === 'stage' && (old.prob === '' || old.prob === String(PROB[old.stage]))) n.prob = String(PROB[v]);
+    if (k === 'stage' && !subsFor(v).includes(n.sub)) n.sub = '';
+    // Stage and sub-status suggest a win probability until someone types their own.
+    if ((k === 'stage' || k === 'sub') && (old.prob === '' || old.prob === probOf(old.stage, old.sub))) n.prob = probOf(n.stage, n.sub);
     return n;
   });
   const { d } = f, [contact, modal] = useContactPick(f, 'contact', 'Primary contact', false), num = (s) => (s === '' ? null : +s);
@@ -372,10 +372,10 @@ export function BdDealForm({ preset, onClose, onCreate }) {
     const c = conOf(d.contact);
     const r = Object.assign({}, d, {
       id: nextId('B2BD-', deals), name: d.name.trim(), contact: c ? c.name : '', value: num(d.value), contractValue: num(d.contractValue), prob: num(d.prob), discount: num(d.discount), term: num(d.term),
-      close: day(d.close), start: day(d.start), expiry: day(d.expiry), created: now()
+      close: day(d.close), start: day(d.start), expiry: day(d.expiry), created: now(), createdBy: ME, valueUsd: toUsd(d.currency, num(d.value)), files: d.files.map((x) => Object.assign({ on: fmtD(TODAY) }, x))
     });
     deals.unshift(r);
-    if (r.stage !== 'Won' && r.stage !== 'Lost') accOf(r.account).openDeals += 1;
+    if (r.stage !== 'Closed') accOf(r.account).openDeals += 1;
     onCreate('Deal ' + r.id + ' created for ' + r.account, r);
   };
   return (
@@ -385,22 +385,28 @@ export function BdDealForm({ preset, onClose, onCreate }) {
           {f.text('name', 'Deal name', { req: true, focus: true })}
           {f.pick('account', 'Account', accNames(), { req: true })}
         </Grid>
-        <Grid>
-          {contact}
-          {f.pick('type', 'Deal type', DEAL_TYPES, { req: true })}
-          {f.pick('stage', 'Stage', STAGES, { req: true })}
+        <Grid two>
+          {f.pick('stage', 'Deal stage', STAGES, { req: true })}
+          {f.pick('sub', 'Deal sub-status', subsFor(d.stage), { req: true })}
         </Grid>
+        <Grid>
+          {f.pick('type', 'Deal type', DEAL_TYPES, { req: true })}
+          {f.pick('unit', 'Operating unit', UNITS, { req: true })}
+          {contact}
+        </Grid>
+        {d.type ? <div className="fl-h" style={{ margin: '8px 0 14px' }}>{'The deal type can’t be changed after the deal is created.'}</div> : null}
         <Grid two>{f.multi('lines', 'Service lines covered', SERVICE_LINES, 'Select service lines covered')}</Grid>
       </Sec>
       <Sec title="Contract and commercials">
         <Grid>
-          {f.text('value', 'Deal value (AED)', { money: true, mode: 'numeric' })}
+          {f.pick('currency', 'Currency', CURRENCIES, { fixed: true })}
+          {f.text('value', 'Deal value (' + d.currency + ')', { money: true, mode: 'numeric' })}
+          {f.text('contractValue', 'Contract value (' + d.currency + ')', { money: true, mode: 'numeric' })}
           {f.text('close', 'Expected close date', { type: 'date' })}
           <Field id="bd-term" label="Term (months)"><input id="bd-term" className="in" style={{ paddingRight: '12px' }} inputMode="numeric" placeholder="Term (months)" value={d.term} onChange={(e) => f.set('term')(digitsOnly(e.target.value).slice(0, 3))} /></Field>
           {f.text('prob', 'Win probability %', { ph: '0 to 100', mode: 'decimal' })}
           {f.text('start', 'Contract start date', { type: 'date' })}
           {f.text('expiry', 'Contract expiry date', { type: 'date' })}
-          {f.text('contractValue', 'Contract value (AED)', { money: true, mode: 'numeric' })}
           {f.pick('assignee', 'Assignee', ASSIGNEES, { fixed: true })}
           {f.text('discount', 'Discount %', { mode: 'decimal' })}
           {f.toggle('approved', 'Discount approved?')}
@@ -412,8 +418,8 @@ export function BdDealForm({ preset, onClose, onCreate }) {
   );
 }
 
-// ---------- visit ----------
-// Locations are simulated: they follow the visit's account, so no device permission is asked for.
+// ---------- activity ----------
+// Locations are simulated: they follow the activity's account, so no device permission is asked for.
 const placeOf = (acc) => (acc ? acc.area + ', ' + acc.region : 'Al Bateen, Abu Dhabi City') + ', UAE';
 function LocationField({ label, place }) {
   const [busy, setBusy] = useState(false);
@@ -430,9 +436,9 @@ function LocationField({ label, place }) {
 }
 
 export function BdVisitForm({ preset, onClose, onCreate }) {
-  const f = useForm('bv', { account: '', contact: '', assignee: ME, second: [], type: 'Follow Up', deal: '', checkIn: isoLocal(TODAY), ...preset }, (d) => ({
+  const f = useForm('bv', { account: '', contact: '', assignee: ME, second: [], type: '', deal: '', checkIn: isoLocal(TODAY), ...preset }, (d) => ({
     account: d.account ? '' : 'Select an account', contact: d.contact ? '' : 'Select the contact met', assignee: d.assignee ? '' : 'Select an assignee',
-    type: d.type ? '' : 'Select a visit type', checkIn: d.checkIn ? '' : 'Enter the check-in time'
+    type: d.type ? '' : 'Select an activity type', checkIn: d.checkIn ? '' : 'Enter the check-in time'
   }), (n, k, v, old) => { if (k === 'assignee') n.second = n.second.filter((x) => x !== v); return resetOn('contact', 'deal')(n, k, v, old); });
   const { d } = f, [contact, modal] = useContactPick(f, 'contact', 'Contact met', true), dls = dealOpts(d.account), acc = accOf(d.account);
   const place = placeOf(acc);
@@ -442,14 +448,14 @@ export function BdVisitForm({ preset, onClose, onCreate }) {
     visits.unshift(r); onCreate('Checked in at ' + r.account + ' (' + r.id + ')', r);
   };
   return (
-    <Shell f={f} title="Create Visit" button="Check In" onClose={onClose} onSave={save} child={modal}>
-      <Sec title="Visit details">
+    <Shell f={f} title="Create Activity" button="Check In" onClose={onClose} onSave={save} child={modal}>
+      <Sec title="Activity details">
         <Grid>
+          {f.pick('type', 'Activity type', ACTIVITY_TYPES, { req: true })}
           {f.pick('account', 'Account', accNames(), { req: true })}
           {contact}
           {f.pick('assignee', 'Assignee', ASSIGNEES, { req: true })}
           {f.multi('second', 'Secondary assignee(s)', ASSIGNEES.filter((a) => a !== d.assignee), 'Select secondary assignees')}
-          {f.pick('type', 'Visit type', VISIT_TYPES, { req: true })}
           {f.pick('deal', 'Linked deal', dls, { disabled: !dls.length, ph: dls.length ? undefined : depPh(d, 'deals') })}
         </Grid>
       </Sec>
@@ -463,26 +469,37 @@ export function BdVisitForm({ preset, onClose, onCreate }) {
   );
 }
 
-// Opened from Check out in the visits list. Closes the given visit.
+// Opened from Check out in the activity list. Closes the given activity.
 export function BdCheckoutForm({ visit, onClose, onCreate }) {
-  const f = useForm('bo', { checkOut: isoLocal(visit.checkIn > TODAY ? visit.checkIn : TODAY), outcome: '', next: '' }, (d) => ({
+  const f = useForm('bo', { checkOut: isoLocal(visit.checkIn > TODAY ? visit.checkIn : TODAY), outcome: '', conversion: '', remarks: '', next: '' }, (d) => ({
     checkOut: !d.checkOut ? 'Enter the check-out time' : (d.checkOut < isoLocal(visit.checkIn) ? 'Check-out can’t be before the check-in, ' + fmtDT(visit.checkIn) : ''),
-    outcome: d.outcome ? '' : 'Select an outcome', next: d.next.trim() ? '' : 'Enter the next action'
+    outcome: d.outcome ? '' : 'Select an outcome', next: d.next.trim() ? '' : 'Enter the next action',
+    conversion: d.conversion === '' ? 'Enter a rating from 0 to 100' : pct(d.conversion), remarks: d.remarks.trim() ? '' : 'Enter a brief on the activity'
   }));
   const { d } = f, place = placeOf(accOf(visit.account));
   const save = () => {
-    Object.assign(visit, { checkOut: new Date(d.checkOut), outcome: d.outcome, outcomeTab: d.outcome, nextAction: d.next.trim(), checkOutLocation: place });
+    Object.assign(visit, { checkOut: new Date(d.checkOut), outcome: d.outcome, outcomeTab: d.outcome, conversion: +d.conversion, remarks: d.remarks.trim(), nextAction: d.next.trim(), checkOutLocation: place });
     onCreate('Checked out of ' + visit.account + ' (' + visit.id + ')', visit);
   };
   return (
     <Shell f={f} title="Check Out" onClose={onClose} onSave={save}>
       <section>
-        <div className="fl-h" style={{ marginBottom: '14px' }}>{visit.account + ' · ' + visit.id + ' · Checked in ' + fmtDT(visit.checkIn)}</div>
+        <div className="fl-h" style={{ marginBottom: '14px' }}>{visit.type + ' · ' + visit.account + ' · ' + visit.id + ' · Checked in ' + fmtDT(visit.checkIn)}</div>
         <Grid>
           {f.text('checkOut', 'Check-out at', { req: true, type: 'datetime-local' })}
           {f.pick('outcome', 'Outcome', OUTCOMES, { req: true })}
           <LocationField label="Check-out location" place={place} />
         </Grid>
+        <Grid two>
+          {f.wrap('conversion', 'Probability of conversion to business', { req: true }, (
+            <div className="rng">
+              <input type="range" min="0" max="100" step="5" aria-label="Probability of conversion slider" value={f.errs.conversion ? 0 : d.conversion} onChange={f.set('conversion')} style={{ '--v': (f.errs.conversion ? 0 : d.conversion) + '%' }} />
+              <input id={f.id('conversion')} className={`in ${f.isBad('conversion') ? 'bad' : ''}`} inputMode="numeric" autoComplete="off" placeholder="0 to 100" value={d.conversion} onChange={(e) => f.set('conversion')(digitsOnly(e.target.value).slice(0, 3))} />
+              <span>{'%'}</span>
+            </div>
+          ))}
+        </Grid>
+        {f.area('remarks', 'Remarks', { req: true, max: 500, ph: 'A brief on the activity: topic of discussion, services promoted' })}
         {f.area('next', 'Next action', { req: true })}
       </section>
     </Shell>
@@ -519,7 +536,7 @@ export function BdTaskForm({ preset, onClose, onCreate }) {
           {f.pick('account', 'Linked account', accNames(), { req: true })}
           {contact}
           {f.pick('deal', 'Linked deal', dls, { disabled: !dls.length, ph: dls.length ? undefined : depPh(d, 'deals') })}
-          {f.pick('visit', 'Linked visit', vis, { disabled: !vis.length, ph: vis.length ? undefined : depPh(d, 'visits') })}
+          {f.pick('visit', 'Linked activity', vis, { disabled: !vis.length, ph: vis.length ? undefined : depPh(d, 'activities') })}
         </Grid>
       </Sec>
     </Shell>
