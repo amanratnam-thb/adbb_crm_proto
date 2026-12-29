@@ -57,7 +57,6 @@ export default function DealDetail({ deal: r, back }) {
           <div><dt>{'Deal stage'}</dt><dd className={STAGE_ST[r.stage]}>{r.stage}</dd></div>
           <div><dt>{'Sub-status'}</dt><dd className={SUB_ST[r.sub]}>{r.sub}</dd></div>
         </dl>
-        <Strip steps={pathOf(r)} label="Deal progress" />
       </div>
       <div style={{ padding: '16px 24px 32px', display: 'flex', gap: '16px', flexWrap: 'wrap', alignItems: 'flex-start' }}>
         <div style={{ flex: '1 1 270px', minWidth: 0 }}>
@@ -71,6 +70,7 @@ export default function DealDetail({ deal: r, back }) {
           {tab === 'act' ? <ActivityHistory history={history} /> : null}
           {tab === 'details' ? (
             <div style={{ padding: '20px', display: 'flex', gap: '20px', flexWrap: 'wrap', alignItems: 'flex-start' }}>
+              <Strip steps={pathOf(r)} label="Deal progress" />
               <div style={{ flex: '999 1 340px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '16px' }}>
                 <InfoCard title="Deal Information" cols={[
                   [
