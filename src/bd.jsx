@@ -1,7 +1,8 @@
 // Business Development workspace: one generic list page driven by per-module configs. Create forms are in bdForms.jsx.
 import React, { useEffect, useState } from 'react';
 import { Select, FilterButton, Icon, Pager, useDismiss } from './ui.jsx';
-import { ME, TEAM, TODAY, fmtD, fmtDT, accounts, contacts, b2bLeads, deals, visits, tasks, referralLeads } from './bdData.js';
+import { ME, TEAM, TODAY, fmtD, fmtDT, accounts, contacts, b2bLeads, deals, visits, tasks, referralLeads, STAGES, STAGE_ST, SUB_ST } from './bdData.js';
+import DealDetail from './DealDetail.jsx';
 import { cbTasks, STATUSES as TK_STATUSES, OPEN_ST as TK_OPEN } from './cbTasksData.js';
 import CreateTask from './CreateTask.jsx';
 import CreateContact from './CreateContact.jsx';
@@ -13,7 +14,7 @@ export const BD_NAV = [
   { id: 'leads', label: 'Leads', icon: 'users' },
   { id: 'deals', label: 'Deals', icon: 'deal' },
   { id: 'contacts', label: 'Contacts', icon: 'contact' },
-  { id: 'visits', label: 'Visits', icon: 'pin' },
+  { id: 'visits', label: 'Activity', icon: 'pin' },
   { id: 'tasks', label: 'Tasks', icon: 'task' },
   { id: 'referral', label: 'Referral Leads', icon: 'userplus' }
 ];
@@ -37,13 +38,11 @@ const Tags = ({ items }) => (items.length
   : <span className="mut">{'—'}</span>);
 const PRIO = { Mandatory: '#164E63', High: '#0E7490', Medium: '#7CC9DC', Low: '#D1D5DB', Normal: '#D1D5DB' };
 const Prio = ({ v }) => !v ? '—' : <span className="pd" style={{ '--c': PRIO[v] }}>{v}</span>;
-const aed = (n) => 'AED ' + n.toLocaleString('en-US');
 const km = (n) => n.toLocaleString('en-US', { maximumFractionDigits: 1, minimumFractionDigits: 1 }) + ' km';
 const or = (v) => v || '—';
 
 const ACC_ST = { 'Prospect': 'p-new', 'Empanelling': 'p-fu', 'Active Contracted': 'p-con', 'Inactive': 'p-inv' };
 const LEAD_ST = { 'New': 'p-new', 'Contacted': 'p-fu', 'Qualified': 'p-pur', 'Converted': 'p-con', 'Disqualified': 'p-den' };
-const STAGE_ST = { 'Prospecting': 'p-new', 'Initial Contact': 'p-new', 'Needs Assessment': 'p-pur', 'Proposal': 'p-fu', 'Negotiation': 'p-fu', 'Contract Review': 'p-pur', 'Won': 'p-con', 'Lost': 'p-den' };
 const TASK_ST = { 'Pending': 'p-fu', 'In Progress': 'p-new', 'Done': 'p-con', 'Cancelled': 'p-inv' };
 const OUT_ST = { 'Positive': 'p-con', 'Neutral': 'p-inv', 'Negative': 'p-den' };
 const TK_ST = { 'Open': 'p-new', 'In Progress': 'p-fu', 'On Hold': 'p-pur', 'Completed': 'p-con', 'Cancelled': 'p-inv' };
@@ -69,7 +68,7 @@ const MODULES = {
       { label: 'Created date', cell: (r) => fmtDT(r.created), sort: 'created' },
       { label: 'Last updated', cell: (r) => fmtDT(r.updated), sort: 'updated' },
       { label: 'Open deals', cell: (r) => <span className="num">{r.openDeals}</span>, sort: 'openDeals' },
-      { label: '', cell: (r, c) => <button className="lk2" onClick={() => c.createVisit(r)}>{'Create visit'}</button>, sticky: 'r' }
+      { label: '', cell: (r, c) => <button className="lk2" onClick={() => c.createVisit(r)}>{'Create activity'}</button>, sticky: 'r' }
     ],
     csv: [['Account ID', (r) => r.id], ['Account', (r) => r.name], ['Type', (r) => r.type], ['Category', (r) => r.category], ['Status', (r) => r.status], ['Assignee', (r) => r.assignee], ['Region', (r) => r.region], ['Sales area', (r) => r.area], ['Created', (r) => fmtDT(r.created)], ['Last updated', (r) => fmtDT(r.updated)], ['Open deals', (r) => r.openDeals]]
   },
@@ -93,23 +92,25 @@ const MODULES = {
     csv: [['Lead ID', (r) => r.id], ['Lead', (r) => r.leadName], ['Email', (r) => r.email], ['Contact', (r) => r.contact], ['Phone', (r) => r.phone], ['Account', (r) => r.account], ['Source', (r) => r.source], ['Channel', (r) => r.channel], ['Interest', (r) => r.interest], ['Assignee', (r) => r.assignee], ['Created', (r) => fmtDT(r.created)], ['Due', (r) => fmtDT(r.due)], ['Status', (r) => r.status]]
   },
   deals: {
-    title: 'Deals', noun: 'Deals', data: deals, create: 'Create Deal', CreateForm: BdDealForm, save: (m) => m, statusKey: 'stage', tabs: ['Prospecting', 'Initial Contact', 'Needs Assessment', 'Proposal', 'Negotiation', 'Contract Review', 'Won', 'Lost'],
+    title: 'Deals', noun: 'Deals', data: deals, create: 'Create Deal', CreateForm: BdDealForm, save: (m) => m, statusKey: 'stage', tabs: STAGES, open: 'openDeal',
     search: 'Search by deal name, account', searchOf: (r) => [r.name, r.account].join(' '), idPh: 'Search by deal ID',
     dateKey: 'close', dateLabel: 'Expected close', dateDir: 'future', sort: { key: 'created', dir: -1 },
-    filters: [['stage', 'Stage'], ['type', 'Deal type'], ['assignee', 'Assignee'], ['lines', 'Service line'], ['account', 'Account']],
+    filters: [['stage', 'Deal stage'], ['sub', 'Deal sub-status'], ['type', 'Deal type'], ['unit', 'Operating unit'], ['currency', 'Currency'], ['assignee', 'Assignee'], ['lines', 'Service line'], ['account', 'Account']],
     cols: [
       { label: 'Deal', cell: (r, c) => <Head id={r.id} name={r.name} onOpen={c.open} /> },
-      { label: 'Account', cell: (r) => <b className="wrap" style={{ fontWeight: 600 }}>{r.account}</b> },
       { label: 'Stage', cell: (r) => <Pill v={r.stage} map={STAGE_ST} />, sort: 'stage' },
+      { label: 'Sub-status', cell: (r) => <Pill v={r.sub} map={SUB_ST} />, sort: 'sub' },
+      { label: 'Account', cell: (r) => <b className="wrap" style={{ fontWeight: 600 }}>{r.account}</b> },
       { label: 'Deal type', cell: (r) => r.type },
-      { label: 'Value (AED)', cell: (r) => <span className="num">{r.value == null ? '—' : aed(r.value)}</span>, sort: 'value' },
+      { label: 'Operating unit', cell: (r) => r.unit },
+      { label: 'Value', cell: (r) => <span className="num">{r.value == null ? '—' : r.currency + ' ' + r.value.toLocaleString('en-US')}</span>, sort: 'valueUsd' },
       { label: 'Expected close', cell: (r) => fmtD(r.close), sort: 'close' },
       { label: 'Assignee', cell: (r) => <Person name={r.assignee} /> },
       { label: 'Win prob.', cell: (r) => r.prob == null ? '—' : <span className="pb2"><span className="pbt"><i style={{ width: r.prob + '%' }} /></span>{r.prob + '%'}</span>, sort: 'prob' },
       { label: 'Service lines', cell: (r) => <Tags items={r.lines} /> },
       { label: 'Created at', cell: (r) => fmtDT(r.created), sort: 'created' }
     ],
-    csv: [['Deal ID', (r) => r.id], ['Deal', (r) => r.name], ['Account', (r) => r.account], ['Stage', (r) => r.stage], ['Type', (r) => r.type], ['Value (AED)', (r) => r.value], ['Expected close', (r) => fmtD(r.close)], ['Assignee', (r) => r.assignee], ['Win probability %', (r) => r.prob], ['Service lines', (r) => r.lines.join('; ')], ['Created', (r) => fmtDT(r.created)]]
+    csv: [['Deal ID', (r) => r.id], ['Deal', (r) => r.name], ['Account', (r) => r.account], ['Stage', (r) => r.stage], ['Sub-status', (r) => r.sub], ['Type', (r) => r.type], ['Operating unit', (r) => r.unit], ['Currency', (r) => r.currency], ['Value', (r) => r.value], ['Expected close', (r) => fmtD(r.close)], ['Assignee', (r) => r.assignee], ['Win probability %', (r) => r.prob], ['Service lines', (r) => r.lines.join('; ')], ['Created', (r) => fmtDT(r.created)]]
   },
   contacts: {
     title: 'Contacts', noun: 'Contacts', data: contacts, create: 'Create Contact', CreateForm: BdContactForm, save: (m) => m, noScopes: true,
@@ -130,21 +131,21 @@ const MODULES = {
     csv: [['Contact ID', (r) => r.id], ['Name', (r) => r.name], ['Mobile', (r) => r.mobile], ['Email', (r) => r.email], ['Role', (r) => r.role], ['Account', (r) => r.accounts.join('; ')], ['Speciality', (r) => r.speciality], ['Preferred channel', (r) => r.channel], ['Gender', (r) => r.gender], ['Decision authority', (r) => r.authority]]
   },
   visits: {
-    title: 'Visits', noun: 'Visits', data: visits, create: 'Create Visit', CreateForm: BdVisitForm, save: (m) => m, statusKey: 'outcomeTab', tabs: ['Checked in', 'Positive', 'Neutral', 'Negative'],
-    search: 'Search by account, contact, assignee', searchOf: (r) => [r.account, r.contact, r.assignee, r.type].join(' '), idPh: 'Search by visit ID',
+    title: 'Activity', noun: 'Activities', data: visits, create: 'Create Activity', CreateForm: BdVisitForm, save: (m) => m, statusKey: 'outcomeTab', tabs: ['Checked in', 'Positive', 'Neutral', 'Negative'],
+    search: 'Search by type, account, contact', searchOf: (r) => [r.account, r.contact, r.assignee, r.type].join(' '), idPh: 'Search by activity ID',
     dateKey: 'checkIn', dateLabel: 'Check-in date', dateDir: 'past', sort: { key: 'checkIn', dir: -1 },
-    filters: [['type', 'Visit type'], ['outcome', 'Outcome'], ['assignee', 'Assignee'], ['account', 'Account']],
+    filters: [['type', 'Activity type'], ['outcome', 'Outcome'], ['assignee', 'Assignee'], ['account', 'Account']],
     cols: [
-      { label: 'Visit', cell: (r, c) => <Head id={r.id} name={r.account} onOpen={c.open} /> },
-      { label: 'Visit type', cell: (r) => r.type },
+      { label: 'Activity', cell: (r, c) => <><Head id={r.id} name={r.account} onOpen={c.open} /><span className="tags"><span className="tag tg-ln">{r.type}</span></span></>, sort: 'type' },
       { label: 'Contact met', cell: (r) => r.contact },
       { label: 'Assignee', cell: (r) => <Person name={r.assignee} /> },
       { label: 'Check-in', cell: (r) => fmtDT(r.checkIn), sort: 'checkIn' },
       { label: 'Check-out', cell: (r, c) => (r.checkOut ? fmtDT(r.checkOut) : <button className="btn-red" onClick={() => c.checkOut(r)}>{'Check out'}</button>) },
       { label: 'Outcome', cell: (r) => <Pill v={r.outcome} map={OUT_ST} /> },
+      { label: 'Conversion prob.', cell: (r) => (r.conversion == null ? '—' : <span className="pb2"><span className="pbt"><i style={{ width: r.conversion + '%' }} /></span>{r.conversion + '%'}</span>), sort: 'conversion' },
       { label: 'Check-in distance', cell: (r) => (r.distance > 5 ? <span className="geo" title="More than 5 km from the account location">{km(r.distance)}</span> : km(r.distance)), sort: 'distance' }
     ],
-    csv: [['Visit ID', (r) => r.id], ['Account', (r) => r.account], ['Type', (r) => r.type], ['Contact met', (r) => r.contact], ['Assignee', (r) => r.assignee], ['Check-in', (r) => fmtDT(r.checkIn)], ['Check-out', (r) => (r.checkOut ? fmtDT(r.checkOut) : '')], ['Outcome', (r) => r.outcome], ['Next action', (r) => r.nextAction], ['Distance (km)', (r) => r.distance.toFixed(1)]]
+    csv: [['Activity ID', (r) => r.id], ['Activity type', (r) => r.type], ['Account', (r) => r.account], ['Contact met', (r) => r.contact], ['Assignee', (r) => r.assignee], ['Check-in', (r) => fmtDT(r.checkIn)], ['Check-out', (r) => (r.checkOut ? fmtDT(r.checkOut) : '')], ['Outcome', (r) => r.outcome], ['Probability of conversion %', (r) => r.conversion], ['Remarks', (r) => r.remarks], ['Next action', (r) => r.nextAction], ['Distance (km)', (r) => r.distance.toFixed(1)]]
   },
   tasks: {
     title: 'Tasks', noun: 'Tasks', data: tasks, create: 'Create Task', CreateForm: BdTaskForm, save: (m) => m, statusKey: 'status', tabs: ['Pending', 'In Progress', 'Done', 'Cancelled'],
@@ -328,7 +329,7 @@ export function ListPage({ cfg, toast, actions, action, startForm }) {
   const fields = cfg.filters.map(([key, label]) => ({ key, label, options: uniqOf(data, key) }));
   const anyFilter = q || qid || range !== 'all' || Object.keys(f).some((k) => (f[k] || []).length) || Object.keys(chip).some((k) => chip[k]);
   const clear = () => { setQ0(''); setQid0(''); setRange0('all'); setF0({}); setChip0({}); setPg((p) => ({ page: 1, size: p.size })); };
-  const ctx = (r) => ({ ...actions, toast, open: () => toast((r.name || (r.leadId ? r.type : r.leadName) || r.account) + ': detail page is next in the design queue') });
+  const ctx = (r) => ({ ...actions, toast, open: () => (cfg.open ? actions[cfg.open](r) : toast((r.name || (r.leadId ? r.type : r.leadName) || r.account) + ': detail page is next in the design queue')) });
   const onSort = (k) => setSort(sort && sort.key === k ? { key: k, dir: -sort.dir } : { key: k, dir: -1 });
   const onCreate = (t) => {
     const msg = cfg.save(t);
@@ -443,18 +444,21 @@ export function ListPage({ cfg, toast, actions, action, startForm }) {
 // ---------- workspace ----------
 export const CB_TASKS = 'cbTasks';
 export const CB_CONTACTS = 'cbContacts';
-// create: { m, n }, set by the New Lead / Deal / Visit buttons in the header to open that module's form.
-export default function BDWorkspace({ module, onCreateLead, create }) {
+// create: { m, n }, set by the New Lead / Deal / Activity buttons in the header to open that module's form.
+// dealId: the deal whose page is open. The list stays mounted behind it, so its filters and page are kept.
+export default function BDWorkspace({ module, onCreateLead, create, dealId, openDeal }) {
   const [msg, setMsg] = useState('');
   const [taskFor, setTaskFor] = useState(null); // contact a task is being created for
-  const [outFor, setOutFor] = useState(null); // visit being checked out
-  const [visitFor, setVisitFor] = useState(null); // account a visit is being created for
+  const [outFor, setOutFor] = useState(null); // activity being checked out
+  const [visitFor, setVisitFor] = useState(null); // account an activity is being created for
   useEffect(() => { if (!msg) return undefined; const t = setTimeout(() => setMsg(''), 2600); return () => clearTimeout(t); }, [msg]);
-  const actions = { createLead: onCreateLead, createTask: setTaskFor, createVisit: setVisitFor, checkOut: setOutFor };
+  const actions = { createLead: onCreateLead, createTask: setTaskFor, createVisit: setVisitFor, checkOut: setOutFor, openDeal: (r) => openDeal(r.id) };
+  const deal = module === 'deals' && dealId ? deals.find((x) => x.id === dealId) : null;
   const now = create && create.m === module ? create.n : 0;
   return (
     <>
-      <ListPage key={module + now} cfg={MODULES[module]} toast={setMsg} actions={actions} startForm={now > 0} />
+      <div style={{ display: deal ? 'none' : 'contents' }}><ListPage key={module + now} cfg={MODULES[module]} toast={setMsg} actions={actions} startForm={now > 0} /></div>
+      {deal ? <DealDetail key={deal.id} deal={deal} back={() => openDeal('')} /> : null}
       {outFor ? <BdCheckoutForm visit={outFor} onClose={() => setOutFor(null)} onCreate={(m) => { setMsg(m); setOutFor(null); }} /> : null}
       {visitFor ? <BdVisitForm preset={{ account: visitFor.name }} onClose={() => setVisitFor(null)} onCreate={(m) => { setMsg(m); setVisitFor(null); }} /> : null}
       {taskFor ? <CreateTask me={ME} leadId={leadsOf(taskFor)[0].lid} onClose={() => setTaskFor(null)} onCreate={(t) => { setMsg(saveTask(t)); setTaskFor(null); }} /> : null}

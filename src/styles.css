@@ -234,3 +234,13 @@ body{margin:0;font-family:Inter,system-ui,sans-serif;font-size:13px;color:#11182
 .lp .menu{z-index:45}.lp-s{position:absolute;left:12px;top:13px;display:flex;pointer-events:none}.lp-n{padding:8px 10px;font-size:13px;color:#6B7280}
 .lp-m{height:300px;border:1px solid #E5E7EB;border-radius:6px;background:#F3F4F6;isolation:isolate;font-family:inherit}.lp-m .leaflet-bar a{color:#111827}.lp-m .leaflet-control-attribution{font-size:11px}
 .lp-f{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;min-height:20px;font-size:12px;color:#4B5563}.lp-c{display:flex;align-items:center;gap:12px;font-variant-numeric:tabular-nums}
+
+/* Deal details header: stage and sub-status are the most prominent values on the page */
+.dl-h{display:flex;align-items:center;justify-content:space-between;gap:16px 24px;flex-wrap:wrap;padding:16px 24px;background:#fff;border-bottom:1px solid #E5E7EB}
+.dl-b{display:flex;padding:4px;border:0;background:none;color:#374151;cursor:pointer}
+.dl-s{display:flex;gap:24px;flex-wrap:wrap;margin:0}.dl-s dt{margin-bottom:4px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#6B7280}.dl-s dd{margin:0;padding:6px 14px;border-radius:8px;font-size:15px;font-weight:600}
+
+/* Rating slider with a number box (Check Out) */
+.rng{display:flex;align-items:center;gap:12px;height:40px;font-size:13px;color:#4B5563}.rng .in{flex:none;width:92px;padding:0 12px}
+.rng input[type=range]{flex:1;min-width:0;height:6px;margin:0;border-radius:3px;appearance:none;-webkit-appearance:none;background:linear-gradient(to right,#1AB4D8 var(--v),#E5E7EB var(--v));cursor:pointer}
+.rng input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border:2px solid #0E7490;border-radius:50%;background:#fff}.rng input[type=range]::-moz-range-thumb{width:14px;height:14px;border:2px solid #0E7490;border-radius:50%;background:#fff}

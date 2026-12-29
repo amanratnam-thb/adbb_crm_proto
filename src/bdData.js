@@ -116,35 +116,59 @@ for (let i = 0; i < 46; i++) {
 }
 b2bLeads.sort((a, b) => b.created - a.created);
 
-export const STAGES = ['Prospecting', 'Initial Contact', 'Needs Assessment', 'Proposal', 'Negotiation', 'Contract Review', 'Won', 'Lost'];
-export const PROB = { 'Prospecting': 10, 'Initial Contact': 20, 'Needs Assessment': 35, 'Proposal': 55, 'Negotiation': 70, 'Contract Review': 85, 'Won': 100, 'Lost': 0 };
+export const STAGES = ['Qualification', 'Preparation', 'Submission & Negotiation', 'Contracting', 'Closed'];
+export const SUB_STATUS = ['In Progress', 'Pending Internal Input', 'Pending Approval', 'Rework Required', 'On Hold', 'Completed', 'Won', 'Lost'];
+// Won and Lost are only available once the deal is Closed.
+export const subsFor = (stage) => (stage === 'Closed' ? SUB_STATUS : SUB_STATUS.filter((s) => s !== 'Won' && s !== 'Lost'));
+export const DEAL_TYPES = ['RFP/RFQ', 'Tender', 'Business Development']; // fixed once the deal is created
+export const UNITS = ['Biogenix', 'IROS', 'Abu Dhabi BioBank'];
+export const STAGE_ST = { 'Qualification': 'p-new', 'Preparation': 'p-new', 'Submission & Negotiation': 'p-pur', 'Contracting': 'p-pur', 'Closed': 'p-inv' };
+export const SUB_ST = { 'In Progress': 'p-new', 'Pending Internal Input': 'p-fu', 'Pending Approval': 'p-fu', 'Rework Required': 'p-fu', 'On Hold': 'p-inv', 'Completed': 'p-con', 'Won': 'p-con', 'Lost': 'p-den' };
+// Suggested win probability, as text for the form field. Placeholder values.
+const PROB = { 'Qualification': '10', 'Preparation': '30', 'Submission & Negotiation': '55', 'Contracting': '80' };
+export const probOf = (stage, sub) => (sub === 'Won' ? '100' : sub === 'Lost' ? '0' : PROB[stage] || '');
+// Approximate US dollar rates, only used to sort deals in different currencies by value.
+const USD = { USD: 1, AED: 0.2723, EUR: 1.1, GBP: 1.3, SAR: 0.2667 };
+export const CURRENCIES = Object.keys(USD);
+export const toUsd = (cur, n) => (n == null ? null : n * USD[cur]);
 export const SERVICE_LINES = ['Cord Blood Banking', 'Cord Tissue Banking', 'Public Donation Programme', 'Corporate Wellness', 'Antenatal Education', 'Doctor CME'];
 const DEAL_NAMES = ['Employee cord blood benefit', 'Collection partner agreement', 'Referral programme', 'Antenatal class series', 'Insurance rider launch', 'Public donation drive', 'CME sponsorship', 'Maternity package bundle'];
 export const deals = [];
 for (let i = 0; i < 38; i++) {
-  const acc = pick(accounts), stage = pick(STAGES), created = daysAgo(0, 140);
+  const acc = pick(accounts), stage = pick(STAGES), created = daysAgo(0, 140), con = contactsOf(acc)[0];
+  const sub = stage === 'Closed' ? (i % 3 ? 'Won' : 'Lost') : SUB_STATUS[[0, 0, 1, 2, 0, 3, 4, 5][i % 8]], currency = i % 4 === 1 ? 'AED' : 'USD';
   deals.push({
     id: 'B2BD-' + pad(114 - i, 5), name: pick(DEAL_NAMES), account: acc.name,
-    stage, type: pick(['New Contract', 'New Contract', 'Upsell', 'Cross Sell', 'Renewal']), value: pick([0, 25, 40, 60, 75, 120, 180, 250, 400, 650]) * 1000,
-    close: daysAhead(created, 20, 90), assignee: pick(ASSIGNEES), prob: PROB[stage], lines: pickN(SERVICE_LINES, int(1, 3)), created
+    contact: con.name, contactId: con.id, stage, sub, currency, unit: UNITS[[2, 2, 0, 1][i % 4]], type: pick(DEAL_TYPES), value: pick([0, 25, 40, 60, 75, 120, 180, 250, 400, 650]) * 1000,
+    close: daysAhead(created, 20, 90), assignee: pick(ASSIGNEES), prob: +probOf(stage, sub), lines: pickN(SERVICE_LINES, int(1, 3)), created
   });
-  if (stage !== 'Won' && stage !== 'Lost') acc.openDeals += 1;
+  if (stage !== 'Closed') acc.openDeals += 1;
 }
+deals.forEach((d) => { d.valueUsd = toUsd(d.currency, d.value); });
 deals.sort((a, b) => b.created - a.created);
 
+// Activities (the module was called Visits, and the code still uses that name).
+export const ACTIVITY_TYPES = ['Onsite Visit', 'Teams Meeting', 'Field Visit', 'Email', 'Call', 'CME', 'Awareness Session', 'Event', 'Other'];
+const BRIEFS = ['Discussed the collection process. Promoted private cord blood banking.', 'Reviewed referral volumes. Promoted cord tissue banking.', 'Covered antenatal class topics. Promoted public donation.', 'Went through pricing and contract terms. Promoted the maternity package.'];
+const NEXT = ['Send the proposal', 'Schedule a follow-up call', 'Share brochures', 'Arrange a meeting with management'];
 export const visits = [];
 for (let i = 0; i < 44; i++) {
   const acc = pick(accounts), cs = contactsOf(acc), checkIn = daysAgo(0, 90), open = rnd() < 0.22;
   const out = open ? null : new Date(checkIn.getTime() + int(20, 150) * 60000);
   visits.push({
-    id: 'B2BV-' + pad(142 - i, 5), account: acc.name, type: pick(['Intro', 'Follow Up', 'Follow Up', 'Doctor Visit', 'Demo', 'Contract Signing', 'CME Session', 'Complaint']),
+    id: 'B2BV-' + pad(142 - i, 5), account: acc.name, type: pick(ACTIVITY_TYPES),
     contact: cs.length ? pick(cs).name : '—', assignee: pick(ASSIGNEES), checkIn, checkOut: out,
     outcome: open ? '' : pick(['Positive', 'Positive', 'Neutral', 'Negative']), distance: rnd() < 0.15 ? int(150, 4800) + rnd() : int(0, 40) + rnd()
   });
 }
+visits.forEach((v, i) => {
+  v.conversion = v.checkOut ? { Positive: 65, Neutral: 40, Negative: 5 }[v.outcome] + (i % 6) * 5 : null;
+  v.remarks = v.checkOut ? BRIEFS[i % 4] : '';
+  v.nextAction = v.checkOut ? NEXT[i % 4] : '';
+});
 visits.sort((a, b) => b.checkIn - a.checkIn);
 
-const TASK_NAMES = ['Geo-flagged visit at %', 'Send cord blood brochure to %', 'Prepare proposal for %', 'Follow up on contract with %', 'Schedule CME session at %', 'Internal approval for discount, %', 'Collect signed MoU from %', 'Plan antenatal class at %'];
+const TASK_NAMES = ['Geo-flagged activity at %', 'Send cord blood brochure to %', 'Prepare proposal for %', 'Follow up on contract with %', 'Schedule CME session at %', 'Internal approval for discount, %', 'Collect signed MoU from %', 'Plan antenatal class at %'];
 export const tasks = [];
 for (let i = 0; i < 40; i++) {
   const acc = pick(accounts), cs = contactsOf(acc), created = daysAgo(0, 60);

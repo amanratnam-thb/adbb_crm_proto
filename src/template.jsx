@@ -85,6 +85,7 @@ export default function template(v) {
                   <path d="m9 18 6-6-6-6"></path>
                 </svg>
                 <span style={{"fontWeight": "500", "color": "#111827"}}>{BD_LABEL[v.bdMod]}</span>
+                {v.bdDeal ? <><Icon name="right" size={14} color="#9CA3AF" /><span style={{"fontWeight": "500", "color": "#111827", "fontVariantNumeric": "tabular-nums"}}>{"Deal #"}{v.bdDeal}</span></> : null}
               </>
             ) : null}
             {v.isCall ? (
@@ -115,7 +116,7 @@ export default function template(v) {
               <div style={{"display": "flex", "gap": "8px"}}>
                 <button className="hb" title="New Lead" onClick={() => v.newBd('leads')}><Icon name="plus" size={13} /><span>{"New Lead"}</span></button>
                 <button className="hb" title="New Deal" onClick={() => v.newBd('deals')}><Icon name="plus" size={13} /><span>{"New Deal"}</span></button>
-                <button className="hb" title="New Visit" onClick={() => v.newBd('visits')}><Icon name="plus" size={13} /><span>{"New Visit"}</span></button>
+                <button className="hb" title="New Activity" onClick={() => v.newBd('visits')}><Icon name="plus" size={13} /><span>{"New Activity"}</span></button>
               </div>
             ) : null}
             <button aria-label="Help" style={{"border": "0", "background": "transparent", "color": "#6B7280", "cursor": "pointer", "display": "flex"}}>
@@ -132,7 +133,7 @@ export default function template(v) {
             <ProfileMenu user={v.user} onPick={(l) => v.notify(l + " isn't designed yet")} />
           </div>
         </header>
-        {v.isBd ? <BDWorkspace module={v.bdMod} create={v.bdNew} /> : null}
+        {v.isBd ? <BDWorkspace module={v.bdMod} create={v.bdNew} dealId={v.bdDeal} openDeal={v.openDeal} /> : null}
         {/* The list stays mounted behind a call, so its filters and page are kept. */}
         {v.isCalls || v.isCall ? (
           <div style={{"display": v.isCalls ? "contents" : "none"}}>
