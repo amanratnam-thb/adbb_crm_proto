@@ -1,0 +1,772 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cord blood leads and enrollments</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}a{color:#0E7490}a:hover{color:#155E75}button,input,select{font-family:inherit}
+.nav{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border:0;border-radius:8px;background:transparent;color:#374151;font-size:15px;text-align:left;cursor:pointer}.nav:hover{background:#F3F4F6;color:#111827}.nav.act{background:#1AB4D8;color:#fff;font-weight:500}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 12px 0 14px;border:1px solid #E5E7EB;border-radius:999px;background:#fff;color:#374151;font-size:14px;font-weight:500;cursor:pointer}.chip:hover{border-color:#9CA3AF}.chip.on{background:#E6F7FB;border-color:#1AB4D8;color:#0E7490}
+.chip .n{min-width:22px;padding:2px 7px;box-sizing:border-box;border-radius:999px;background:#F3F4F6;color:#374151;font-size:12px;font-weight:600;text-align:center}.chip.on .n{background:#CFF0F8;color:#0E7490}
+.lab{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#4B5563;min-width:112px;margin-right:6px}
+.pill{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.p-new{background:#EFF6FF;color:#1D4ED8}.p-fu{background:#FFF7ED;color:#C2410C}.p-con{background:#ECFDF5;color:#047857}.p-den{background:#FEF2F2;color:#B91C1C}.p-inv{background:#F3F4F6;color:#4B5563}
+.t{border-collapse:separate;border-spacing:0;overflow:clip;width:100%;min-width:1680px}.t th{background:#F3F4F6;color:#4B5563;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;text-align:left;padding:14px 16px;border-bottom:1px solid #E5E7EB;white-space:nowrap}
+.t td{padding:14px 16px;border-bottom:1px solid #EEF0F2;font-size:14px;color:#1F2937;vertical-align:middle;white-space:nowrap}.t tbody tr:last-child td{border-bottom:0}.t tbody tr:hover td{background:#FAFBFC}.t.e{min-width:1640px}
+.t.sk td{vertical-align:top}.t.sk th:first-child,.t.sk td:first-child{min-width:240px;white-space:normal}.t.sk th:first-child,.t.sk td:first-child{position:sticky;left:0;z-index:1;background:#fff;box-shadow:inset -1px 0 0 #E5E7EB}.t.sk th:last-child,.t.sk td:last-child{position:sticky;right:0;z-index:1;background:#fff;box-shadow:inset 1px 0 0 #E5E7EB}.t.sk th:first-child,.t.sk th:last-child{background:#F3F4F6;z-index:2}.t.sk tbody tr:hover td{background:#FAFBFC}
+.tag{display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:600;white-space:nowrap}.tg-pay{background:#FFF7ED;color:#B45309}.tg-con{background:#F5F3FF;color:#6D28D9}
+.jr{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #E5E7EB;border-radius:8px;padding:6px 16px 6px 12px}.jc{flex:none;font-size:12px;font-weight:600;color:#0E7490;background:#E6F7FB;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.jp{flex:1;min-width:0;display:flex;gap:4px;margin:0;padding:0 6px;list-style:none}.js{flex:1 1 auto;min-width:0;height:32px;transform:skewX(-18deg);background:#EEF0F2;border-radius:4px;display:flex;align-items:center;justify-content:center;color:#4B5563}.js>span{transform:skewX(18deg);display:flex;align-items:center;gap:5px;min-width:0;padding:0 8px;font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.js.done{background:#D5F1F8;color:#0E7490}.js.cur{background:#0E7490;color:#fff;box-shadow:0 2px 6px rgba(14,116,144,.35)}.js.cur>span{font-weight:600}.js.skip{background:#F7F8FA;color:#9CA3AF}.js.skip>span{font-style:italic}.js.ok{background:#047857;color:#fff;box-shadow:0 2px 6px rgba(4,120,87,.3)}.js.lost{background:#B91C1C;color:#fff}.js.lost>span{font-weight:600}
+.pd{display:inline-flex;align-items:center;gap:6px}.pd::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
+.soon{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:4px;background:#FFF7ED;color:#C2410C;font-size:11px;font-weight:600}.flag{font-size:12px;color:#B45309;font-weight:500}.sub{display:block;margin-top:4px;font-size:12px;color:#4B5563}
+.sc{font-weight:600;font-variant-numeric:tabular-nums;color:#111827}
+.lid{display:block;margin-bottom:2px;padding:0;border:0;background:none;font-size:12px;color:#0E7490;font-variant-numeric:tabular-nums;cursor:pointer;text-align:left}.lid:hover{text-decoration:underline}
+.lnk{border:0;background:none;padding:0;font-size:14px;font-weight:600;color:#111827;cursor:pointer;text-align:left}.lnk:hover{color:#0E7490;text-decoration:underline}
+.tab:last-child{margin-right:0}.tab{border:0;background:none;padding:15px 2px 12px;margin-right:18px;font-size:14px;color:#6B7280;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}.tab.on{color:#111827;font-weight:500;border-bottom-color:#1AB4D8}.tab .n{margin-left:8px;padding:2px 8px;border-radius:999px;background:#F3F4F6;color:#374151;font-size:12px;font-weight:600}.tab.on .n{background:#CFF0F8;color:#0E7490}
+.sec{background:#fff;border:1px solid #E5E7EB;border-radius:8px}.sh{display:flex;justify-content:space-between;align-items:center;width:100%;padding:12px 16px;border:0;background:none;font-size:15px;font-weight:600;color:#111827;cursor:pointer}.sh.cl svg{transform:rotate(180deg)}.sb{border-top:1px solid #E5E7EB;padding:10px 18px 14px}
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:14px 20px;padding:14px 16px 16px;border-top:1px solid #EEF0F2}.fd{display:flex;flex-direction:column;gap:5px;min-width:0}.fd>span{font-size:12px;color:#6B7280}.fd>b{font-size:14px;font-weight:500;color:#111827;overflow-wrap:anywhere}
+.kv{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:8px 0;font-size:15px;color:#111827}.kv>span:first-child{color:#6B7280;flex:none}.kv>span:last-child{text-align:right}
+.fl{display:flex;flex-direction:column;gap:8px}.fl label{font-size:14px;font-weight:600;color:#4B5563}.sw{position:relative}.sw .cv{position:absolute;right:14px;top:15px;pointer-events:none}
+.in{width:100%;box-sizing:border-box;height:48px;padding:0 66px 0 16px;border:1px solid #E5E7EB;border-radius:6px;background:#fff;font-size:15px;color:#111827;appearance:none;-webkit-appearance:none}.in:focus{outline:2px solid #1AB4D8;outline-offset:-1px}
+.x{position:absolute;right:36px;top:10px;width:28px;height:28px;border:0;background:none;color:#6B7280;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.tl{position:relative;padding:22px 20px 6px 28px}.tl::before{content:"";position:absolute;left:39px;top:44px;bottom:40px;width:2px;background:#1F2937}
+.nd{width:24px;height:24px;border-radius:50%;border:2px solid #D1D5DB;background:#fff;box-sizing:border-box;display:flex;align-items:center;justify-content:center;position:relative;margin-top:16px}.nd i{width:12px;height:12px;border-radius:50%;background:#CBD5E1}.nd.top{border-color:#1F2937}.nd.top i{background:#1F2937}
+.ov{position:fixed;inset:0;background:rgba(17,24,39,.45);display:flex;padding:24px 16px;overflow-y:auto;z-index:50}.md{margin:auto;width:100%;max-width:720px;background:#fff;border-radius:10px;box-shadow:0 20px 50px rgba(17,24,39,.25)}
+.rc{display:flex;gap:12px;align-items:flex-start;padding:16px;border:1px solid #E5E7EB;border-radius:8px;background:#fff;cursor:pointer}.rc:hover{border-color:#9CA3AF}.rc.on{border-color:#1AB4D8;background:#F0FAFD;box-shadow:0 0 0 1px #1AB4D8}.rc input{margin:3px 0 0;width:18px;height:18px;accent-color:#0E7490;flex:none}
+.st{display:flex;align-items:center;gap:8px;font-size:14px;color:#6B7280;white-space:nowrap}.st b{width:26px;height:26px;border-radius:50%;border:1px solid #D1D5DB;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:#4B5563;background:#fff}.st.cur{color:#111827;font-weight:500}.st.cur b{background:#0E7490;border-color:#0E7490;color:#fff}.st.done b{background:#E6F7FB;border-color:#1AB4D8;color:#0E7490}
+.btn{height:44px;padding:0 18px;border:0;border-radius:6px;background:#1AB4D8;color:#fff;font-size:15px;font-weight:500;cursor:pointer}.btn:disabled{background:#B8E7F2;cursor:not-allowed}.btn2{height:44px;padding:0 16px;border:1px solid #E5E7EB;border-radius:6px;background:#fff;color:#111827;font-size:15px;font-weight:500;cursor:pointer}
+.ct{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;border:1px solid #E5E7EB;border-radius:8px}.ct th{background:#F3F4F6;color:#4B5563;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;text-align:left;padding:10px 14px}.ct td{padding:12px 14px;border-top:1px solid #EEF0F2;font-size:14px;vertical-align:top}.ct tfoot td{background:#F7F8FA;font-weight:600;font-size:15px}
+.sdi{height:38px;padding:0 12px;font-size:14px}.sec.dash{border-style:dashed;background:#FBFCFD}
+.au{list-style:none;margin:0;padding:14px 16px 6px 36px;border-top:1px solid #EEF0F2;position:relative}.au::before{content:"";position:absolute;left:21px;top:22px;bottom:26px;width:2px;background:#E5E7EB}.ai{position:relative;display:flex;flex-direction:column;gap:6px;margin-bottom:14px}.ai::before{content:"";position:absolute;left:-20px;top:3px;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid #CBD5E1}.ai.top::before{border-color:#0E7490;background:#0E7490;box-shadow:0 0 0 3px #CFF0F8}.ac{background:#F7F8FA;border:1px solid #EEF0F2;border-radius:6px;padding:8px 12px;display:flex;flex-direction:column;gap:3px}
+.hc{background:#F7F8FA;border:1px solid #E5E7EB;border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-width:0}.rm{font-size:14px;font-style:italic;color:#4B5563}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; background: #F7F7F8; color: #111827">
+
+<aside style="flex: 1 1 240px; box-sizing: border-box; background: #FFFFFF; border-right: 1px solid #E5E7EB; padding: 16px 14px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; align-items: center; gap: 12px; padding: 0 4px">
+<div style="width: 40px; height: 40px; border: 1px solid #E5E7EB; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #111827"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"></path><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"></path><path d="M10 6h4M10 10h4M10 14h4M10 18h4"></path></svg></div>
+<span style="font-size: 17px; font-weight: 600">adbb_biobank</span>
+</div>
+<button style="display: flex; align-items: center; gap: 10px; padding: 8px; border: 0; background: transparent; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: 600; color: #111827; text-align: left">
+<span style="width: 32px; height: 32px; border-radius: 6px; background: #E6F7FB; color: #1AB4D8; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg></span>
+<span style="flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Cord Blood Operations</span>
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path></svg>
+</button>
+<nav style="display: flex; flex-direction: column; gap: 4px" aria-label="Main">
+<button class="nav {{navLeads}}" onClick="{{goLeads}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>Leads</button>
+<button class="nav {{navEnr}}" onClick="{{goEnr}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M3 5v14a9 3 0 0 0 18 0V5"></path><path d="M3 12a9 3 0 0 0 18 0"></path></svg>Enrollments</button>
+<button class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="m9 12 2 2 4-4"></path></svg>Tasks</button>
+</nav>
+</aside>
+
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+<header style="background: #FFFFFF; border-bottom: 1px solid #E5E7EB; min-height: 60px; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap">
+<div style="display: flex; align-items: center; gap: 12px; font-size: 15px; flex-wrap: wrap">
+<button aria-label="Collapse sidebar" style="width: 28px; height: 28px; border: 1px solid #E5E7EB; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #374151"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button>
+<sc-if value="{{isDetail}}" hint-placeholder-val="{{ false }}"><button aria-label="Back to leads" onClick="{{goLeads}}" style="border: 0; background: none; color: #111827; cursor: pointer; display: flex; padding: 4px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></button></sc-if>
+<span style="color: #4B5563">Cord Blood Operations</span>
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+<span style="display: flex; align-items: center; gap: 6px; font-weight: 500; color: #111827">{{crumb}} <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></span>
+<sc-if value="{{isDetail}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg><span style="color: #111827; font-weight: 500; font-variant-numeric: tabular-nums">Lead #{{ld.lid}}</span></sc-if>
+</div>
+<div style="display: flex; align-items: center; gap: 20px; font-size: 14px">
+<button aria-label="Help" style="border: 0; background: transparent; color: #6B7280; cursor: pointer; display: flex"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path></svg></button>
+<span style="display: flex; align-items: center; gap: 8px; color: #111827"><span style="width: 8px; height: 8px; border-radius: 50%; background: #16A34A"></span>Online</span>
+<span style="width: 34px; height: 34px; border-radius: 50%; border: 2px solid #8EDAEC; box-shadow: inset 0 0 0 2px #FFFFFF; background: #F3F4F6; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px">A</span>
+</div>
+</header>
+
+<sc-if value="{{isLeads}}" hint-placeholder-val="{{ true }}">
+<div style="background: #FFFFFF; border-bottom: 1px solid #E5E7EB; padding: 18px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap">
+<h1 style="margin: 0; font-size: 24px; font-weight: 500; color: #1F2937">Leads</h1>
+<button style="display: flex; align-items: center; gap: 10px; padding: 10px 16px; border: 0; border-radius: 6px; background: #1AB4D8; color: #FFFFFF; font-size: 15px; font-weight: 500; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Create Lead</button>
+</div>
+<div style="padding: 20px 24px 32px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+<span class="lab">Needs attention</span>
+<button class="chip {{q.eddCls}}" aria-pressed="{{q.eddOn}}" onClick="{{q.toggleEdd}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5"></path><path d="M16 2v4M8 2v4M3 10h5"></path><circle cx="16" cy="16" r="6"></circle><path d="M16 14v2l1 1"></path></svg>EDD &lt; 21 days<span class="n">{{q.eddCount}}</span></button>
+<button class="chip {{q.payCls}}" aria-pressed="{{q.payOn}}" onClick="{{q.togglePay}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg>Payment pending<span class="n">{{q.payCount}}</span></button>
+<button class="chip {{q.conCls}}" aria-pressed="{{q.conOn}}" onClick="{{q.toggleCon}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6"></path><path d="M8 17c1-1.5 2-2 3-1s2 .5 3-1"></path></svg>Consent pending<span class="n">{{q.conCount}}</span></button>
+<sc-if value="{{anyFilter}}" hint-placeholder-val="{{ false }}"><button onClick="{{clearAll}}" style="border: 0; background: transparent; color: #0E7490; font-size: 14px; font-weight: 500; cursor: pointer; padding: 8px; text-decoration: underline">Clear all</button></sc-if>
+</div>
+<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+<span class="lab">Status</span>
+<sc-for list="{{statusChips}}" as="s" hint-placeholder-count="6"><button class="chip {{s.cls}}" aria-pressed="{{s.on}}" onClick="{{s.pick}}">{{s.label}}<span class="n">{{s.count}}</span></button></sc-for>
+</div>
+<sc-if value="{{subOpen}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+<span class="lab">Sub-status</span>
+<sc-for list="{{subChips}}" as="s" hint-placeholder-count="5"><button class="chip {{s.cls}}" aria-pressed="{{s.on}}" onClick="{{s.pick}}">{{s.label}}<span class="n">{{s.count}}</span></button></sc-for>
+</div>
+</sc-if>
+<div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
+<label style="flex: 0 1 520px; min-width: 240px; display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 14px; box-sizing: border-box; background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 6px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><input type="search" aria-label="Search leads" placeholder="Search by Name, Sub-status, Phone, Hospital, Banking" style="flex: 1; min-width: 0; border: 0; outline: 0; font-size: 15px; color: #111827; background: transparent"></label>
+<button style="display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 16px; background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 6px; font-size: 15px; font-weight: 500; color: #111827; cursor: pointer">More Filters<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+<span style="flex: 1"></span>
+<button style="display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 16px; background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 6px; font-size: 15px; font-weight: 500; color: #111827; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M9 3v18M15 3v18"></path></svg>Columns</button>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 8px; overflow-x: auto">
+<table class="t sk">
+<thead><tr>
+<th scope="col" style="width: 15%">Lead</th>
+<th scope="col" style="width: 6%">Lead score</th>
+<th scope="col" style="width: 6%">Lead type</th>
+<th scope="col" style="width: 7%">Status</th>
+<th scope="col" style="width: 10%">Sub-status</th>
+<th scope="col" style="width: 13%">Hospital</th>
+<th scope="col" style="width: 6%">Banking type</th>
+<th scope="col" style="width: 9%">EDD</th>
+<th scope="col" style="width: 8%">Assigned to</th>
+<th scope="col" style="width: 7%">Source</th>
+<th scope="col" style="width: 5%">Priority</th>
+<th scope="col" style="width: 8%">Created at</th>
+</tr></thead>
+<tbody>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="10">
+<tr>
+<td><button class="lid" onClick="{{r.open}}" aria-label="Open lead {{r.lid}}">{{r.lid}}</button><button class="lnk" onClick="{{r.open}}">{{r.name}}</button><span style="display: block; margin-top: 2px; font-size: 13px; color: #4B5563">{{r.phone}}</span><sc-if value="{{r.hasTags}}" hint-placeholder-val="{{ false }}"><span style="display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px"><sc-for list="{{r.tags}}" as="tg" hint-placeholder-count="1"><span class="tag {{tg.cls}}">{{tg.label}}</span></sc-for></span></sc-if></td>
+<td><span class="sc">{{r.score}}</span></td>
+<td>{{r.leadTypeD}}</td>
+<td><span class="pill {{r.cls}}">{{r.status}}</span></td>
+<td>{{r.subStatus}}</td>
+<td>{{r.hospitalD}}</td>
+<td>{{r.bankingD}}</td>
+<td>{{r.eddD}}<sc-if value="{{r.soon}}" hint-placeholder-val="{{ false }}"><span class="soon">{{r.soonLabel}}</span></sc-if></td>
+<td><div style="display: flex; align-items: center; gap: 8px"><span style="width: 26px; height: 26px; border-radius: 50%; background: #E6F7FB; color: #0E7490; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center">{{r.ini}}</span>{{r.assignee}}</div></td>
+<td>{{r.source}}</td>
+<td><span class="pd" style="--c: {{r.prioColor}}">{{r.priority}}</span></td>
+<td style="color: #4B5563">{{r.created}}</td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+<sc-if value="{{isEmpty}}" hint-placeholder-val="{{ false }}">
+<div style="margin: 16px 20px 20px; border: 1px solid #E5E7EB; border-radius: 12px; padding: 64px 24px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center"><span style="font-size: 17px; font-weight: 600; color: #111827">No records found</span><span style="font-size: 15px; color: #4B5563">Try adjusting your filters or search criteria.</span><button onClick="{{clearAll}}" style="margin-top: 8px; padding: 8px 14px; border: 1px solid #1AB4D8; border-radius: 6px; background: #FFFFFF; color: #0E7490; font-size: 14px; font-weight: 500; cursor: pointer">Clear filters</button></div>
+</sc-if>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isDetail}}" hint-placeholder-val="{{ false }}">
+<div style="background: #FFFFFF; border-bottom: 1px solid #E5E7EB; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap">
+<div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap"><button aria-label="Back to leads" onClick="{{goLeads}}" style="border: 0; background: none; color: #374151; cursor: pointer; display: flex; padding: 4px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button><h1 style="margin: 0; font-size: 24px; font-weight: 500; color: #1F2937">{{ld.name}}</h1><span class="pill {{ld.cls}}">{{ld.status}}</span><span style="font-size: 14px; color: #4B5563">{{ld.subStatusD}}</span></div>
+<button onClick="{{openBook}}" disabled="{{ld.noBook}}" title="{{ld.bookHint}}" style="display: flex; align-items: center; gap: 10px; padding: 10px 16px; border: 0; border-radius: 6px; background: #1AB4D8; color: #FFFFFF; font-size: 15px; font-weight: 500; cursor: pointer; opacity: {{ld.bookOpacity}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="21" r="1"></circle><circle cx="19" cy="21" r="1"></circle><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path></svg>Book Services</button>
+</div>
+<div style="padding: 16px 24px 32px; display: flex; flex-direction: column; gap: 16px">
+<div class="jr">
+<span class="jc" title="{{journeyNote}}">{{journeyPos}}</span>
+<ol class="jp" aria-label="Lead journey">
+<sc-for list="{{path}}" as="p" hint-placeholder-count="8"><li class="js {{p.cls}}" aria-current="{{p.cur}}" title="{{p.label}}"><span><sc-if value="{{p.done}}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></sc-if><sc-if value="{{p.lost}}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></sc-if>{{p.label}}</span></li></sc-for>
+</ol>
+</div>
+<div style="display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start">
+<div style="flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<div style="background: #EAF8FC; border: 1px solid #C9EEF7; border-radius: 6px">
+<div style="padding: 14px 18px; border-bottom: 1px solid #C9EEF7; font-size: 16px; font-weight: 600">Demographics</div>
+<div style="padding: 8px 18px 12px">
+<div class="kv"><span>Lead ID</span><span style="font-variant-numeric: tabular-nums">{{ld.lid}}</span></div>
+<div class="kv"><span>Phone</span><span>{{ld.phone}}</span></div>
+<div class="kv"><span>Email</span><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap" title="{{ld.emailD}}">{{ld.emailD}}</span></div>
+<div class="kv"><span>Emirates ID</span><span>{{ld.eidD}}</span></div>
+<div class="kv"><span>EDD</span><span>{{ld.eddS}}</span></div>
+<div class="kv"><span>Hospital</span><span>{{ld.hospitalD}}</span></div>
+<div class="kv"><span>Banking</span><span>{{ld.bankingD}}</span></div>
+<div class="kv"><span>Assignee</span><span>{{ld.assignee}}</span></div>
+</div>
+</div>
+<sc-if value="{{svc.has}}" hint-placeholder-val="{{ true }}">
+<div style="background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 6px">
+<div style="padding: 14px 18px; border-bottom: 1px solid #E5E7EB; display: flex; justify-content: space-between; align-items: center; gap: 8px"><span style="font-size: 16px; font-weight: 600">Services</span><span class="pill {{svc.payCls}}">{{svc.payLabel}}</span></div>
+<div style="padding: 8px 18px 12px">
+<div class="kv"><span>Booking ref</span><span style="font-variant-numeric: tabular-nums">{{svc.ref}}</span></div>
+<div class="kv"><span>Booked on</span><span>{{svc.bookedOn}}</span></div>
+<div class="kv"><span>Banking</span><span>{{svc.bank}}</span></div>
+<div class="kv"><span>Plan</span><span>{{svc.planName}}</span></div>
+<div class="kv"><span>Add-ons</span><span>{{svc.addons}}</span></div>
+<div class="kv"><span>Consent</span><span><span class="pill {{ld.conCls}}">{{ld.conD}}</span></span></div>
+<div class="kv" style="border-top: 1px solid #E5E7EB; margin-top: 4px; padding-top: 10px"><span style="color: #111827; font-weight: 600">Total</span><span style="font-weight: 600; font-variant-numeric: tabular-nums">{{svc.total}}</span></div>
+</div>
+<sc-if value="{{svc.canResend}}" hint-placeholder-val="{{ false }}"><div style="padding: 0 18px 16px"><button class="btn2" style="width: 100%; height: 38px; font-size: 14px">Resend payment link</button></div></sc-if>
+</div>
+</sc-if>
+</div>
+<div style="flex: 999 1 640px; min-width: 0; background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 6px">
+<div role="tablist" style="display: flex; padding: 0 20px; border-bottom: 1px solid #E5E7EB; overflow-x: auto">
+<sc-for list="{{dTabs}}" as="tb" hint-placeholder-count="6"><button role="tab" class="tab {{tb.cls}}" aria-selected="{{tb.on}}" onClick="{{tb.pick}}">{{tb.label}}</button></sc-for>
+</div>
+
+<sc-if value="{{tabDetails}}" hint-placeholder-val="{{ true }}">
+<div style="padding: 20px; display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-start">
+<div style="flex: 999 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; gap: 16px; flex-wrap: wrap">
+<section class="sec" style="flex: 1 1 300px"><button class="sh {{sx.basic.cls}}" aria-expanded="{{sx.basic.open}}" onClick="{{sx.basic.toggle}}">Basic Info<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#374151" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m18 15-6-6-6 6"></path></svg></button>
+<sc-if value="{{sx.basic.open}}" hint-placeholder-val="{{ true }}"><div class="fg">
+<div class="fd"><span>Source</span><b>{{ld.source}}</b></div>
+<div class="fd"><span>Lead Type</span><b>{{ld.leadTypeD}}</b></div>
+<div class="fd"><span>Lead Score</span><b style="font-variant-numeric: tabular-nums">{{ld.score}}</b></div>
+</div></sc-if></section>
+<section class="sec" style="flex: 1 1 260px"><button class="sh {{sx.clin.cls}}" aria-expanded="{{sx.clin.open}}" onClick="{{sx.clin.toggle}}">Clinical<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#374151" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m18 15-6-6-6 6"></path></svg></button>
+<sc-if value="{{sx.clin.open}}" hint-placeholder-val="{{ true }}"><div class="fg">
+<div class="fd"><span>Hospital</span><b>{{ld.hospitalD}}</b></div>
+<div class="fd"><span>EDD</span><b>{{ld.eddS}}<sc-if value="{{ld.soon}}" hint-placeholder-val="{{ false }}"><span class="soon">{{ld.soonLabel}}</span></sc-if></b></div>
+</div></sc-if></section>
+</div>
+<section class="sec"><button class="sh {{sx.pipe.cls}}" aria-expanded="{{sx.pipe.open}}" onClick="{{sx.pipe.toggle}}">Pipeline<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#374151" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m18 15-6-6-6 6"></path></svg></button>
+<sc-if value="{{sx.pipe.open}}" hint-placeholder-val="{{ true }}"><div class="fg">
+<div class="fd"><span>Status</span><b><span class="pill {{ld.cls}}">{{ld.status}}</span></b></div>
+<div class="fd"><span>Sub-status</span><b>{{ld.subStatusD}}</b></div>
+<div class="fd"><span>Priority</span><b><span class="pd" style="--c: {{ld.prioColor}}">{{ld.priority}}</span></b></div>
+<div class="fd"><span>Payment</span><b><span class="pill {{ld.payCls}}">{{ld.payD}}</span></b></div>
+<div class="fd"><span>Consent</span><b><span class="pill {{ld.conCls}}">{{ld.conD}}</span></b></div>
+<div class="fd"><span>Services</span><b>{{ld.planD}}</b></div>
+</div></sc-if></section>
+<section class="sec dash"><button class="sh {{sx.stage.cls}}" aria-expanded="{{sx.stage.open}}" onClick="{{sx.stage.toggle}}"><span style="display: flex; align-items: center; gap: 8px">Stage details<span class="pill p-inv" style="font-weight: 500">{{sd.stage}}</span></span><span style="display: flex; align-items: center; gap: 10px"><span style="font-size: 12px; font-weight: 400; color: #6B7280">{{sd.filled}}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#374151" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m18 15-6-6-6 6"></path></svg></span></button>
+<sc-if value="{{sx.stage.open}}" hint-placeholder-val="{{ true }}"><div style="border-top: 1px solid #EEF0F2; padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px 16px">
+<sc-for list="{{sd.fields}}" as="f" hint-placeholder-count="3"><div class="fl" style="gap: 6px"><label for="{{f.id}}" style="font-size: 12px; font-weight: 500; color: #4B5563">{{f.label}}</label><input id="{{f.id}}" class="in sdi" type="{{f.type}}" placeholder="{{f.ph}}" value="{{f.val}}" onChange="{{f.set}}"></div></sc-for>
+</div>
+<div style="display: flex; justify-content: flex-end; align-items: center; gap: 12px"><sc-if value="{{sd.saved}}" hint-placeholder-val="{{ false }}"><span role="status" style="font-size: 12px; color: #047857">Saved to the audit trail</span></sc-if><button class="btn2" onClick="{{sd.save}}" style="height: 34px; font-size: 13px">Save details</button></div>
+</div></sc-if></section>
+<section class="sec"><button class="sh {{sx.audit.cls}}" aria-expanded="{{sx.audit.open}}" onClick="{{sx.audit.toggle}}">Audit Trail<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#374151" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m18 15-6-6-6 6"></path></svg></button>
+<sc-if value="{{sx.audit.open}}" hint-placeholder-val="{{ true }}"><ol class="au">
+<sc-for list="{{history}}" as="e" hint-placeholder-count="3"><li class="ai {{e.top}}">
+<div style="display: flex; justify-content: space-between; gap: 12px; font-size: 12px; color: #6B7280"><span><b style="font-weight: 600; color: #374151">{{e.d}}</b> · {{e.t}}</span><span style="font-style: italic; white-space: nowrap">by {{e.by}}</span></div>
+<div class="ac"><sc-if value="{{e.ti}}" hint-placeholder-val="{{ true }}"><span style="font-size: 14px; font-weight: 500">{{e.ti}}</span></sc-if><sc-if value="{{e.fl}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #4B5563">{{e.fl}}: <b style="font-weight: 600; color: #111827">{{e.fv}}</b></span></sc-if><span style="font-size: 12px; font-style: italic; color: #6B7280">{{e.rm}}</span></div>
+</li></sc-for>
+</ol></sc-if></section>
+</div>
+<div style="flex: 1 1 300px; min-width: 0; border: 1px solid #E5E7EB; border-radius: 8px; overflow: hidden">
+<div style="padding: 18px 22px; background: #EAF8FC; font-size: 17px; font-weight: 600">Update Lead</div>
+<div style="padding: 22px; display: flex; flex-direction: column; gap: 18px">
+<div class="fl"><label for="u-lt">Lead Type</label><div class="sw"><select id="u-lt" class="in" value="{{d.leadType}}" onChange="{{h.leadType}}"><option value="">Select lead type</option><option>Cord Blood</option></select><button class="x" aria-label="Clear lead type" onClick="{{c.leadType}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button><svg class="cv" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path></svg></div></div>
+<div class="fl"><label for="u-eid">Emirates ID</label><input id="u-eid" class="in" style="padding-right: 16px" placeholder="Emirates ID" value="{{d.emiratesId}}" onChange="{{h.emiratesId}}"></div>
+<div class="fl"><label for="u-bt">Banking Type</label><div class="sw"><select id="u-bt" class="in" value="{{d.banking}}" onChange="{{h.banking}}"><option value="">Select banking type</option><option>Private</option><option>Public</option></select><button class="x" aria-label="Clear banking type" onClick="{{c.banking}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button><svg class="cv" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path></svg></div></div>
+<div class="fl"><label for="u-h">Hospital</label><div class="sw"><select id="u-h" class="in" style="padding-right: 40px" value="{{d.hospital}}" onChange="{{h.hospital}}"><option value="">Select hospital</option><option>Danat Al Emarat Hospital</option><option>Corniche Hospital</option><option>Kanad Hospital</option><option>NMC Royal Hospital – Abu Dhabi</option><option>NMC Royal Hospital – Khalifa City</option><option>NMC Royal Hospital – MBZ City</option><option>NMC Specialty Hospital – Abu Dhabi</option><option>NMC Specialty Hospital – Al Ain</option></select><svg class="cv" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path></svg></div></div>
+<div class="fl"><label for="u-edd">Expected Delivery Date</label><input id="u-edd" type="date" class="in" style="padding-right: 16px" value="{{d.edd}}" onChange="{{h.edd}}"></div>
+<div class="fl"><label for="u-src">Lead Source</label><div class="sw"><select id="u-src" class="in" value="{{d.source}}" onChange="{{h.source}}"><option value="">Select lead source</option><option>Website</option><option>Google Ads</option><option>Instagram</option><option>Hospital Referral</option><option>Doctor Referral</option><option>Hospital desk</option><option>Existing client</option><option>Missed call</option></select><button class="x" aria-label="Clear lead source" onClick="{{c.source}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button><svg class="cv" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path></svg></div></div>
+<div class="fl"><label for="u-st">Status</label><div class="sw"><select id="u-st" class="in" value="{{d.status}}" onChange="{{h.status}}"><option>New</option><option>Follow-up</option><option>Converted</option><option>Denied</option><option>Invalid</option></select><svg class="cv" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path></svg></div></div>
+<div class="fl"><label for="u-ss">Sub-status</label><div class="sw"><select id="u-ss" class="in" style="padding-right: 40px" value="{{d.subStatus}}" onChange="{{h.subStatus}}"><option value="">Select sub-status</option><sc-for list="{{subOpts}}" as="o" hint-placeholder-count="4"><option value="{{o.v}}">{{o.v}}</option></sc-for></select><svg class="cv" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path></svg></div></div>
+<div class="fl"><label for="u-pr">Priority</label><div class="sw"><select id="u-pr" class="in" value="{{d.priority}}" onChange="{{h.priority}}"><option value="">Select priority</option><option>High</option><option>Medium</option><option>Low</option></select><button class="x" aria-label="Clear priority" onClick="{{c.priority}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button><svg class="cv" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path></svg></div></div>
+<div class="fl"><label for="u-pay">Payment</label><div class="sw"><select id="u-pay" class="in" style="padding-right: 40px" value="{{d.payment}}" onChange="{{h.payment}}"><option>Pending</option><option>Done</option><option>Not applicable</option></select><svg class="cv" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path></svg></div></div>
+<div class="fl"><label for="u-con">Consent</label><div class="sw"><select id="u-con" class="in" style="padding-right: 40px" value="{{d.consent}}" onChange="{{h.consent}}"><option>Pending</option><option>Signed</option><option>Not applicable</option></select><svg class="cv" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path></svg></div></div>
+<div class="fl"><label for="u-as">Assignee</label><div class="sw"><select id="u-as" class="in" style="padding-right: 40px" value="{{d.assignee}}" onChange="{{h.assignee}}"><option>Neha Kapoor</option><option>Arjun Shetty</option><option>Rahul Menon</option></select><svg class="cv" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path></svg></div></div>
+
+</div>
+<div style="padding: 20px 22px 24px; border-top: 1px solid #E5E7EB; display: flex; flex-direction: column; gap: 10px">
+<button onClick="{{saveLead}}" style="height: 48px; border: 0; border-radius: 6px; background: #1AB4D8; color: #FFFFFF; font-size: 17px; font-weight: 500; cursor: pointer">Update Lead</button>
+<sc-if value="{{saved}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #047857; text-align: center" role="status">Lead updated. The change is in Activity History.</span></sc-if>
+</div>
+</div>
+
+</div>
+</sc-if>
+
+<sc-if value="{{tabTx}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 20px">
+<sc-if value="{{hasTx}}" hint-placeholder-val="{{ true }}">
+<div style="border: 1px solid #E5E7EB; border-radius: 8px; overflow-x: auto">
+<table class="t" style="min-width: 760px">
+<thead><tr><th scope="col" style="width: 16%">Reference</th><th scope="col" style="width: 14%">Date</th><th scope="col" style="width: 38%">Description</th><th scope="col" style="width: 16%; text-align: right">Amount</th><th scope="col" style="width: 16%">Status</th></tr></thead>
+<tbody>
+<sc-for list="{{txs}}" as="x" hint-placeholder-count="1"><tr><td style="font-variant-numeric: tabular-nums">{{x.ref}}</td><td>{{x.date}}</td><td>{{x.desc}}</td><td style="text-align: right; font-variant-numeric: tabular-nums">{{x.amt}}</td><td><span class="pill {{x.cls}}">{{x.status}}</span></td></tr></sc-for>
+</tbody>
+</table>
+</div>
+</sc-if>
+<sc-if value="{{noTx}}" hint-placeholder-val="{{ false }}">
+<div style="border: 1px solid #E5E7EB; border-radius: 12px; padding: 56px 24px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center"><span style="font-size: 17px; font-weight: 600">No transactions yet</span><span style="font-size: 15px; color: #4B5563">Bookings and payments for {{ld.name}} will show here.</span></div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{tabAct}}" hint-placeholder-val="{{ false }}">
+<div class="tl">
+<sc-for list="{{history}}" as="e" hint-placeholder-count="3">
+<div style="display: grid; grid-template-columns: 24px 96px minmax(0, 1fr); gap: 16px; align-items: start; margin-bottom: 24px">
+<span class="nd {{e.top}}"><i></i></span>
+<div style="padding-top: 12px"><div style="font-size: 16px; font-weight: 500">{{e.d}}</div><div style="font-size: 14px; color: #4B5563; margin-top: 6px">{{e.t}}</div></div>
+<div class="hc"><div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap"><sc-if value="{{e.ti}}" hint-placeholder-val="{{ true }}"><span style="font-size: 16px; font-weight: 500">{{e.ti}}</span></sc-if><sc-if value="{{e.fl}}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #4B5563">{{e.fl}}: <b style="font-weight: 600; color: #111827">{{e.fv}}</b></span></sc-if><span style="font-size: 13px; font-style: italic; color: #4B5563; white-space: nowrap">by {{e.by}}</span></div><span class="rm">Remarks: {{e.rm}}</span></div>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{tabOther}}" hint-placeholder-val="{{ false }}">
+<div style="margin: 20px; border: 1px solid #E5E7EB; border-radius: 12px; padding: 56px 24px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center"><span style="font-size: 17px; font-weight: 600">No {{tabEmpty}} yet</span><span style="font-size: 15px; color: #4B5563">They will show here once they are added for {{ld.name}}.</span></div>
+</sc-if>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isEnr}}" hint-placeholder-val="{{ false }}">
+<div style="background: #FFFFFF; border-bottom: 1px solid #E5E7EB; padding: 18px 24px 0; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap">
+<h1 style="margin: 0; font-size: 24px; font-weight: 500; color: #1F2937">Enrollments</h1>
+<button style="display: flex; align-items: center; gap: 10px; padding: 10px 16px; border: 1px solid #E5E7EB; border-radius: 6px; background: #FFFFFF; color: #111827; font-size: 15px; font-weight: 500; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"></path></svg>Export</button>
+</div>
+<div role="tablist" aria-label="Enrollment views" style="display: flex; overflow-x: auto">
+<sc-for list="{{eTabs}}" as="tb" hint-placeholder-count="4"><button role="tab" class="tab {{tb.cls}}" aria-selected="{{tb.on}}" onClick="{{tb.pick}}">{{tb.label}}<span class="n">{{tb.count}}</span></button></sc-for>
+</div>
+</div>
+<div style="padding: 20px 24px 32px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+<span class="lab">Needs attention</span>
+<sc-for list="{{eChips}}" as="s" hint-placeholder-count="3"><button class="chip {{s.cls}}" aria-pressed="{{s.on}}" onClick="{{s.pick}}">{{s.label}}<span class="n">{{s.count}}</span></button></sc-for>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
+<label style="flex: 0 1 520px; min-width: 240px; display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 14px; box-sizing: border-box; background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 6px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><input type="search" aria-label="Search enrollments" placeholder="Search by Name, Enrollment ID, Hospital" style="flex: 1; min-width: 0; border: 0; outline: 0; font-size: 15px; color: #111827; background: transparent"></label>
+<button style="display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 16px; background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 6px; font-size: 15px; font-weight: 500; color: #111827; cursor: pointer">More Filters<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 8px; overflow-x: auto">
+<table class="t e">
+<thead><tr>
+<th scope="col" style="width: 12%">Name</th>
+<th scope="col" style="width: 9%">Enrollment ID</th>
+<th scope="col" style="width: 7%">Banking type</th>
+<th scope="col" style="width: 9%">Lead type</th>
+<th scope="col" style="width: 10%">Plan</th>
+<th scope="col" style="width: 7%">Payment</th>
+<th scope="col" style="width: 7%">Consent</th>
+<th scope="col" style="width: 8%">Kit</th>
+<th scope="col" style="width: 8%">EDD</th>
+<th scope="col" style="width: 10%">Hospital</th>
+<th scope="col" style="width: 7%">Assigned to</th>
+<th scope="col" style="width: 6%">Enrolled on</th>
+</tr></thead>
+<tbody>
+<sc-for list="{{eRows}}" as="r" hint-placeholder-count="6">
+<tr>
+<td><button class="lnk" onClick="{{r.open}}">{{r.name}}</button></td>
+<td style="color: #374151; font-variant-numeric: tabular-nums">{{r.enrIdD}}</td>
+<td>{{r.bankingD}}</td>
+<td>{{r.leadTypeD}}</td>
+<td>{{r.planD}}</td>
+<td><span class="pill {{r.payCls}}">{{r.payLabel}}</span></td>
+<td><span class="pill {{r.conCls}}">{{r.consentLabel}}</span></td>
+<td>{{r.kitD}}</td>
+<td>{{r.eddD}}<sc-if value="{{r.soon}}" hint-placeholder-val="{{ false }}"><span class="soon">{{r.soonLabel}}</span></sc-if></td>
+<td>{{r.hospitalD}}</td>
+<td>{{r.assignee}}</td>
+<td style="color: #4B5563">{{r.enrOnD}}</td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+<sc-if value="{{eEmpty}}" hint-placeholder-val="{{ false }}">
+<div style="margin: 16px 20px 20px; border: 1px solid #E5E7EB; border-radius: 12px; padding: 64px 24px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center"><span style="font-size: 17px; font-weight: 600; color: #111827">No records found</span><span style="font-size: 15px; color: #4B5563">Try adjusting your filters or search criteria.</span></div>
+</sc-if>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{bk.open}}" hint-placeholder-val="{{ false }}">
+<div class="ov">
+<div class="md" role="dialog" aria-modal="true" aria-labelledby="bk-title">
+<div style="padding: 18px 24px; border-bottom: 1px solid #E5E7EB; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px">
+<div><h2 id="bk-title" style="margin: 0; font-size: 20px; font-weight: 600; color: #111827">Book Services</h2><div style="margin-top: 4px; font-size: 14px; color: #4B5563">{{ld.name}} · Lead #{{ld.lid}}</div></div>
+<button aria-label="Close" onClick="{{bk.close}}" style="width: 36px; height: 36px; border: 0; border-radius: 6px; background: none; color: #4B5563; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+</div>
+<sc-if value="{{bk.showSteps}}" hint-placeholder-val="{{ true }}">
+<div style="padding: 14px 24px; border-bottom: 1px solid #E5E7EB; display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
+<sc-for list="{{bk.steps}}" as="sp" hint-placeholder-count="3"><span class="st {{sp.cls}}"><b>{{sp.n}}</b>{{sp.label}}</span><sc-if value="{{sp.more}}" hint-placeholder-val="{{ true }}"><span style="width: 32px; height: 1px; background: #D1D5DB"></span></sc-if></sc-for>
+</div>
+</sc-if>
+
+<div style="padding: 22px 24px; display: flex; flex-direction: column; gap: 14px">
+<sc-if value="{{bk.sBank}}" hint-placeholder-val="{{ true }}">
+<span style="font-size: 15px; font-weight: 600">Banking type</span>
+<div role="radiogroup" aria-label="Banking type" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<label class="{{bk.privCls}}" style="align-items: center"><input type="radio" name="bk-bank" checked="{{bk.isPriv}}" onChange="{{bk.pickPriv}}" style="margin: 0"><span style="flex: 1; font-size: 15px; font-weight: 600">Private banking</span><sc-if value="{{bk.leadPriv}}" hint-placeholder-val="{{ true }}"><span class="pill p-new">From lead</span></sc-if></label>
+<label class="{{bk.pubCls}}" style="align-items: center"><input type="radio" name="bk-bank" checked="{{bk.isPub}}" onChange="{{bk.pickPub}}" style="margin: 0"><span style="flex: 1; font-size: 15px; font-weight: 600">Public banking</span><sc-if value="{{bk.leadPub}}" hint-placeholder-val="{{ false }}"><span class="pill p-new">From lead</span></sc-if></label>
+</div>
+<sc-if value="{{bk.isPriv}}" hint-placeholder-val="{{ true }}">
+<span style="font-size: 15px; font-weight: 600; margin-top: 8px">Plan</span>
+<div role="radiogroup" aria-label="Plan" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+<sc-for list="{{bk.plans}}" as="pl" hint-placeholder-count="3"><label class="{{pl.cls}}" style="align-items: center"><input type="radio" name="bk-plan" checked="{{pl.on}}" onChange="{{pl.pick}}" style="margin: 0"><span style="flex: 1; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap"><span style="font-size: 15px; font-weight: 600">{{pl.name}}</span><span style="font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums">{{pl.priceD}}</span></span></label></sc-for>
+</div>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{bk.sAdd}}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 15px; font-weight: 600">Add-ons</span>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<sc-for list="{{bk.addons}}" as="ao" hint-placeholder-count="4"><label class="{{ao.cls}}" style="align-items: center"><input type="checkbox" checked="{{ao.on}}" onChange="{{ao.toggle}}" style="margin: 0"><span style="flex: 1; font-size: 15px; font-weight: 600">{{ao.name}}</span><span style="font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums">+ {{ao.priceD}}</span></label></sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{bk.sSum}}" hint-placeholder-val="{{ false }}">
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<div style="border: 1px solid #E5E7EB; border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; min-width: 0"><span class="lab" style="min-width: 0; margin-bottom: 4px">Patient</span><b style="font-weight: 600">{{ld.name}}</b><span style="color: #4B5563">{{ld.phone}}</span><span style="color: #4B5563; overflow: hidden; text-overflow: ellipsis">{{ld.emailD}}</span></div>
+<div style="border: 1px solid #E5E7EB; border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; min-width: 0"><span class="lab" style="min-width: 0; margin-bottom: 4px">Collection</span><b style="font-weight: 600">{{bk.bankLabel}}</b><span style="color: #4B5563">{{ld.hospitalD}}</span><span style="color: #4B5563">EDD {{ld.eddS}}</span></div>
+</div>
+<table class="ct">
+<thead><tr><th scope="col" style="width: 70%">Item</th><th scope="col" style="width: 30%; text-align: right">Amount</th></tr></thead>
+<tbody>
+<sc-for list="{{bk.lines}}" as="li" hint-placeholder-count="2"><tr><td>{{li.label}}</td><td style="text-align: right; font-variant-numeric: tabular-nums">{{li.amt}}</td></tr></sc-for>
+</tbody>
+<tfoot>
+<tr><td style="font-weight: 400; background: #FFFFFF; color: #4B5563">Subtotal</td><td style="text-align: right; font-weight: 400; background: #FFFFFF; font-variant-numeric: tabular-nums">{{bk.subD}}</td></tr>
+<tr><td style="font-weight: 400; background: #FFFFFF; color: #4B5563">VAT (5%)</td><td style="text-align: right; font-weight: 400; background: #FFFFFF; font-variant-numeric: tabular-nums">{{bk.vatD}}</td></tr>
+<tr><td>Total</td><td style="text-align: right; font-variant-numeric: tabular-nums">{{bk.totalD}}</td></tr>
+</tfoot>
+</table>
+<sc-if value="{{bk.isPriv}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+<span style="font-size: 14px; font-weight: 600; color: #4B5563; margin-right: 4px">Send payment link via</span>
+<sc-for list="{{bk.chans}}" as="ch" hint-placeholder-count="3"><label class="chip {{ch.cls}}" style="padding-right: 14px"><input type="checkbox" checked="{{ch.on}}" onChange="{{ch.toggle}}" style="margin: 0; accent-color: #0E7490">{{ch.label}}</label></sc-for>
+</div>
+</sc-if>
+<sc-if value="{{bk.isPub}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 10px 14px; border-radius: 8px; background: #ECFDF5; color: #065F46; font-size: 14px">No payment needed. Confirming books the collection and sends the consent form.</div>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{bk.sDone}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 6px 0 4px">
+<span style="width: 52px; height: 52px; border-radius: 50%; background: #ECFDF5; color: #047857; display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span>
+<span style="font-size: 20px; font-weight: 600">{{bk.doneTitle}}</span>
+<span style="font-size: 14px; color: #4B5563">Booking reference <b style="color: #111827; font-variant-numeric: tabular-nums">{{bk.ref}}</b></span>
+</div>
+<div style="border: 1px solid #E5E7EB; border-radius: 8px; padding: 6px 16px">
+<div class="kv" style="font-size: 14px"><span>Patient</span><span>{{ld.name}} · {{ld.lid}}</span></div>
+<div class="kv" style="font-size: 14px"><span>Banking type</span><span>{{bk.bankLabel}}</span></div>
+<div class="kv" style="font-size: 14px"><span>Services</span><span>{{bk.planLabel}}</span></div>
+<div class="kv" style="font-size: 14px"><span>{{bk.amtLabel}}</span><span style="font-weight: 600; font-variant-numeric: tabular-nums">{{bk.totalD}}</span></div>
+<div class="kv" style="font-size: 14px"><span>{{bk.sentLabel}}</span><span>{{bk.sentTo}}</span></div>
+<div class="kv" style="font-size: 14px"><span>Status</span><span><span class="pill p-fu">{{bk.statusLabel}}</span></span></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 15px; font-weight: 600">What happens next</span>
+<ol style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: #374151">
+<sc-for list="{{bk.nextSteps}}" as="ns" hint-placeholder-count="3"><li>{{ns.t}}</li></sc-for>
+</ol>
+</div>
+</sc-if>
+</div>
+
+<div style="padding: 14px 24px; border-top: 1px solid #E5E7EB; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap">
+<div><sc-if value="{{bk.canBack}}" hint-placeholder-val="{{ false }}"><button class="btn2" onClick="{{bk.back}}">Back</button></sc-if><sc-if value="{{bk.canCopy}}" hint-placeholder-val="{{ false }}"><button class="btn2" onClick="{{bk.copy}}">{{bk.copyLabel}}</button></sc-if></div>
+<div style="display: flex; align-items: center; gap: 14px">
+<sc-if value="{{bk.showTotal}}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #4B5563">Subtotal <b style="color: #111827; font-size: 16px; font-variant-numeric: tabular-nums">{{bk.subD}}</b></span></sc-if>
+<button class="btn" onClick="{{bk.next}}" disabled="{{bk.ctaDisabled}}">{{bk.cta}}</button>
+</div>
+</div>
+</div>
+</div>
+</sc-if>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"startScreen":{"editor":"enum","options":["leads","detail","enrollments"],"default":"leads"},"startLead":{"editor":null,"default":"ananya"},"startModal":{"editor":null,"default":""},"$preview":{"width":1440,"height":1840}}'>
+var NA = 'Not applicable';
+var BASE = [
+  {id:'priya', lid:'LD-26-0431', name:'Mariam Al Mazrouei', score:82, status:'New', subStatus:'Enquiry', banking:'Private', leadType:'Cord Blood', payment:NA, consent:NA, kit:'', edd:'2026-12-28', hospital:'Danat Al Emarat Hospital', source:'Website', assignee:'Neha Kapoor', priority:'High', created:'14 Dec 2026, 10:42', upd:'14 Dec 2026, 10:42', phone:'+971 50 ••• 1204', email:'mariam.almazrouei@example.com'},
+  {id:'ananya', lid:'LD-26-0398', name:'Fatima Al Nuaimi', score:91, status:'Follow-up', subStatus:'Ready to consent', banking:'Private', leadType:'Cord Blood', payment:'Pending', consent:'Pending', kit:'', edd:'2027-01-02', hospital:'Corniche Hospital', source:'Doctor Referral', assignee:'Arjun Shetty', priority:'High', created:'02 Dec 2026, 16:05', upd:'14 Dec 2026, 11:30', phone:'+971 52 ••• 3871', email:'fatima.alnuaimi@example.com'},
+  {id:'fatima', lid:'LD-26-0420', name:'Noura Al Ketbi', score:64, status:'Follow-up', subStatus:'Needs time to decide', banking:'Private', leadType:'Cord Blood', payment:'Pending', consent:NA, kit:'', edd:'2027-02-20', hospital:'NMC Royal Hospital – Khalifa City', source:'Google Ads', assignee:'Neha Kapoor', priority:'Medium', created:'09 Dec 2026, 11:20', upd:'13 Dec 2026, 17:45', phone:'+971 55 ••• 6620', email:'noura.alketbi@example.com'},
+  {id:'sneha', lid:'LD-26-0367', name:'Hessa Al Shamsi', score:96, status:'Converted', subStatus:'Enrolled', banking:'Private', leadType:'Cord Blood', payment:'Done', consent:'Pending', kit:'Not dispatched', edd:'2026-12-24', hospital:'Danat Al Emarat Hospital', source:'Hospital Referral', assignee:'Rahul Menon', priority:'High', created:'18 Nov 2026, 09:15', upd:'10 Dec 2026, 12:05', phone:'+971 50 ••• 9145', email:'hessa.alshamsi@example.com', enrId:'ENR-26-0412', enrOn:'10 Dec 2026', plan:'Silver', amt:9975},
+  {id:'kavya', lid:'LD-26-0372', name:'Shamma Al Hammadi', score:88, status:'Converted', subStatus:'Kit dispatched', banking:'Private', leadType:'Cord Blood', payment:'Done', consent:'Signed', kit:'Dispatched', edd:'2027-01-10', hospital:'NMC Royal Hospital – Abu Dhabi', source:'Existing client', assignee:'Arjun Shetty', priority:'Medium', created:'25 Nov 2026, 14:48', upd:'12 Dec 2026, 10:20', phone:'+971 56 ••• 2038', email:'shamma.alhammadi@example.com', enrId:'ENR-26-0409', enrOn:'04 Dec 2026', plan:'Gold + Cord tissue', amt:17850},
+  {id:'aisha', lid:'LD-26-0428', name:'Aisha Al Mansoori', score:73, status:'Follow-up', subStatus:'Asked to call back later', banking:'Private', leadType:'Cord Blood', payment:NA, consent:NA, kit:'', edd:'2026-12-30', hospital:'Kanad Hospital', source:'Instagram', assignee:'Rahul Menon', priority:'High', created:'11 Dec 2026, 18:30', upd:'15 Dec 2026, 09:10', phone:'+971 50 ••• 4421', email:'aisha.almansoori@example.com'},
+  {id:'meera', lid:'LD-26-0433', name:'Maitha Al Suwaidi', score:47, status:'New', subStatus:'Enquiry', banking:'Public', leadType:'Cord Blood', payment:NA, consent:NA, kit:'', edd:'2027-03-15', hospital:'Corniche Hospital', source:'Website', assignee:'Neha Kapoor', priority:'Low', created:'15 Dec 2026, 08:55', upd:'15 Dec 2026, 08:55', phone:'+971 54 ••• 7702', email:'maitha.alsuwaidi@example.com'},
+  {id:'sana', lid:'LD-26-0425', name:'Latifa Al Dhaheri', score:58, status:'New', subStatus:'Counselling booked', banking:'Private', leadType:'Cord Blood', payment:NA, consent:NA, kit:'', edd:'2027-01-08', hospital:'NMC Royal Hospital – MBZ City', source:'Google Ads', assignee:'Arjun Shetty', priority:'Medium', created:'13 Dec 2026, 12:10', upd:'13 Dec 2026, 12:10', phone:'+971 58 ••• 1196', email:'latifa.aldhaheri@example.com'},
+  {id:'ritika', lid:'LD-26-0351', name:'Amna Al Kaabi', score:94, status:'Converted', subStatus:'Collected', qc:'Approved', banking:'Private', leadType:'Cord Blood', payment:'Done', consent:'Signed', kit:'Dispatched', edd:'2026-12-20', hospital:'NMC Royal Hospital – Abu Dhabi', source:'Hospital Referral', assignee:'Rahul Menon', priority:'High', created:'05 Nov 2026, 10:00', upd:'28 Nov 2026, 15:40', phone:'+971 50 ••• 5583', email:'amna.alkaabi@example.com', enrId:'ENR-26-0388', enrOn:'21 Nov 2026', plan:'Bronze', amt:6825},
+  {id:'lakshmi', lid:'LD-26-0369', name:'Alia Al Falasi', score:79, status:'Converted', subStatus:'Enrolled', banking:'Public', leadType:'Cord Blood', payment:NA, consent:'Signed', kit:'Not dispatched', edd:'2027-01-05', hospital:'Corniche Hospital', source:'Hospital Referral', assignee:'Neha Kapoor', priority:'Medium', created:'20 Nov 2026, 11:00', upd:'09 Dec 2026, 16:10', phone:'+971 52 ••• 8047', email:'alia.alfalasi@example.com', enrId:'ENR-26-0405', enrOn:'09 Dec 2026', plan:'Public (AED 0)', amt:0},
+  {id:'nadia', lid:'LD-26-0394', name:'Reem Al Qubaisi', score:67, status:'Follow-up', subStatus:'Patient unreachable', banking:'Private', leadType:'Cord Blood', payment:'Pending', consent:NA, kit:'', edd:'2027-01-22', hospital:'Kanad Hospital', source:'Doctor Referral', assignee:'Rahul Menon', priority:'Medium', created:'01 Dec 2026, 13:25', upd:'15 Dec 2026, 18:00', phone:'+971 55 ••• 7310', email:'reem.alqubaisi@example.com'},
+  {id:'pooja', lid:'LD-26-0371', name:'Moza Al Mheiri', score:85, status:'Converted', subStatus:'Enrolled', banking:'Private', leadType:'Cord Blood', payment:'Done', consent:'Pending', kit:'Not dispatched', edd:'2027-01-14', hospital:'NMC Royal Hospital – Abu Dhabi', source:'Website', assignee:'Arjun Shetty', priority:'High', created:'22 Nov 2026, 17:05', upd:'14 Dec 2026, 14:35', phone:'+971 56 ••• 4419', email:'moza.almheiri@example.com', enrId:'ENR-26-0418', enrOn:'14 Dec 2026', plan:'Gold + Cord tissue', amt:17850},
+  {id:'harini', lid:'LD-26-0358', name:'Sheikha Al Remeithi', score:71, status:'Converted', subStatus:'Kit dispatched', banking:'Public', leadType:'Cord Blood', payment:NA, consent:'Signed', kit:'Dispatched', edd:'2026-12-26', hospital:'NMC Specialty Hospital – Al Ain', source:'Hospital desk', assignee:'Neha Kapoor', priority:'Medium', created:'12 Nov 2026, 10:30', upd:'06 Dec 2026, 11:50', phone:'+971 50 ••• 6672', email:'sheikha.alremeithi@example.com', enrId:'ENR-26-0397', enrOn:'01 Dec 2026', plan:'Public (AED 0)', amt:0},
+  {id:'zoya', lid:'LD-26-0415', name:'Hind Al Zaabi', score:54, status:'Follow-up', subStatus:'Ready to consent', banking:'Public', leadType:'Cord Blood', payment:NA, consent:'Pending', kit:'', edd:'2027-01-18', hospital:'Danat Al Emarat Hospital', source:'Instagram', assignee:'Arjun Shetty', priority:'Medium', created:'07 Dec 2026, 15:15', upd:'15 Dec 2026, 12:40', phone:'+971 54 ••• 3925', email:'hind.alzaabi@example.com'},
+  {id:'divya', lid:'LD-26-0377', name:'Khawla Al Marzooqi', score:35, status:'Denied', subStatus:'Chose another bank', banking:'Private', leadType:'Cord Blood', payment:NA, consent:NA, kit:'', edd:'2027-02-05', hospital:'NMC Royal Hospital – Khalifa City', source:'Website', assignee:'Neha Kapoor', priority:'Low', created:'28 Nov 2026, 15:22', upd:'08 Dec 2026, 13:00', phone:'+971 52 ••• 0758', email:'khawla.almarzooqi@example.com'},
+  {id:'unknown', lid:'LD-26-0422', name:'Unknown caller', score:31, status:'Invalid', subStatus:'Wrong number', banking:'', leadType:'', payment:NA, consent:NA, kit:'', edd:'', hospital:'', source:'Missed call', assignee:'Arjun Shetty', priority:'Low', created:'10 Dec 2026, 21:03', upd:'11 Dec 2026, 10:15', phone:'+971 50 ••• 0000', email:''}
+];
+var BYID = {}; BASE.forEach(function (l) { BYID[l.id] = l; });
+var FIELDS = ['leadType','emiratesId','banking','hospital','edd','source','status','subStatus','priority','payment','consent','assignee'];
+var LBL = {leadType:'Lead type', emiratesId:'Emirates ID', banking:'Banking', hospital:'Hospital', edd:'EDD', source:'Source', status:'Status', subStatus:'Sub-status', priority:'Priority', payment:'Payment', consent:'Consent', assignee:'Assignee'};
+var SUBS = {
+  'New': ['Enquiry','Counselling booked','Counselling done'],
+  'Follow-up': ['Ready to consent','Asked to call back later','Patient unreachable','Needs time to decide'],
+  'Converted': ['Enrolled','Kit dispatched','Collected'],
+  'Denied': ['Chose another bank','Cost concerns','Family decision','Not interested'],
+  'Invalid': ['Duplicate lead','Wrong number','Test lead']
+};
+var PLANS = [
+  {id:'bronze', name:'Bronze', price:6500},
+  {id:'silver', name:'Silver', price:9500},
+  {id:'gold', name:'Gold', price:13500}
+];
+var ADDONS = [
+  {id:'cells', name:'Cord cells', price:2500},
+  {id:'tissue', name:'Cord tissue', price:3500},
+  {id:'placenta', name:'Placenta tissue', price:4000},
+  {id:'ext', name:'Extended storage', price:2000}
+];
+var VAT = 0.05;
+var CHANS = [['sms','SMS'],['wa','WhatsApp'],['email','Email']];
+var CLS = {'New':'p-new','Follow-up':'p-fu','Converted':'p-con','Denied':'p-den','Invalid':'p-inv'};
+var PRIO = {'High':'#EF4444','Medium':'#F59E0B','Low':'#9CA3AF'};
+var OPEN = {'New':1,'Follow-up':1,'Converted':1};
+var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var TODAY = new Date(2026, 11, 16);
+function pdate(iso) { var p = iso.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+function daysTo(iso) { return iso ? Math.round((pdate(iso) - TODAY) / 86400000) : null; }
+function dd(n) { return ('0' + n).slice(-2); }
+function fmt(iso) { if (!iso) return '—'; var d = pdate(iso); return dd(d.getDate()) + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear(); }
+function fmtS(iso) { if (!iso) return '—'; var d = pdate(iso); return dd(d.getDate()) + ' ' + MON[d.getMonth()] + '’' + String(d.getFullYear()).slice(2); }
+function stamp(s) { var a = s.split(', '), p = a[0].split(' '), t = a[1].split(':'), h = +t[0]; return { d: p[0] + ' ' + p[1] + '’' + p[2].slice(2), t: dd(((h + 11) % 12) + 1) + ':' + t[1] + (h < 12 ? ' AM' : ' PM') }; }
+function nowStamp() { var n = new Date(); return stamp(dd(n.getDate()) + ' ' + MON[n.getMonth()] + ' ' + n.getFullYear() + ', ' + dd(n.getHours()) + ':' + dd(n.getMinutes())); }
+function snake(s) { return s.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, ''); }
+function aed(n) { return 'AED ' + String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+function isSoon(l) { var d = daysTo(l.edd); return !!(OPEN[l.status] && d !== null && d >= 0 && d < 21); }
+function bucket(l) {
+  if (l.banking === 'Private' && l.payment === 'Done') return l.consent === 'Signed' ? 'paidSigned' : 'paidPending';
+  if (l.banking === 'Public' && l.consent === 'Signed') return 'public';
+  return '';
+}
+function decorate(l) {
+  var f = [];
+  if (l.payment === 'Pending') f.push('Payment pending');
+  if (l.consent === 'Pending') f.push('Consent pending');
+  var days = daysTo(l.edd), noBook = l.status === 'Denied' || l.status === 'Invalid';
+  return Object.assign({}, l, {
+    cls: CLS[l.status], prioColor: PRIO[l.priority] || '#9CA3AF', flags: f.join(' · '),
+    subStatusD: l.subStatus || '—', planD: l.plan || 'Not booked', eidD: l.emiratesId || '—',
+    payD: l.payment === NA ? 'N/A' : l.payment, payCls: l.payment === 'Done' ? 'p-con' : (l.payment === 'Pending' ? 'p-fu' : 'p-inv'),
+    conD: l.consent === NA ? 'N/A' : l.consent, conCls: l.consent === 'Signed' ? 'p-con' : (l.consent === 'Pending' ? 'p-fu' : 'p-inv'),
+    soon: isSoon(l), soonLabel: days === 0 ? 'today' : 'in ' + days + 'd',
+    eddD: fmt(l.edd), eddS: fmtS(l.edd), hospitalD: l.hospital || '—', bankingD: l.banking || '—', leadTypeD: l.leadType || '—', emailD: l.email || '—',
+    noBook: noBook, bookOpacity: noBook ? 0.5 : 1, bookHint: noBook ? 'Services can’t be booked for a ' + l.status.toLowerCase() + ' lead' : 'Book cord blood collection',
+    ini: l.assignee.split(' ').map(function (p) { return p[0]; }).join('')
+  });
+}
+var PATH = ['Enquiry','Counseling','Follow-up','Services booked','Payment','Consent','Enrolled','Collection','Approved','Rejected'];
+var STAGE_FIELDS = {
+  'Enquiry': [['lang','Preferred language','text','Arabic, English'],['callTime','Best time to call','text','e.g. Evenings'],['gest','Gestation (weeks)','number','e.g. 28']],
+  'Counseling': [['cDate','Counseling date','date',''],['counsellor','Counsellor','text','Name'],['attendees','Attended by','text','Mother, both parents']],
+  'Follow-up': [['nextFu','Next follow-up','date',''],['attempts','Call attempts','number','0'],['channel','Preferred channel','text','Call, WhatsApp']],
+  'Services booked': [['linkSent','Link sent on','date',''],['linkExpiry','Link expires on','date',''],['quoteNote','Quote notes','text','Discounts or approvals']],
+  'Payment': [['payMode','Payment mode','text','Card, bank transfer'],['txnId','Transaction ID','text','From payment gateway'],['paidOn','Paid on','date','']],
+  'Consent': [['consentVer','Consent form version','text','e.g. v3.2'],['signedBy','Signed by','text','Mother, guardian'],['witness','Witness','text','Name']],
+  'Enrolled': [['kitNo','Kit number','text','e.g. KIT-2041'],['dispatchOn','Dispatch date','date',''],['courier','Courier','text','Courier name']],
+  'Collection': [['collectedBy','Collected by','text','Staff name'],['collectedOn','Collection date','date',''],['volume','Cord blood volume (ml)','number','e.g. 85']],
+  'Approved': [['qcDate','QC date','date',''],['tnc','TNC count','text','Lab value'],['storageLoc','Storage location','text','Tank and rack']],
+  'Rejected': [['closedOn','Closed on','date',''],['rejReason','Rejection reason','text','e.g. Low volume'],['refund','Refund status','text','Pending, processed']]
+};
+function isClosed(l) { return l.status === 'Denied' || l.status === 'Invalid'; }
+function stageIdx(l) {
+  if (isClosed(l) || l.qc === 'Rejected') return 9;
+  if (l.qc === 'Approved') return 8;
+  if (l.subStatus === 'Collected') return 7;
+  if (bucket(l)) return l.consent === 'Signed' ? 6 : 5;
+  if (l.plan) return l.banking === 'Public' || l.payment === 'Done' ? 5 : 4;
+  if (l.status === 'Converted') return 6;
+  if (l.status === 'Follow-up') return 2;
+  if (/Counselling/.test(l.subStatus || '')) return 1;
+  return 0;
+}
+function pathOf(l) {
+  var i = stageIdx(l), pub = l.banking === 'Public';
+  var reached = i === 9 ? (isClosed(l) ? (l.status === 'Invalid' ? 0 : 2) : 7) : (i === 8 ? 7 : i - 1);
+  return PATH.map(function (p, k) {
+    var cls = '';
+    if (k === 9) cls = i === 9 ? 'lost' : '';
+    else if (k === 8) cls = i === 8 ? 'cur ok' : '';
+    else if (pub && k === 4) cls = 'skip';
+    else if (k <= reached) cls = 'done';
+    else if (k === i) cls = 'cur';
+    return { label: pub && k === 4 ? 'Payment (N/A)' : p, cls: cls, done: cls === 'done' || (k === 8 && i === 8), lost: k === 9 && i === 9, cur: k === i ? 'step' : 'false' };
+  });
+}
+function history(l) {
+  var c = stamp(l.created), u = stamp(l.upd || l.created), out = [];
+  if (l.status === 'Follow-up') out.push({ d: u.d, t: u.t, fl: 'Status', fv: 'follow_up', rm: 'Sub-status: ' + l.subStatus, by: l.assignee });
+  if (l.status === 'Converted') {
+    out.push({ d: u.d, t: u.t, ti: 'Lead Converted To Prospect', rm: 'Lead qualified and converted to prospect, ready for enrollment', by: 'System' });
+    out.push({ d: u.d, t: u.t, fl: 'Sub-status', fv: snake(l.subStatus), rm: 'No Remarks', by: l.assignee });
+  }
+  if (l.status === 'Denied' || l.status === 'Invalid') out.push({ d: u.d, t: u.t, fl: 'Status', fv: snake(l.status), rm: 'Sub-status: ' + l.subStatus, by: l.assignee });
+  out.push({ d: c.d, t: c.t, ti: 'Lead Created', rm: 'Source: ' + l.source, by: 'System' });
+  return out;
+}
+function initBk(l, step, preset) {
+  return { open: true, step: step === 'plan' ? 'bank' : (step || 'bank'), banking: l.banking === 'Public' ? 'Public' : 'Private', plan: preset ? 'silver' : '',
+    addons: preset ? { tissue: true } : {}, ch: { sms: true, wa: true, email: true } };
+}
+class Component extends DCLogic {
+  eff(id) { var ov = (this.state && this.state.ov) || {}; return Object.assign({ emiratesId: '' }, BYID[id], ov[id]); }
+  draftOf(id) {
+    var st = this.state || {};
+    if (st.draftFor === id && st.draft) return st.draft;
+    var l = this.eff(id), d = {}; FIELDS.forEach(function (k) { d[k] = l[k] || ''; }); return d;
+  }
+  renderVals() {
+    var self = this, st = this.state || {};
+    var screen = st.screen || this.props.startScreen || 'leads';
+    var leadId = st.leadId || this.props.startLead || 'ananya';
+    if (!BYID[leadId]) leadId = 'ananya';
+    var all = BASE.map(function (l) { return decorate(self.eff(l.id)); });
+    var open = function (id) { return function () { self.setState({ screen: 'detail', leadId: id, tab: 'details', saved: false, draft: null, draftFor: null, bk: { open: false } }); }; };
+    var on = function (b) { return b ? 'on' : ''; };
+
+    // Leads list
+    var status = st.status || 'All', rf = st.rf || 'All', q = st.quick || {};
+    var passQ = function (l) { return (!q.edd || l.soon) && (!q.pay || l.payment === 'Pending') && (!q.con || l.consent === 'Pending'); };
+    var passS = function (l) { return status === 'All' || l.status === status; };
+    var passR = function (l) { return status === 'All' || rf === 'All' || l.subStatus === rf; };
+    var rowsQ = all.filter(passQ), rowsS = all.filter(function (l) { return passS(l) && passR(l); });
+    var rows = all.filter(function (l) { return passQ(l) && passS(l) && passR(l); }).map(function (l) { var tg = []; if (l.payment === 'Pending') tg.push({ label: 'Payment pending', cls: 'tg-pay' }); if (l.consent === 'Pending') tg.push({ label: 'Consent pending', cls: 'tg-con' }); return Object.assign({}, l, { open: open(l.id), tags: tg, hasTags: tg.length > 0 }); });
+    var toggle = function (k) { return function () { var n = Object.assign({}, q); n[k] = !n[k]; self.setState({ quick: n }); }; };
+    var statusChips = ['All','New','Follow-up','Converted','Denied','Invalid'].map(function (s) {
+      return { label: s, on: status === s, cls: on(status === s), count: s === 'All' ? rowsQ.length : rowsQ.filter(function (l) { return l.status === s; }).length, pick: function () { self.setState({ status: s, rf: 'All' }); } };
+    });
+    var inStatus = rowsQ.filter(function (l) { return l.status === status; });
+    var subChips = status === 'All' ? [] : ['All'].concat(SUBS[status]).map(function (r) {
+      return { label: r, on: rf === r, cls: on(rf === r), count: r === 'All' ? inStatus.length : inStatus.filter(function (l) { return l.subStatus === r; }).length, pick: function () { self.setState({ rf: r }); } };
+    });
+
+    // Lead detail
+    var cur = this.eff(leadId), ld = decorate(cur), d = this.draftOf(leadId), h = {}, c = {};
+    FIELDS.forEach(function (k) {
+      h[k] = function (e) { var n = Object.assign({}, self.draftOf(leadId)); n[k] = e.target.value; if (k === 'status') n.subStatus = ''; self.setState({ draft: n, draftFor: leadId, saved: false }); };
+      c[k] = function () { var n = Object.assign({}, self.draftOf(leadId)); n[k] = ''; self.setState({ draft: n, draftFor: leadId, saved: false }); };
+    });
+    var saveLead = function () {
+      var nd = Object.assign({}, self.draftOf(leadId)), before = self.eff(leadId), ch = [];
+      FIELDS.forEach(function (k) { if ((nd[k] || '') !== (before[k] || '')) ch.push(LBL[k] + ': ' + (before[k] || '—') + ' → ' + (nd[k] || '—')); });
+      if (!ch.length) { self.setState({ saved: true }); return; }
+      var ov = Object.assign({}, st.ov), hx = Object.assign({}, st.hx), s = nowStamp();
+      ov[leadId] = Object.assign({}, ov[leadId], nd);
+      hx[leadId] = [{ d: s.d, t: s.t, fl: 'Updated', fv: ch.join(', '), rm: 'No Remarks', by: 'You' }].concat(hx[leadId] || []);
+      self.setState({ ov: ov, hx: hx, saved: true, draft: null, draftFor: null });
+    };
+    var hist = ((st.hx || {})[leadId] || []).concat(history(BYID[leadId])).map(function (e, i) { return Object.assign({ ti: '', fl: '', fv: '' }, e, { top: i === 0 ? 'top' : '' }); });
+    var closed = st.closed || {}, sx = {};
+    ['basic','clin','pipe','hist','stage','audit'].forEach(function (k) { sx[k] = { open: !closed[k], cls: closed[k] ? 'cl' : '', toggle: function () { var n = Object.assign({}, closed); n[k] = !n[k]; self.setState({ closed: n }); } }; });
+    var tab = st.tab || 'details';
+    var TABS = [['details','Lead Details'],['tx','Transactions'],['assoc','Associated Leads'],['comms','Communication History'],['tasks','Associated Tasks'],['act','Activity History']];
+    var dTabs = TABS.map(function (t) { return { label: t[1], on: tab === t[0], cls: on(tab === t[0]), pick: function () { self.setState({ tab: t[0] }); } }; });
+    var EMPTY = { assoc: 'associated leads', comms: 'communication history', tasks: 'associated tasks' };
+    var txs = cur.plan ? [{ ref: cur.txRef || 'TXN-' + cur.lid.slice(3), date: cur.bkDate || cur.enrOn || '—', desc: 'Cord blood banking · ' + cur.plan, amt: aed(cur.amt || 0),
+      status: cur.payment === 'Done' ? 'Paid' : (cur.banking === 'Public' ? 'No charge' : 'Link sent'), cls: cur.payment === 'Done' ? 'p-con' : (cur.banking === 'Public' ? 'p-inv' : 'p-fu') }] : [];
+
+    // Stage details
+    var stg = PATH[stageIdx(cur)], sdAll = st.sd || {}, sdMine = sdAll[leadId] || {}, defs = STAGE_FIELDS[stg] || [];
+    var sdFields = defs.map(function (f) {
+      return { id: 'sd-' + f[0], label: f[1], type: f[2], ph: f[3], val: sdMine[f[0]] || '', set: function (e) {
+        var all = Object.assign({}, (self.state || {}).sd), m = Object.assign({}, all[leadId]); m[f[0]] = e.target.value; all[leadId] = m; self.setState({ sd: all, sdSaved: '' }); } };
+    });
+    var nFilled = defs.filter(function (f) { return sdMine[f[0]]; }).length;
+    var sd = { stage: stg, fields: sdFields, filled: nFilled + ' of ' + defs.length + ' filled', saved: st.sdSaved === leadId + stg,
+      save: function () {
+        var vals = defs.filter(function (f) { return sdMine[f[0]]; }).map(function (f) { return f[1] + ': ' + sdMine[f[0]]; });
+        if (!vals.length) return;
+        var hx = Object.assign({}, st.hx), s = nowStamp();
+        hx[leadId] = [{ d: s.d, t: s.t, fl: 'Stage details (' + stg + ')', fv: vals.join(', '), rm: 'No Remarks', by: 'You' }].concat(hx[leadId] || []);
+        self.setState({ hx: hx, sdSaved: leadId + stg });
+      } };
+    var parts = (cur.plan || '').split(' + '), pubPlan = cur.banking === 'Public';
+    var svc = { has: !!cur.plan, ref: cur.txRef || 'BK-' + cur.lid.slice(3), bookedOn: cur.bkDate || cur.enrOn || '—', bank: cur.banking || '—',
+      planName: pubPlan ? 'Public (AED 0)' : parts[0], addons: pubPlan ? '—' : (parts.slice(1).join(', ') || 'None'), total: aed(cur.amt || 0),
+      payLabel: cur.payment === 'Done' ? 'Paid' : (cur.payment === 'Pending' ? 'Awaiting payment' : 'No charge'),
+      payCls: cur.payment === 'Done' ? 'p-con' : (cur.payment === 'Pending' ? 'p-fu' : 'p-inv'), canResend: cur.payment === 'Pending' };
+
+    // Book services
+    var B = st.bk !== undefined ? st.bk : (this.props.startModal ? initBk(cur, this.props.startModal, true) : { open: false });
+    var setB = function (p) { self.setState({ bk: Object.assign({}, B, p) }); };
+    var isPriv = B.banking !== 'Public';
+    var plan = PLANS.filter(function (p) { return p.id === B.plan; })[0];
+    var adds = ADDONS.filter(function (a) { return (B.addons || {})[a.id]; });
+    var steps = isPriv ? [['bank','Banking & plan'],['addons','Add-ons'],['summary','Review']] : [['bank','Banking type'],['summary','Review']];
+    var idx = B.step === 'done' ? steps.length : steps.map(function (x) { return x[0]; }).indexOf(B.step);
+    var lines = isPriv
+      ? (plan ? [{ label: plan.name + ' plan', amt: aed(plan.price) }] : []).concat(adds.map(function (a) { return { label: a.name, amt: aed(a.price) }; }))
+      : [{ label: 'Public banking plan', amt: aed(0) }];
+    var sub = isPriv ? (plan ? plan.price : 0) + adds.reduce(function (t, a) { return t + a.price; }, 0) : 0;
+    var vat = Math.round(sub * VAT), total = sub + vat;
+    var chOn = B.ch || {}, chNames = CHANS.filter(function (x) { return chOn[x[0]]; }).map(function (x) { return x[1]; });
+    var planLabel = isPriv ? (plan ? plan.name : '') + (adds.length ? ' + ' + adds.map(function (a) { return a.name; }).join(' + ') : '') : 'Public (AED 0)';
+    var ref = 'BK-' + cur.lid.slice(3);
+    var commit = function () {
+      var ov = Object.assign({}, st.ov), hx = Object.assign({}, st.hx), s = nowStamp(), n = new Date();
+      ov[leadId] = Object.assign({}, ov[leadId], { banking: B.banking, plan: planLabel, amt: total, txRef: ref, bkDate: dd(n.getDate()) + ' ' + MON[n.getMonth()] + ' ' + n.getFullYear(), payment: isPriv ? 'Pending' : NA, consent: cur.consent === 'Signed' ? 'Signed' : 'Pending' });
+      hx[leadId] = [{ d: s.d, t: s.t, ti: 'Services Booked', rm: planLabel + ' · ' + aed(total) + (isPriv ? '. Payment link sent via ' + chNames.join(', ') : '. Consent form sent'), by: 'You' }].concat(hx[leadId] || []);
+      self.setState({ ov: ov, hx: hx, draft: null, draftFor: null, bk: Object.assign({}, B, { step: 'done' }) });
+    };
+    var nextStep = function () {
+      if (B.step === 'bank') return setB({ step: isPriv ? 'addons' : 'summary' });
+      if (B.step === 'addons') return setB({ step: 'summary' });
+      if (B.step === 'summary') return commit();
+      setB({ open: false });
+    };
+    var backStep = function () { setB({ step: B.step === 'summary' && isPriv ? 'addons' : 'bank' }); };
+    var bk = {
+      open: !!B.open, close: function () { setB({ open: false }); }, showSteps: B.step !== 'done',
+      steps: steps.map(function (x, i) { return { n: i + 1, label: x[1], cls: i < idx ? 'done' : (i === idx ? 'cur' : ''), more: i < steps.length - 1 }; }),
+      sBank: B.step === 'bank', sAdd: B.step === 'addons', sSum: B.step === 'summary', sDone: B.step === 'done',
+      isPriv: isPriv, isPub: !isPriv, privCls: isPriv ? 'rc on' : 'rc', pubCls: !isPriv ? 'rc on' : 'rc',
+      leadPriv: cur.banking === 'Private', leadPub: cur.banking === 'Public',
+      pickPriv: function () { setB({ banking: 'Private' }); }, pickPub: function () { setB({ banking: 'Public' }); },
+      plans: PLANS.map(function (p) { return Object.assign({}, p, { priceD: aed(p.price), on: B.plan === p.id, cls: B.plan === p.id ? 'rc on' : 'rc', pick: function () { setB({ plan: p.id }); } }); }),
+      addons: ADDONS.map(function (a) { var o = !!(B.addons || {})[a.id]; return Object.assign({}, a, { priceD: aed(a.price), on: o, cls: o ? 'rc on' : 'rc', toggle: function () { var n = Object.assign({}, B.addons); n[a.id] = !n[a.id]; setB({ addons: n }); } }); }),
+      lines: lines, subD: aed(sub), vatD: aed(vat), totalD: aed(total), bankLabel: isPriv ? 'Private banking' : 'Public banking', planLabel: planLabel, ref: ref,
+      chans: CHANS.map(function (x) { var o = !!chOn[x[0]]; return { label: x[1], on: o, cls: on(o), toggle: function () { var n = Object.assign({}, chOn); n[x[0]] = !n[x[0]]; setB({ ch: n }); } }; }),
+      canBack: B.step === 'addons' || B.step === 'summary', back: backStep, next: nextStep,
+      canCopy: B.step === 'done' && isPriv, copyLabel: B.copied ? 'Link copied' : 'Copy payment link', copy: function () { setB({ copied: true }); },
+      showTotal: isPriv && B.step === 'addons',
+      cta: B.step === 'summary' ? (isPriv ? 'Send payment link' : 'Confirm booking') : (B.step === 'done' ? 'Done' : 'Continue'),
+      ctaDisabled: (B.step === 'bank' && isPriv && !plan) || (B.step === 'summary' && isPriv && !chNames.length),
+      doneTitle: isPriv ? 'Payment link sent' : 'Collection booked',
+      amtLabel: isPriv ? 'Amount due' : 'Amount', sentLabel: isPriv ? 'Link sent via' : 'Consent form', sentTo: isPriv ? chNames.join(', ') : 'Sent to ' + cur.phone,
+      statusLabel: isPriv ? 'Awaiting payment' : 'Awaiting consent',
+      nextSteps: (isPriv
+        ? ['The patient pays using the link.', 'The lead moves to Enrollments once payment is confirmed.', 'Kit dispatch can then be scheduled from the enrollment.']
+        : ['The patient signs the consent form.', 'The lead moves to Enrollments once consent is signed.', 'Kit dispatch can then be scheduled from the enrollment.']).map(function (t) { return { t: t }; })
+    };
+
+    // Enrollments
+    var ev = st.ev || 'all', eq = st.eq || {};
+    var enrolled = all.filter(function (l) { return bucket(l); });
+    var passEQ = function (l) { return (!eq.edd || l.soon) && (!eq.kit || l.kit !== 'Dispatched') && (!eq.tissue || /Cord tissue/.test(l.plan || '')); };
+    var passEV = function (l) { return ev === 'all' || bucket(l) === ev; };
+    var enrQ = enrolled.filter(passEQ), enrV = enrolled.filter(passEV);
+    var VIEWS = [['all','All enrolled'],['paidPending','Payment done · Consent pending'],['paidSigned','Payment done · Consent signed'],['public','Consent signed (Public)']];
+    var eTabs = VIEWS.map(function (v) { return { label: v[1], on: ev === v[0], cls: on(ev === v[0]), count: v[0] === 'all' ? enrQ.length : enrQ.filter(function (l) { return bucket(l) === v[0]; }).length, pick: function () { self.setState({ ev: v[0] }); } }; });
+    var EQ = [['edd','EDD < 21 days', function (l) { return l.soon; }], ['kit','Kit not dispatched', function (l) { return l.kit !== 'Dispatched'; }], ['tissue','Cord tissue add-on', function (l) { return /Cord tissue/.test(l.plan || ''); }]];
+    var eChips = EQ.map(function (x) { return { label: x[1], on: !!eq[x[0]], cls: on(eq[x[0]]), count: enrV.filter(x[2]).length, pick: function () { var n = Object.assign({}, eq); n[x[0]] = !n[x[0]]; self.setState({ eq: n }); } }; });
+    var eRows = enrolled.filter(function (l) { return passEQ(l) && passEV(l); }).map(function (l) {
+      return Object.assign({}, l, {
+        open: open(l.id), enrIdD: l.enrId || 'Pending ID', enrOnD: l.enrOn || 'Today', kitD: l.kit || 'Not dispatched',
+        payLabel: l.payment === 'Done' ? 'Paid' : 'Not required', payCls: l.payment === 'Done' ? 'p-con' : 'p-inv',
+        consentLabel: l.consent === 'Signed' ? 'Signed' : 'Pending', conCls: l.consent === 'Signed' ? 'p-con' : 'p-fu'
+      });
+    });
+
+    return {
+      isLeads: screen === 'leads', isDetail: screen === 'detail', isEnr: screen === 'enrollments',
+      navLeads: screen !== 'enrollments' ? 'act' : '', navEnr: screen === 'enrollments' ? 'act' : '',
+      crumb: screen === 'enrollments' ? 'Enrollments' : 'Leads',
+      goLeads: function () { self.setState({ screen: 'leads', bk: { open: false } }); }, goEnr: function () { self.setState({ screen: 'enrollments', bk: { open: false } }); },
+      rows: rows, isEmpty: rows.length === 0, statusChips: statusChips, subChips: subChips, subOpen: status !== 'All',
+      anyFilter: status !== 'All' || !!(q.edd || q.pay || q.con),
+      clearAll: function () { self.setState({ status: 'All', rf: 'All', quick: {} }); },
+      q: {
+        eddOn: !!q.edd, eddCls: on(q.edd), eddCount: rowsS.filter(function (l) { return l.soon; }).length, toggleEdd: toggle('edd'),
+        payOn: !!q.pay, payCls: on(q.pay), payCount: rowsS.filter(function (l) { return l.payment === 'Pending'; }).length, togglePay: toggle('pay'),
+        conOn: !!q.con, conCls: on(q.con), conCount: rowsS.filter(function (l) { return l.consent === 'Pending'; }).length, toggleCon: toggle('con')
+      },
+      ld: ld, sd: sd, svc: svc, d: d, h: h, c: c, saveLead: saveLead, saved: !!st.saved, history: hist, sx: sx,
+      subOpts: (SUBS[d.status] || []).map(function (v) { return { v: v }; }),
+      openBook: function () { if (!ld.noBook) self.setState({ bk: initBk(self.eff(leadId), 'bank', false) }); }, bk: bk,
+      dTabs: dTabs, tabDetails: tab === 'details', tabTx: tab === 'tx', tabAct: tab === 'act', tabOther: !!EMPTY[tab], tabEmpty: EMPTY[tab] || '', txs: txs, hasTx: txs.length > 0, noTx: txs.length === 0, path: pathOf(cur), journeyPos: (function () { var i = stageIdx(cur); return i === 8 ? 'Approved' : (i === 9 ? 'Rejected' : 'Step ' + (i + 1) + '/8'); })(), journeyNote: PATH[stageIdx(cur)] + (cur.subStatus ? ' (' + cur.subStatus + ')' : ''),
+      eTabs: eTabs, eChips: eChips, eRows: eRows, eEmpty: eRows.length === 0
+    };
+  }
+}
+</script>
+</body>
+</html>

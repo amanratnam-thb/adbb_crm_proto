@@ -1,0 +1,84 @@
+// Enrollment details: demographics from the create form, the enrollment funnel, and the Update Enrollment panel.
+import React from 'react';
+import { Icon } from './ui.jsx';
+import { Field, Pick } from './form.jsx';
+import { Strip, InfoCard, SideCard, Attachments, AttachField, AuditTrail, Tabs, Transactions, ActivityHistory, EmptyTab } from './parts.jsx';
+import { DispatchCard, CreateDispatch } from './Dispatch.jsx';
+import { E_STATUS } from './enrollments.js';
+
+const TABS = [['details', 'Enrollment Details'], ['act', 'Activity History'], ['tx', 'Transactions'], ['comms', 'Communication History']];
+
+export default function EnrollmentDetail({ e, dsp, path, tab, setTab, txs, history, d, set, save, saved, openLead, back, hospitals, assignees, atts, upl, setUpl }) {
+  return (
+    <>
+      <div style={{ background: '#fff', borderBottom: '1px solid #E5E7EB', padding: '16px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
+          <button aria-label="Back to enrollments" onClick={back} style={{ border: 0, background: 'none', color: '#374151', cursor: 'pointer', display: 'flex', padding: '4px' }}><Icon name="left" size={22} /></button>
+          <h1 style={{ margin: 0, fontSize: '20px', fontWeight: 500, color: '#1F2937' }}>{e.name}</h1>
+          <span className={`pill ${e.cls}`}>{e.status}</span>
+          {e.tags.map((t) => <span key={t.label} className={`tag ${t.cls}`}>{t.label}</span>)}
+        </div>
+        <div style={{ display: 'flex', gap: '10px' }}>
+          <button className="btn2" onClick={openLead}>{'View Lead'}</button>
+          <button className="btn" onClick={dsp.show}><Icon name="truck" size={16} />{'Create Dispatch'}</button>
+        </div>
+      </div>
+      <div style={{ padding: '16px 24px 32px', display: 'flex', gap: '16px', flexWrap: 'wrap', alignItems: 'flex-start' }}>
+        <div style={{ flex: '1 1 270px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          <SideCard title="Demographics" rows={[
+            ['Salutation', e.salutation || '—'], ['Full Name', e.name], ['Emirates ID', e.eid || '—', true], ['Date of Birth', e.dobD], ['Gender', e.gender || '—'], ['Nationality', e.nationality || '—'],
+            ['Phone', e.phone], ['Email', e.email || '—', true], ['Address', e.address || '—']
+          ]} />
+          <DispatchCard dispatches={e.dispatches} />
+        </div>
+        <div style={{ flex: '999 1 640px', minWidth: 0, boxSizing: 'border-box', background: '#fff', border: '1px solid #E5E7EB', borderRadius: '6px' }}>
+          <Tabs tabs={TABS} value={tab} onChange={setTab} label="Enrollment sections" />
+          {tab === 'act' ? <ActivityHistory history={history} /> : null}
+          {tab === 'tx' ? <Transactions txs={txs} name={e.name} /> : null}
+          {tab === 'comms' ? <EmptyTab title="No communication history yet" text={'Calls and messages with ' + e.name + ' will show here.'} /> : null}
+          {tab === 'details' ? (
+          <div style={{ padding: '20px', display: 'flex', gap: '20px', flexWrap: 'wrap', alignItems: 'flex-start' }}>
+          <Strip steps={path} label="Enrollment progress" />
+          <div style={{ flex: '999 1 440px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            <InfoCard title="Enrollment Information" cols={[
+              [
+                ['Enrollment ID', <span className="num">{e.id}</span>],
+                ['Linked Lead', <button className="lk2 num" style={{ padding: 0 }} onClick={openLead}>{e.lid}</button>],
+                ['MRN', e.mrnD],
+                ['Enrolled On', e.createdD],
+                ['Assignee', e.assignee]
+              ],
+              [
+                ['Banking Type', e.banking],
+                ['Plan', e.planD],
+                ['Payment', <><span className={`pill ${e.payCls}`}>{e.payLabel}</span>{e.amt ? <span style={{ marginLeft: '8px' }}>{e.amtD}</span> : null}</>],
+                ['Hospital', e.hospital || '—'],
+                ['EDD', <>{e.eddD}{e.soon ? <span className="soon">{e.soonLabel}</span> : null}</>]
+              ]
+            ]} />
+            <Attachments files={atts} />
+            <AuditTrail history={history} />
+          </div>
+          <div style={{ flex: '1 1 300px', minWidth: 0, border: '1px solid #E5E7EB', borderRadius: '8px' }}>
+            <div style={{ padding: '18px 22px', background: '#EAF8FC', fontSize: '15px', fontWeight: 600, borderRadius: '8px 8px 0 0' }}>{'Update Enrollment'}</div>
+            <div style={{ padding: '22px', display: 'flex', flexDirection: 'column', gap: '18px' }}>
+              <Field id="e-st" label="Enrollment Status"><Pick id="e-st" value={d.status} onChange={(v) => set('status', v)} ph="Select status" opts={E_STATUS} /></Field>
+              <Field id="e-bt" label="Banking Type"><Pick id="e-bt" value={d.banking} onChange={(v) => set('banking', v)} ph="Select banking type" opts={['Private', 'Public']} /></Field>
+              <Field id="e-h" label="Hospital"><Pick id="e-h" value={d.hospital} onChange={(v) => set('hospital', v)} ph="Select hospital" opts={hospitals} /></Field>
+              <Field id="e-edd" label="Expected Delivery Date"><input id="e-edd" type="date" className="in" style={{ paddingRight: '16px' }} value={d.edd} onChange={(ev) => set('edd', ev.target.value)} /></Field>
+              <Field id="e-as" label="Assignee"><Pick id="e-as" value={d.assignee} onChange={(v) => set('assignee', v)} ph="Select assignee" opts={assignees} /></Field>
+              <AttachField id="e-att" files={upl} onChange={setUpl} />
+            </div>
+            <div style={{ padding: '20px 22px 24px', borderTop: '1px solid #E5E7EB', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              <button className="btn" onClick={save} style={{ height: '48px', fontSize: '15px' }}>{'Update Enrollment'}</button>
+              {saved ? <span style={{ fontSize: '12px', color: '#047857', textAlign: 'center' }} role="status">{'Enrollment updated. The change is in the Audit Trail.'}</span> : null}
+            </div>
+          </div>
+          </div>
+          ) : null}
+        </div>
+      </div>
+      {dsp.open ? <CreateDispatch e={e} usedKits={dsp.usedKits} now={dsp.now} onClose={dsp.close} onSave={dsp.save} /> : null}
+    </>
+  );
+}
