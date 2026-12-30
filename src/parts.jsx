@@ -34,8 +34,8 @@ export function InfoCard({ title, cols }) {
   );
 }
 
-// Left-column card with label and value rows.
-export function SideCard({ title, rows }) {
+// Left-column card with label and value rows. children: footer, such as buttons.
+export function SideCard({ title, rows, children }) {
   return (
     <div style={{ background: '#EAF8FC', border: '1px solid #C9EEF7', borderRadius: '6px' }}>
       <div style={{ padding: '14px 18px', borderBottom: '1px solid #C9EEF7', fontSize: '15px', fontWeight: 600 }}>{title}</div>
@@ -44,6 +44,7 @@ export function SideCard({ title, rows }) {
           <div key={label} className="kv"><span>{label}</span><span title={nowrap ? value : undefined} style={nowrap ? { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } : null}>{value}</span></div>
         ))}
       </div>
+      {children}
     </div>
   );
 }
@@ -90,12 +91,12 @@ export function AttachField({ id, files, onChange }) {
   );
 }
 
-export function AuditTrail({ history }) {
+export function AuditTrail({ history, title = 'Audit Trail' }) {
   const [open, setOpen] = useState(true);
   return (
     <section className="sec">
       <button className={`sh ${open ? '' : 'cl'}`} aria-expanded={open} onClick={() => setOpen(!open)}>
-        {'Audit Trail'}
+        {title}
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#374151" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="m18 15-6-6-6 6" /></svg>
       </button>
       {open ? (

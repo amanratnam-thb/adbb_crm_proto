@@ -244,3 +244,10 @@ body{margin:0;font-family:Inter,system-ui,sans-serif;font-size:13px;color:#11182
 .rng{display:flex;align-items:center;gap:12px;height:40px;font-size:13px;color:#4B5563}.rng .in{flex:none;width:92px;padding:0 12px}
 .rng input[type=range]{flex:1;min-width:0;height:6px;margin:0;border-radius:3px;appearance:none;-webkit-appearance:none;background:linear-gradient(to right,#1AB4D8 var(--v),#E5E7EB var(--v));cursor:pointer}
 .rng input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border:2px solid #0E7490;border-radius:50%;background:#fff}.rng input[type=range]::-moz-range-thumb{width:14px;height:14px;border:2px solid #0E7490;border-radius:50%;background:#fff}
+
+/* Contact details and its SMS and email modals */
+.sc-f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px 18px 16px;border-top:1px solid #C9EEF7}.sc-f .btn2{color:#0E7490;border-color:#A5E3F1}.sc-f .btn2:hover:not(:disabled){border-color:#1AB4D8}.sc-f .btn2:disabled{color:#9CA3AF;border-color:#E5E7EB;cursor:not-allowed}
+.cpy{display:flex;padding:2px;border:0;background:none;color:#0E7490;cursor:pointer}
+.ro{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px;padding:8px 12px;box-sizing:border-box;border:1px solid #E5E7EB;border-radius:6px;background:#F3F4F6;color:#4B5563;font-size:13px;overflow-wrap:anywhere}
+.sms{max-width:520px;padding:12px 14px;border-radius:12px 12px 12px 2px;background:#EAF8FC;font-size:13px;line-height:1.5}.sms b{font-weight:600;color:#0E7490}.sms b.mt{padding:0 4px;border-radius:4px;background:#FFF7ED;color:#C2410C}
+.lk-b{display:flex;flex-direction:column;gap:14px;padding:14px;border:1px solid #E5E7EB;border-radius:8px}

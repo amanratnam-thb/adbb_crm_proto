@@ -15,7 +15,7 @@ import './styles.css';
 //   /?screen=contacts               Contacts (patients)
 //   /?modal=create                  Create Lead modal
 //   /?screen=detail&lead=ananya&modal=plan|summary|done   Book Services modal steps
-//   /?ws=bd&mod=accounts|leads|deals|contacts|activity|tasks|referral   Business Development (add &modal=create for the create form, or mod=deals&deal=ID for one deal)
+//   /?ws=bd&mod=accounts|leads|deals|contacts|activity|tasks|referral   Business Development (add &modal=create for the create form, mod=deals&deal=ID or mod=contacts&contact=ID for one record)
 const q = new URLSearchParams(window.location.search);
 
 createRoot(document.getElementById('root')).render(
@@ -27,6 +27,7 @@ createRoot(document.getElementById('root')).render(
       startCall={q.get('call') || ''}
       startModal={q.get('modal') || ''}
       startDeal={q.get('deal') || ''}
+      startContact={q.get('contact') || ''}
       startWs={q.get('ws') || ''}
       startMod={q.get('mod') || ''}
     />
