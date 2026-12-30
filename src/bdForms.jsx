@@ -14,10 +14,10 @@ import {
 } from './bdData.js';
 
 // ---------- picklists (assumed where the design does not show the values) ----------
-const ACC_TYPES = ['Hospital', 'Clinic', 'Doctor', 'Corporate', 'Insurance Provider', 'TPA'];
-const CATEGORIES = ['A Plus', 'A', 'B', 'C'];
-const ACC_STATUS = ['Prospect', 'Empanelling', 'Active Contracted', 'Inactive'];
-const DATA_QUALITY = ['Verified', 'Partially verified', 'Unverified'];
+export const ACC_TYPES = ['Hospital', 'Clinic', 'Doctor', 'Corporate', 'Insurance Provider', 'TPA'];
+export const CATEGORIES = ['A Plus', 'A', 'B', 'C'];
+export const ACC_STATUS = ['Prospect', 'Empanelling', 'Active Contracted', 'Inactive'];
+export const DATA_QUALITY = ['Verified', 'Self Verified', 'Unverified'];
 export const SALUTATIONS = ['Dr', 'Mr', 'Mrs', 'Ms'];
 export const GENDERS = ['Female', 'Male', 'Prefer not to say'];
 export const ROLE_TYPES = ['Clinical', 'Administrative', 'Procurement', 'Finance', 'Human Resources', 'Insurance'];
@@ -35,8 +35,8 @@ const OUTCOMES = ['Positive', 'Neutral', 'Negative'];
 const TASK_TYPES = ['Internal', 'Callback', 'Approval', 'Site Visit', 'Follow Up', 'Email', 'Contract Renewal'];
 const TASK_STATUS = ['Pending', 'In Progress', 'Done', 'Cancelled'];
 // Country > emirate or region > cities.
-const UAE = 'United Arab Emirates';
-const GEO = {
+export const UAE = 'United Arab Emirates';
+export const GEO = {
   [UAE]: Object.keys(CITY).reduce((m, c) => { (m[CITY[c]] = m[CITY[c]] || []).push(c); return m; }, {}),
   'Saudi Arabia': { 'Riyadh': ['Riyadh'], 'Makkah': ['Jeddah', 'Makkah'], 'Eastern Province': ['Dammam', 'Al Khobar'] },
   'Oman': { 'Muscat': ['Muscat'], 'Dhofar': ['Salalah'], 'Al Buraimi': ['Al Buraimi'] },
@@ -151,23 +151,28 @@ const resetOn = (...keys) => (n, k, v, old) => { if (k === 'account' && v !== ol
 const depPh = (d, what) => (d.account ? 'No ' + what + ' on this account' : 'Select an account first');
 
 // ---------- account ----------
-export function BdAccountForm({ onClose, onCreate }) {
-  const f = useForm('ba', {
-    name: '', legacy: '', type: '', category: '', status: '', salesList: false, quality: '', assignee: ME, second: [], region: '',
-    addr1: '', addr2: '', area: '', country: UAE, state: '', city: '', pobox: '', website: '', remarks: '', geo: null
-  }, (d) => ({
-    name: !d.name.trim() ? 'Enter the account name' : (accounts.some((a) => a.name.toLowerCase() === d.name.trim().toLowerCase()) ? 'An account with this name already exists' : ''),
+// Checks and linked fields, shared with the Update Account panel. self: the account being edited, if any.
+export const accountRules = (self) => ({
+  check: (d) => ({
+    name: !d.name.trim() ? 'Enter the account name' : (accounts.some((a) => a !== self && a.name.toLowerCase() === d.name.trim().toLowerCase()) ? 'An account with this name already exists' : ''),
     type: d.type ? '' : 'Select an account type', status: d.status ? '' : 'Select a status', assignee: d.assignee ? '' : 'Select an assignee', region: d.region ? '' : 'Select a sales region',
     area: d.area.trim() ? '' : 'Enter the area', city: d.city ? '' : (d.state ? 'Select a city' : 'Select the emirate, then the city')
-  }), (n, k, v) => {
+  }),
+  onSet: (n, k, v) => {
     if (k === 'country') Object.assign(n, { state: '', city: '' });
     if (k === 'state') n.city = (GEO[n.country][v] || []).length === 1 ? GEO[n.country][v][0] : '';
     if (k === 'assignee') n.second = n.second.filter((x) => x !== v);
     return n;
-  });
+  }
+});
+export function BdAccountForm({ onClose, onCreate }) {
+  const rules = accountRules(null), f = useForm('ba', {
+    name: '', legacy: '', type: '', category: '', status: '', salesList: false, quality: '', assignee: ME, second: [], region: '',
+    addr1: '', addr2: '', area: '', country: UAE, state: '', city: '', pobox: '', website: '', remarks: '', geo: null
+  }, rules.check, rules.onSet);
   const { d } = f, states = GEO[d.country] || {}, cities = states[d.state] || [], uae = d.country === UAE;
   const save = () => {
-    const r = Object.assign({}, d, { id: nextId('B2BA-', accounts), name: d.name.trim(), area: d.area.trim(), created: now(), updated: now(), openDeals: 0 });
+    const r = Object.assign({}, d, { id: nextId('B2BA-', accounts), name: d.name.trim(), area: d.area.trim(), created: now(), createdBy: ME, updated: now(), openDeals: 0 });
     accounts.unshift(r); onCreate('Account ' + r.id + ' created for ' + r.name, r);
   };
   return (
@@ -313,7 +318,7 @@ export function BdLeadForm({ preset, onClose, onCreate }) {
   const { d } = f, [contact, modal] = useContactPick(f, 'contact', 'Linked contact', true), vis = visitOpts(d.account);
   const save = () => {
     const c = conOf(d.contact);
-    const r = Object.assign({}, d, { id: nextId('B2BL-', b2bLeads), leadName: d.leadName.trim(), email: d.email.trim(), contact: c.name, contactId: c.id, phone: c.mobile, created: now(), due: day(d.due) });
+    const r = Object.assign({}, d, { id: nextId('B2BL-', b2bLeads), createdBy: ME, leadName: d.leadName.trim(), email: d.email.trim(), contact: c.name, contactId: c.id, phone: c.mobile, created: now(), due: day(d.due) });
     b2bLeads.unshift(r); onCreate('Lead ' + r.id + ' created' + (r.assignee ? ' and assigned to ' + r.assignee : ''), r);
   };
   return (
@@ -516,7 +521,7 @@ export function BdTaskForm({ preset, onClose, onCreate }) {
   const { d } = f, [contact, modal] = useContactPick(f, 'contact', 'Linked contact', true), dls = dealOpts(d.account), vis = visitOpts(d.account);
   const save = () => {
     const c = conOf(d.contact);
-    const r = Object.assign({}, d, { id: nextId('B2BT-', tasks), name: d.name.trim(), desc: d.desc.trim(), contact: c.name.replace(/^(Dr|Mr|Ms|Mrs) /, ''), contactId: c.id, due: day(d.due), created: now(), prioN: { High: 3, Medium: 2, Low: 1 }[d.priority] });
+    const r = Object.assign({}, d, { id: nextId('B2BT-', tasks), createdBy: ME, name: d.name.trim(), desc: d.desc.trim(), contact: c.name.replace(/^(Dr|Mr|Ms|Mrs) /, ''), contactId: c.id, due: day(d.due), created: now(), prioN: { High: 3, Medium: 2, Low: 1 }[d.priority] });
     tasks.unshift(r); onCreate('Task ' + r.id + ' created and assigned to ' + r.assignee, r);
   };
   return (

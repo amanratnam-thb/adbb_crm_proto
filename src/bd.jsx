@@ -4,6 +4,7 @@ import { Select, FilterButton, Icon, Pager, useDismiss } from './ui.jsx';
 import { ME, TEAM, TODAY, fmtD, fmtDT, accounts, contacts, b2bLeads, deals, visits, tasks, referralLeads, STAGES, STAGE_ST, SUB_ST, GEO_TYPES } from './bdData.js';
 import DealDetail from './DealDetail.jsx';
 import ContactDetail from './ContactDetail.jsx';
+import AccountDetail from './AccountDetail.jsx';
 import { cbTasks, STATUSES as TK_STATUSES, OPEN_ST as TK_OPEN } from './cbTasksData.js';
 import CreateTask from './CreateTask.jsx';
 import CreateContact from './CreateContact.jsx';
@@ -42,7 +43,7 @@ const Prio = ({ v }) => !v ? '—' : <span className="pd" style={{ '--c': PRIO[v
 const km = (n) => n.toLocaleString('en-US', { maximumFractionDigits: 1, minimumFractionDigits: 1 }) + ' km';
 const or = (v) => v || '—';
 
-const ACC_ST = { 'Prospect': 'p-new', 'Empanelling': 'p-fu', 'Active Contracted': 'p-con', 'Inactive': 'p-inv' };
+export const ACC_ST = { 'Prospect': 'p-new', 'Empanelling': 'p-fu', 'Active Contracted': 'p-con', 'Inactive': 'p-inv' };
 const LEAD_ST = { 'New': 'p-new', 'Contacted': 'p-fu', 'Qualified': 'p-pur', 'Converted': 'p-con', 'Disqualified': 'p-den' };
 const TASK_ST = { 'Pending': 'p-fu', 'In Progress': 'p-new', 'Done': 'p-con', 'Cancelled': 'p-inv' };
 const OUT_ST = { 'Positive': 'p-con', 'Neutral': 'p-inv', 'Negative': 'p-den' };
@@ -52,9 +53,9 @@ const REF_ST = { 'New': 'p-new', 'Valid': 'p-pur', 'Follow Up': 'p-fu', 'Convert
 
 // ---------- module configs ----------
 // col: { label, cell(r, ctx), sort?: key, sticky?: 'r' }
-const MODULES = {
+export const MODULES = {
   accounts: {
-    title: 'Accounts', noun: 'Accounts', data: accounts, create: 'Create Account', CreateForm: BdAccountForm, save: (m) => m, statusKey: 'status', tabs: ['Prospect', 'Empanelling', 'Active Contracted', 'Inactive'],
+    title: 'Accounts', noun: 'Accounts', data: accounts, open: 'openRec', create: 'Create Account', CreateForm: BdAccountForm, save: (m) => m, statusKey: 'status', tabs: ['Prospect', 'Empanelling', 'Active Contracted', 'Inactive'],
     search: 'Search by account name, region, area', searchOf: (r) => [r.name, r.region, r.area].join(' '), idPh: 'Search by account ID',
     dateKey: 'created', dateLabel: 'Created date', dateDir: 'past', sort: { key: 'updated', dir: -1 },
     filters: [['type', 'Type'], ['category', 'Category'], ['status', 'Status'], ['assignee', 'Assignee'], ['region', 'Region'], ['area', 'Sales area']],
@@ -298,8 +299,8 @@ const fmtDob = (iso) => (iso ? new Date(iso + 'T00:00').toLocaleDateString('en-G
 
 // ---------- list page ----------
 // action: replaces the standard create button. A config without `create` has no button.
-// startForm: open the create form straight away.
-export function ListPage({ cfg, toast, actions, action, startForm }) {
+// startForm: open the create form straight away. embed: only the toolbar and table, for a tab of a details page.
+export function ListPage({ cfg, toast, actions, action, startForm, embed }) {
   const [scope, setScope0] = useState('all');
   const [tab, setTab0] = useState('All');
   const [q, setQ0] = useState('');
@@ -341,6 +342,7 @@ export function ListPage({ cfg, toast, actions, action, startForm }) {
 
   return (
     <>
+      {embed ? null : (
       <div className="ph-bar" style={tabs ? null : { paddingBottom: '14px' }}>
         <div className="ph-row">
           <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
@@ -387,21 +389,22 @@ export function ListPage({ cfg, toast, actions, action, startForm }) {
           </div>
         ) : null}
       </div>
+      )}
       {form && cfg.CreateForm ? <cfg.CreateForm me={ME} onClose={() => setForm(false)} onCreate={onCreate} /> : null}
-      <div className="pg">
+      <div className="pg" style={embed ? { padding: '16px 20px 20px' } : null}>
         <div className="tbar">
           <label className="srch">
             <Icon name="search" size={16} color="#6B7280" />
             <input type="search" aria-label={cfg.search} placeholder={cfg.search} value={q} onChange={(e) => setQ(e.target.value)} />
           </label>
-          {cfg.idPh ? (
+          {cfg.idPh && !embed ? (
           <label className="srch sm">
             <input type="search" aria-label={cfg.idPh} placeholder={cfg.idPh} value={qid} onChange={(e) => setQid(e.target.value)} />
           </label>
           ) : null}
           <DateRange label={cfg.dateLabel} dir={cfg.dateDir} value={range} onChange={setRange} />
           <FilterButton fields={fields} applied={f} onApply={setF} />
-          <button type="button" className="tb" onClick={() => downloadCsv(cfg.title.toLowerCase().replace(/ /g, '-') + '-report', cfg.csv, rows)}><Icon name="download" size={14} />{'Download report'}</button>
+          {embed ? null : <button type="button" className="tb" onClick={() => downloadCsv(cfg.title.toLowerCase().replace(/ /g, '-') + '-report', cfg.csv, rows)}><Icon name="download" size={14} />{'Download report'}</button>}
           {anyFilter ? <button className="lk2" onClick={clear}>{'Clear all'}</button> : null}
           <Pager pager={pager} />
         </div>
@@ -446,8 +449,9 @@ export function ListPage({ cfg, toast, actions, action, startForm }) {
 export const CB_TASKS = 'cbTasks';
 export const CB_CONTACTS = 'cbContacts';
 // create: { m, n }, set by the New Lead / Deal / Activity buttons in the header to open that module's form.
-// recId: the deal or contact whose page is open. The list stays mounted behind it, so its filters and page are kept.
-export default function BDWorkspace({ module, onCreateLead, create, recId, openRec }) {
+// recId: the account, deal or contact whose page is open. openRec(id, module, fromTab) opens another; backRec returns.
+// recTab: tab to show after returning. The list stays mounted behind it, so its filters and page are kept.
+export default function BDWorkspace({ module, onCreateLead, create, recId, recTab, openRec, backRec }) {
   const [msg, setMsg] = useState('');
   const [taskFor, setTaskFor] = useState(null); // contact a task is being created for
   const [outFor, setOutFor] = useState(null); // activity being checked out
@@ -456,12 +460,14 @@ export default function BDWorkspace({ module, onCreateLead, create, recId, openR
   const actions = { createLead: onCreateLead, createTask: setTaskFor, createVisit: setVisitFor, checkOut: setOutFor, openRec: (r) => openRec(r.id) };
   const deal = module === 'deals' && recId ? deals.find((x) => x.id === recId) : null;
   const contact = module === 'contacts' && recId ? contacts.find((x) => x.id === recId) : null;
+  const account = module === 'accounts' && recId ? accounts.find((x) => x.id === recId) : null;
   const now = create && create.m === module ? create.n : 0;
   return (
     <>
-      <div style={{ display: deal || contact ? 'none' : 'contents' }}><ListPage key={module + now} cfg={MODULES[module]} toast={setMsg} actions={actions} startForm={now > 0} /></div>
-      {deal ? <DealDetail key={deal.id} deal={deal} back={() => openRec('')} /> : null}
-      {contact ? <ContactDetail key={contact.id} contact={contact} back={() => openRec('')} toast={setMsg} /> : null}
+      <div style={{ display: deal || contact || account ? 'none' : 'contents' }}><ListPage key={module + now} cfg={MODULES[module]} toast={setMsg} actions={actions} startForm={now > 0} /></div>
+      {deal ? <DealDetail key={deal.id} deal={deal} back={backRec} openRec={openRec} /> : null}
+      {contact ? <ContactDetail key={contact.id} contact={contact} back={backRec} toast={setMsg} openRec={openRec} startTab={recTab} /> : null}
+      {account ? <AccountDetail key={account.id} account={account} back={backRec} toast={setMsg} actions={actions} openRec={openRec} startTab={recTab} /> : null}
       {outFor ? <BdCheckoutForm visit={outFor} onClose={() => setOutFor(null)} onCreate={(m) => { setMsg(m); setOutFor(null); }} /> : null}
       {visitFor ? <BdVisitForm preset={{ account: visitFor.name }} onClose={() => setVisitFor(null)} onCreate={(m) => { setMsg(m); setVisitFor(null); }} /> : null}
       {taskFor ? <CreateTask me={ME} leadId={leadsOf(taskFor)[0].lid} onClose={() => setTaskFor(null)} onCreate={(t) => { setMsg(saveTask(t)); setTaskFor(null); }} /> : null}

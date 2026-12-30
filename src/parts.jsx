@@ -91,7 +91,8 @@ export function AttachField({ id, files, onChange }) {
   );
 }
 
-export function AuditTrail({ history, title = 'Audit Trail' }) {
+// Entries can also have a tag, lines [[label, value]] and a link { label, go }. scroll: limits the height.
+export function AuditTrail({ history, title = 'Audit Trail', scroll }) {
   const [open, setOpen] = useState(true);
   return (
     <section className="sec">
@@ -100,7 +101,7 @@ export function AuditTrail({ history, title = 'Audit Trail' }) {
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#374151" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="m18 15-6-6-6 6" /></svg>
       </button>
       {open ? (
-        <ol className="au">
+        <div style={scroll ? { maxHeight: '640px', overflowY: 'auto' } : null}><ol className="au">
           {history.map((e, i) => (
             <li key={i} className={`ai ${e.top}`}>
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', fontSize: '12px', color: '#6B7280' }}>
@@ -108,13 +109,15 @@ export function AuditTrail({ history, title = 'Audit Trail' }) {
                 <span style={{ fontStyle: 'italic', whiteSpace: 'nowrap' }}>{'by '}{e.by}</span>
               </div>
               <div className="ac">
-                {e.ti ? <span style={{ fontSize: '13px', fontWeight: 500 }}>{e.ti}</span> : null}
+                {e.ti ? <span style={{ fontSize: '13px', fontWeight: 500 }}>{e.tag ? <span className="au-t">{e.tag}</span> : null}{e.ti}</span> : null}
+                {(e.lines || []).map(([k, v]) => <span key={k} style={{ fontSize: '12px', color: '#4B5563' }}>{k}{': '}<b style={{ fontWeight: 600, color: '#111827' }}>{v || '—'}</b></span>)}
                 {e.fl ? <span style={{ fontSize: '12px', color: '#4B5563' }}>{e.fl}{': '}<b style={{ fontWeight: 600, color: '#111827' }}>{e.fv}</b></span> : null}
                 <span style={{ fontSize: '12px', fontStyle: 'italic', color: '#6B7280' }}>{e.rm}</span>
+                {e.link ? <button type="button" className="lk2" style={{ padding: 0, alignSelf: 'flex-start' }} onClick={e.link.go}>{e.link.label}</button> : null}
               </div>
             </li>
           ))}
-        </ol>
+        </ol></div>
       ) : null}
     </section>
   );

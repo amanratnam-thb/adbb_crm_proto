@@ -22,8 +22,8 @@ const show = (e, i) => ({ d: fmtD(e.at), t: fmtDT(e.at).slice(fmtD(e.at).length 
 // Stored numbers are masked, so the form shows the masked number and only checks it once it is changed.
 const split = (m) => (m ? [m.split(' ')[0], m.slice(m.indexOf(' ') + 1)] : ['+971', '']);
 
-export default function ContactDetail({ contact: c, back, toast }) {
-  const [tab, setTab] = useState('details');
+export default function ContactDetail({ contact: c, back, toast, openRec, startTab }) {
+  const [tab, setTab] = useState(startTab || 'details');
   const [modal, setModal] = useState('');
   const [savedD, setSavedD] = useState(null);
   const panel = useRef(null);
@@ -100,7 +100,7 @@ export default function ContactDetail({ contact: c, back, toast }) {
                   <thead><tr>{['Account', 'Type', 'Status', 'Region', 'Assignee', 'Frequency of visit'].map((h) => <th key={h} scope="col">{h}</th>)}</tr></thead>
                   <tbody>
                     {c.links.map((l) => { const a = accounts.find((x) => x.name === l.account) || {}; return (
-                      <tr key={l.account}><td><b style={{ fontWeight: 600 }}>{l.account}</b><span className="meta">{a.id}</span></td><td>{or(a.type)}</td><td>{or(a.status)}</td><td>{a.area + ', ' + a.region}</td><td>{or(a.assignee)}</td><td>{or(l.freq)}</td></tr>
+                      <tr key={l.account}><td><button type="button" className="lnk" onClick={() => openRec(a.id, 'accounts', 'accounts')}>{l.account}</button><span className="meta">{a.id}</span></td><td>{or(a.type)}</td><td>{or(a.status)}</td><td>{a.area + ', ' + a.region}</td><td>{or(a.assignee)}</td><td>{or(l.freq)}</td></tr>
                     ); })}
                   </tbody>
                 </table>

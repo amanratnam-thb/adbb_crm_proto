@@ -227,3 +227,29 @@ for (let i = 0; i < 64; i++) {
   });
 }
 referralLeads.sort((a, b) => b.created - a.created);
+
+// ---------- account details ----------
+const CITIES = ['Khalifa City', 'MBZ City', 'Ruwais', 'Madinat Zayed'];
+const NOTES = { Hospital: 'Key maternity partner. Prefers morning meetings.', Clinic: 'Refers expectant mothers in their second trimester.', Doctor: 'Interested in CME sessions for the clinic team.', Corporate: 'Looking at cord blood banking as an employee benefit.', 'Insurance Provider': 'Exploring a cord blood rider for family plans.', TPA: '' };
+accounts.forEach((a, i) => {
+  const north = a.region === 'Northern Emirates', city = north || CITIES.includes(a.area) ? a.area : (a.region === 'Abu Dhabi City' ? 'Abu Dhabi' : a.region);
+  Object.assign(a, {
+    legacy: i % 3 ? '' : 'LGC-' + (1040 + i * 7), salesList: i % 4 !== 3, quality: ['Verified', 'Self Verified', 'Self Verified', 'Unverified'][i % 4], second: i % 3 === 1 ? [ASSIGNEES.find((x) => x !== a.assignee)] : [],
+    addr1: 'Building ' + (3 + (i * 11) % 80), addr2: 'Street ' + (2 + (i * 7) % 40), country: 'United Arab Emirates', state: north || a.region === 'Dubai' ? city : 'Abu Dhabi', city, pobox: String(20140 + i * 613),
+    website: 'www.' + a.name.replace(/^\[.*?\]\s*/, '').toLowerCase().replace(/[^a-z]/g, '') + '.example.com', remarks: NOTES[a.type], geo: null
+  });
+  // An account and its contacts are never newer than the records linked to them.
+  const dates = [].concat(...[b2bLeads, deals, tasks, contacts].map((l) => l.filter((r) => r.account === a.name).map((r) => r.created)), visits.filter((v) => v.account === a.name).map((v) => v.checkIn));
+  const first = Math.min(a.created, ...dates.map((d) => d - 86400000)); if (first < a.created) a.created = new Date(first);
+});
+// Records link to an account by its name, so a rename is passed on to them.
+export function renameAccount(a, name) {
+  const was = a.name;
+  if (was === name) return;
+  [b2bLeads, deals, visits, tasks].forEach((l) => l.forEach((r) => { if (r.account === was) r.account = name; }));
+  contacts.forEach((c) => {
+    c.accounts = c.accounts.map((x) => (x === was ? name : x)); c.links.forEach((l) => { if (l.account === was) l.account = name; });
+    if (c.account === was) c.account = name;
+  });
+  referralLeads.forEach((r) => { if (r.hospital === was) r.hospital = name; });
+}
