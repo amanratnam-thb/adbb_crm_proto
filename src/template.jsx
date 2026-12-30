@@ -85,7 +85,7 @@ export default function template(v) {
                   <path d="m9 18 6-6-6-6"></path>
                 </svg>
                 <span style={{"fontWeight": "500", "color": "#111827"}}>{BD_LABEL[v.bdMod]}</span>
-                {v.bdDeal ? <><Icon name="right" size={14} color="#9CA3AF" /><span style={{"fontWeight": "500", "color": "#111827", "fontVariantNumeric": "tabular-nums"}}>{"Deal #"}{v.bdDeal}</span></> : null}
+                {v.bdRec ? <><Icon name="right" size={14} color="#9CA3AF" /><span style={{"fontWeight": "500", "color": "#111827", "fontVariantNumeric": "tabular-nums"}}>{v.bdMod === "contacts" ? "Contact #" : "Deal #"}{v.bdRec}</span></> : null}
               </>
             ) : null}
             {v.isCall ? (
@@ -133,7 +133,7 @@ export default function template(v) {
             <ProfileMenu user={v.user} onPick={(l) => v.notify(l + " isn't designed yet")} />
           </div>
         </header>
-        {v.isBd ? <BDWorkspace module={v.bdMod} create={v.bdNew} dealId={v.bdDeal} openDeal={v.openDeal} /> : null}
+        {v.isBd ? <BDWorkspace module={v.bdMod} create={v.bdNew} recId={v.bdRec} openRec={v.openRec} /> : null}
         {/* The list stays mounted behind a call, so its filters and page are kept. */}
         {v.isCalls || v.isCall ? (
           <div style={{"display": v.isCalls ? "contents" : "none"}}>

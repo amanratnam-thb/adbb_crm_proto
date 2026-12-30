@@ -9,7 +9,7 @@ import LocationPicker from './LocationPicker.jsx';
 import { localDigits, maskPhone } from './phone.js';
 import { CITY } from './contacts.js';
 import {
-  ME, TODAY, ASSIGNEES, REGIONS, STAGES, subsFor, DEAL_TYPES, CURRENCIES, UNITS, probOf, toUsd, SERVICE_LINES, SPECIALITY, ACTIVITY_TYPES, fmtD, fmtDT,
+  ME, TODAY, ASSIGNEES, REGIONS, STAGES, subsFor, DEAL_TYPES, CURRENCIES, UNITS, probOf, toUsd, SERVICE_LINES, SPECIALITY, ACTIVITY_TYPES, GEO_TYPES, fmtD, fmtDT,
   accounts, contacts, b2bLeads, deals, visits, tasks, contactsOf
 } from './bdData.js';
 
@@ -18,14 +18,14 @@ const ACC_TYPES = ['Hospital', 'Clinic', 'Doctor', 'Corporate', 'Insurance Provi
 const CATEGORIES = ['A Plus', 'A', 'B', 'C'];
 const ACC_STATUS = ['Prospect', 'Empanelling', 'Active Contracted', 'Inactive'];
 const DATA_QUALITY = ['Verified', 'Partially verified', 'Unverified'];
-const SALUTATIONS = ['Dr', 'Mr', 'Mrs', 'Ms'];
-const GENDERS = ['Female', 'Male', 'Prefer not to say'];
-const ROLE_TYPES = ['Clinical', 'Administrative', 'Procurement', 'Finance', 'Human Resources', 'Insurance'];
-const AUTHORITY = ['Decision Maker', 'Influencer', 'Champion', 'Gatekeeper'];
-const CHANNELS = ['Phone', 'Email', 'WhatsApp'];
-const STRENGTH = ['Strong', 'Moderate', 'Weak', 'New'];
-const CON_STATUS = ['Active', 'Inactive'];
-const FREQUENCY = ['Weekly', 'Every 2 weeks', 'Monthly', 'Quarterly', 'As needed'];
+export const SALUTATIONS = ['Dr', 'Mr', 'Mrs', 'Ms'];
+export const GENDERS = ['Female', 'Male', 'Prefer not to say'];
+export const ROLE_TYPES = ['Clinical', 'Administrative', 'Procurement', 'Finance', 'Human Resources', 'Insurance'];
+export const AUTHORITY = ['Decision Maker', 'Influencer', 'Champion', 'Gatekeeper'];
+export const CHANNELS = ['Phone', 'Email', 'WhatsApp'];
+export const STRENGTH = ['Strong', 'Moderate', 'Weak', 'New'];
+export const CON_STATUS = ['Active', 'Inactive'];
+export const FREQUENCY = ['Weekly', 'Every 2 weeks', 'Monthly', 'Quarterly', 'As needed'];
 const LEAD_SOURCES = ['Manually Created', 'Website', 'Phone', 'Email', 'Event'];
 const LEAD_CHANNELS = ['Walk In', 'Tender RFP', 'Trade Show', 'Website', 'Referral', 'Conference'];
 const INTERESTS = ['Cord Blood Banking', 'Cord Tissue Banking', 'Public Donation', 'Corporate Benefit', 'Antenatal Education'];
@@ -53,7 +53,7 @@ const isoLocal = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).to
 const digitsOnly = (s) => s.replace(/\D/g, '');
 const commas = (s) => (s ? Number(s).toLocaleString('en-US') : '');
 export const pct = (s) => (s === '' || (/^\d{1,3}(\.\d{1,2})?$/.test(s) && +s <= 100) ? '' : 'Enter a number from 0 to 100');
-const accNames = () => accounts.map((a) => a.name).sort((a, b) => a.localeCompare(b));
+export const accNames = () => accounts.map((a) => a.name).sort((a, b) => a.localeCompare(b));
 const accOf = (name) => accounts.find((a) => a.name === name);
 const conOf = (id) => contacts.find((c) => c.id === id);
 const dealOpts = (acc) => deals.filter((x) => x.account === acc).map((x) => ({ value: x.id, label: x.id + ' · ' + x.name }));
@@ -99,11 +99,11 @@ export function useForm(prefix, initial, check, onSet) {
   };
 }
 
-const Sec = ({ title, children }) => <section><h3 className="cl-sec">{title}</h3>{children}</section>;
-const Grid = ({ two, children }) => <div className={`cl-g ${two ? 'two' : ''}`}>{children}</div>;
+export const Sec = ({ title, children }) => <section><h3 className="cl-sec">{title}</h3>{children}</section>;
+export const Grid = ({ two, children }) => <div className={`cl-g ${two ? 'two' : ''}`}>{children}</div>;
 
 // Modal frame. `child` is a second modal opened from this one; Escape then only closes that one.
-function Shell({ f, title, button, onClose, onSave, child, children }) {
+export function Shell({ f, title, button, onClose, onSave, child, children }) {
   useEffect(() => {
     if (child) return undefined;
     const k = (e) => { if (e.key === 'Escape') onClose(); };
@@ -214,7 +214,7 @@ export function BdAccountForm({ onClose, onCreate }) {
 export function BdContactForm({ preset, onClose, onCreate }) {
   const f = useForm('bc', {
     title: '', first: '', middle: '', last: '', dob: '', gender: '', role: '', roleType: '', authority: '',
-    code: '+971', phone: '', code2: '+971', phone2: '', landline: '', email: '', channel: '', strength: '', status: '',
+    code: '+971', phone: '', code2: '+971', phone2: '', landline: '', email: '', channel: '', strength: '', status: 'Active',
     links: [{ account: (preset && preset.account) || '', freq: '' }]
   }, (d) => {
     const n = localDigits(d.phone, d.code), n2 = localDigits(d.phone2, d.code2);
@@ -232,7 +232,7 @@ export function BdContactForm({ preset, onClose, onCreate }) {
     const r = Object.assign(rest, {
       id: nextId('B2BC-', contacts), first: d.first.trim(), last: d.last.trim(), name: [d.title, d.first, d.middle, d.last].map((x) => x.trim()).filter(Boolean).join(' '),
       mobile: maskPhone(d.code, localDigits(phone, d.code)), mobile2: n2 ? maskPhone(d.code2, n2) : '', email: d.email.trim(), role: d.role.trim() || d.roleType,
-      account: names[0], accounts: names, links, accountArea: acc.area + ', ' + acc.region, speciality: '', assignee: acc.assignee, created: now()
+      account: names[0], accounts: names, links, accountArea: acc.area + ', ' + acc.region, speciality: '', assignee: acc.assignee, created: now(), createdBy: ME
     });
     contacts.unshift(r); onCreate('Contact ' + r.id + ' created for ' + r.name, r);
   };
@@ -436,15 +436,15 @@ function LocationField({ label, place }) {
 }
 
 export function BdVisitForm({ preset, onClose, onCreate }) {
-  const f = useForm('bv', { account: '', contact: '', assignee: ME, second: [], type: '', deal: '', checkIn: isoLocal(TODAY), ...preset }, (d) => ({
+  const f = useForm('bv', { account: '', contact: '', assignee: ME, second: [], type: '', deal: '', geofence: true, checkIn: isoLocal(TODAY), ...preset }, (d) => ({
     account: d.account ? '' : 'Select an account', contact: d.contact ? '' : 'Select the contact met', assignee: d.assignee ? '' : 'Select an assignee',
     type: d.type ? '' : 'Select an activity type', checkIn: d.checkIn ? '' : 'Enter the check-in time'
   }), (n, k, v, old) => { if (k === 'assignee') n.second = n.second.filter((x) => x !== v); return resetOn('contact', 'deal')(n, k, v, old); });
   const { d } = f, [contact, modal] = useContactPick(f, 'contact', 'Contact met', true), dls = dealOpts(d.account), acc = accOf(d.account);
-  const place = placeOf(acc);
+  const place = placeOf(acc), canFence = GEO_TYPES.includes(d.type);
   const save = () => {
     const c = conOf(d.contact);
-    const r = Object.assign({}, d, { id: nextId('B2BV-', visits), contact: c.name, contactId: c.id, checkIn: new Date(d.checkIn), checkOut: null, outcome: '', outcomeTab: 'Checked in', location: place, distance: 0.1 });
+    const r = Object.assign({}, d, { id: nextId('B2BV-', visits), contact: c.name, contactId: c.id, checkIn: new Date(d.checkIn), checkOut: null, outcome: '', outcomeTab: 'Checked in', location: place, geofence: canFence && d.geofence, distance: canFence && d.geofence ? 0.1 : null });
     visits.unshift(r); onCreate('Checked in at ' + r.account + ' (' + r.id + ')', r);
   };
   return (
@@ -463,6 +463,7 @@ export function BdVisitForm({ preset, onClose, onCreate }) {
         <Grid two>
           {f.text('checkIn', 'Check-in time', { req: true, type: 'datetime-local' })}
           <LocationField label="Check-in location" place={place} />
+          {canFence ? f.toggle('geofence', 'Geofencing', d.geofence ? 'On: checks the distance from the account' : 'Off: the distance is not checked') : null}
         </Grid>
       </Sec>
     </Shell>

@@ -91,6 +91,20 @@ accounts.slice().reverse().forEach((acc) => {
   }
 });
 contacts.reverse();
+contacts.forEach((c, i) => {
+  Object.assign(c, {
+    title: c.name.split(' ')[0], roleType: c.speciality || c.role === 'Nurse Manager' ? 'Clinical' : { 'Procurement Head': 'Procurement', CFO: 'Finance', 'HR Manager': 'Human Resources', 'Benefits Manager': 'Human Resources' }[c.role] || 'Administrative',
+    status: i % 9 === 4 ? 'Inactive' : 'Active', strength: ['Strong', 'Moderate', 'New', 'Moderate', 'Weak'][i % 5], kol: !!c.speciality && i % 4 === 0,
+    qualifications: c.name.startsWith('Dr ') ? ['MBBS, MD', 'MBBS, MRCOG', 'MBBS, FRCOG', 'MD, PhD'][i % 4] : '', links: [{ account: c.account, freq: ['Monthly', 'Quarterly', 'Every 2 weeks', 'As needed'][i % 4] }]
+  });
+});
+// Other records store the contact's name, so a rename is passed on to them.
+export function renameContact(c, name) {
+  const bare = (n) => n.replace(/^(Dr|Mr|Ms|Mrs) /, ''), was = c.name;
+  if (was === name) return;
+  [b2bLeads, deals, visits].forEach((list) => list.forEach((r) => { if (r.contactId ? r.contactId === c.id : r.contact === was && c.accounts.includes(r.account)) r.contact = name; }));
+  tasks.forEach((r) => { if (r.contactId ? r.contactId === c.id : r.contact === bare(was) && c.accounts.includes(r.account)) r.contact = bare(name); });
+}
 // A contact can be linked to more than one account.
 export const contactsOf = (acc) => contacts.filter((c) => c.accounts.includes(acc.name));
 
@@ -149,6 +163,8 @@ deals.sort((a, b) => b.created - a.created);
 
 // Activities (the module was called Visits, and the code still uses that name).
 export const ACTIVITY_TYPES = ['Onsite Visit', 'Teams Meeting', 'Field Visit', 'Email', 'Call', 'CME', 'Awareness Session', 'Event', 'Other'];
+// Geofencing (is the check-in close to the account?) only applies to these types.
+export const GEO_TYPES = ['Onsite Visit', 'Field Visit'];
 const BRIEFS = ['Discussed the collection process. Promoted private cord blood banking.', 'Reviewed referral volumes. Promoted cord tissue banking.', 'Covered antenatal class topics. Promoted public donation.', 'Went through pricing and contract terms. Promoted the maternity package.'];
 const NEXT = ['Send the proposal', 'Schedule a follow-up call', 'Share brochures', 'Arrange a meeting with management'];
 export const visits = [];
@@ -165,6 +181,10 @@ visits.forEach((v, i) => {
   v.conversion = v.checkOut ? { Positive: 65, Neutral: 40, Negative: 5 }[v.outcome] + (i % 6) * 5 : null;
   v.remarks = v.checkOut ? BRIEFS[i % 4] : '';
   v.nextAction = v.checkOut ? NEXT[i % 4] : '';
+  v.geofence = GEO_TYPES.includes(v.type) && i % 5 !== 0;
+  if (!v.geofence) v.distance = null;
+  // A contact is never newer than an activity with them.
+  contacts.filter((c) => c.name === v.contact && c.account === v.account && c.created > v.checkIn).forEach((c) => { c.created = new Date(v.checkIn - 86400000); });
 });
 visits.sort((a, b) => b.checkIn - a.checkIn);
 
