@@ -1,5 +1,5 @@
 // Account details (Business Development): summary card, details with history and the Update Account panel, one tab per
-// kind of linked record, Engagement History and Trace. The record tabs reuse the module lists from bd.jsx.
+// kind of linked record, and Engagement History. The record tabs reuse the module lists from bd.jsx.
 import React, { useRef, useState } from 'react';
 import { Icon } from './ui.jsx';
 import { Pick } from './form.jsx';
@@ -9,7 +9,7 @@ import { useForm, accountRules, ACC_TYPES, CATEGORIES, ACC_STATUS, DATA_QUALITY,
 import { MODULES, ACC_ST, ListPage, DateRange, inRange } from './bd.jsx';
 import { ME, TODAY, ASSIGNEES, REGIONS, contacts, deals, visits, b2bLeads, tasks, contactsOf, renameAccount, fmtD, fmtDT } from './bdData.js';
 
-const TABS = [['details', 'Details'], ['contacts', 'Contacts'], ['deals', 'Deals'], ['visits', 'Activity'], ['leads', 'Leads'], ['tasks', 'Tasks'], ['eng', 'Engagement History'], ['trace', 'Trace']];
+const TABS = [['details', 'Details'], ['contacts', 'Contacts'], ['deals', 'Deals'], ['visits', 'Activity'], ['leads', 'Leads'], ['tasks', 'Tasks'], ['eng', 'Engagement History']];
 // icon, tint and tab of each kind of record in the histories
 const KIND = {
   Account: { icon: 'building', bg: '#EAF8FC', fg: '#0E7490', tab: 'details' }, Contact: { icon: 'contact', bg: '#F3F4F6', fg: '#374151', tab: 'contacts' }, Deal: { icon: 'deal', bg: '#DBEAFE', fg: '#1D4ED8', tab: 'deals' },
@@ -73,22 +73,6 @@ function Engagement({ events, open }) {
   );
 }
 
-// Field-level log. Assumed content: the reference design did not show this tab.
-function Trace({ events, open }) {
-  const rows = [].concat(...events.map((e) => {
-    if (/ Created$/i.test(e.ti)) return [{ e, k: 'Record created', a: '', b: '' }];
-    return e.lines.filter(([, v]) => String(v).includes(' → ')).map(([k, v]) => { const [a, b] = v.split(' → '); return { e, k, a, b }; });
-  }));
-  return (
-    <div style={{ padding: '20px' }}>
-      <div className="tw"><table className="t" style={{ minWidth: '760px' }}>
-        <thead><tr>{['Time', 'Record', 'Field', 'Old value', 'New value', 'User'].map((h) => <th key={h} scope="col">{h}</th>)}</tr></thead>
-        <tbody>{rows.map(({ e, k, a, b }, i) => <tr key={i}><td className="num">{fmtDT(e.at)}</td><td><button type="button" className="lk2 num" style={{ padding: 0 }} onClick={() => open(e)}>{'#' + e.id}</button><span className="meta">{e.kind}</span></td><td>{k}</td><td>{or(a)}</td><td>{or(b)}</td><td>{e.by}</td></tr>)}</tbody>
-      </table></div>
-    </div>
-  );
-}
-
 // tab: the tab to start on, used when coming back from a linked record. openRec(id, module, fromTab) opens one.
 export default function AccountDetail({ account: a, back, toast, actions, openRec, startTab }) {
   const [tab, setTab] = useState(startTab || 'details');
@@ -145,7 +129,6 @@ export default function AccountDetail({ account: a, back, toast, actions, openRe
             ? <ListPage key={tab} embed cfg={listOf(tab, LISTS[tab])} toast={toast} actions={{ ...actions, openRec: (r) => openRec(r.id, tab, tab) }} />
             : <EmptyTab title={'No ' + (tab === 'visits' ? 'activities' : noun.toLowerCase()) + ' yet'} text={'They will show here once they are linked to ' + a.name + '.'} />) : null}
           {tab === 'eng' ? <Engagement events={events} open={openEvent} /> : null}
-          {tab === 'trace' ? <Trace events={events} open={openEvent} /> : null}
           {tab === 'details' ? (
             <div style={{ padding: '20px', display: 'flex', gap: '20px', flexWrap: 'wrap', alignItems: 'flex-start' }}>
               <div style={{ flex: '999 1 340px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '16px' }}>
