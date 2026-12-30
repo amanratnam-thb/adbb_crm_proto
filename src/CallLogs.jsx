@@ -17,7 +17,6 @@ const day = (d) => String(d.getDate()).padStart(2, '0') + ' ' + MON[d.getMonth()
 const time = (d, secs) => d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: secs ? '2-digit' : undefined });
 // "Today" is fixed in the prototype, so new activity uses it with the current time.
 const now = () => { const n = new Date(), d = new Date(TODAY); d.setHours(n.getHours(), n.getMinutes(), n.getSeconds()); return d; };
-const aed = (n) => 'AED ' + Math.round(n || 0).toLocaleString('en-US');
 const TK_ST = { 'Open': 'p-new', 'In Progress': 'p-fu', 'On Hold': 'p-pur', 'Completed': 'p-con', 'Cancelled': 'p-inv' };
 
 function CreateMenu({ onLead, onTask }) {
@@ -152,10 +151,7 @@ export function CallDetail({ id, back, notify, leadById, onOpenLead, onCreateLea
   };
   const save = (d) => { Object.assign(call, { status: 'Closed' }, d); log('Call Disposed', d.disposition + (d.remarks.trim() ? '. ' + d.remarks.trim() : '')); setModal(''); notify('Call disposed as ' + d.disposition.toLowerCase()); };
   const newLead = () => onCreateLead(who || { id: '', code: at.code, digits: at.digits, email: '', eid: '' });
-  const txs = !who ? [] : leads.filter((l) => l.contactId === who.id).map((l) => leadById(l.id)).filter((l) => l.plan).map((l) => {
-    const pub = /^Public/.test(l.plan), paid = l.payment === 'Done';
-    return { ref: l.txRef || 'TXN-' + l.lid.slice(3), date: l.bkDate || '—', desc: 'Cord blood banking · ' + l.plan, amt: aed(l.amt), status: paid ? 'Paid' : (pub ? 'No charge' : 'Link sent'), cls: paid ? 'p-con' : (pub ? 'p-inv' : 'p-fu') };
-  });
+  const txs = !who ? [] : leads.filter((l) => l.contactId === who.id).flatMap((l) => leadById(l.id).txs);
   const history = call.log.map((e, i) => ({ d: day(e.at), t: time(e.at), ti: e.ti, fl: '', rm: e.rm, by: e.by, top: i ? '' : 'top' }));
   const facts = [['Call Type', call.type], ['Call Time', fmtDT(call.at)], ['Duration', fmtDur(call.secs)], ['Agent', call.agent || '—'], ['Host ID', call.host], ['Campaign', call.campaign], ['Source', call.source]].concat(closed ? [['Disposition', call.disposition]] : []);
 

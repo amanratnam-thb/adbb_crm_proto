@@ -4,11 +4,32 @@ import { Icon } from './ui.jsx';
 import { Field, Pick } from './form.jsx';
 import { Strip, InfoCard, SideCard, Attachments, AttachField, AuditTrail, Tabs, Transactions, ActivityHistory, EmptyTab } from './parts.jsx';
 import { DispatchCard, CreateDispatch } from './Dispatch.jsx';
-import { E_STATUS } from './enrollments.js';
 
 const TABS = [['details', 'Enrollment Details'], ['act', 'Activity History'], ['tx', 'Transactions'], ['comms', 'Communication History']];
 
-export default function EnrollmentDetail({ e, dsp, path, tab, setTab, txs, history, d, set, save, saved, openLead, back, hospitals, assignees, atts, upl, setUpl }) {
+// Booked services and their payment. Booking opens the Book Services drawer.
+function ServicesCard({ s }) {
+  const rows = [['Booking ref', s.ref], ['Booked on', s.bookedOn], ['Banking', s.bank], ['Plan', s.planName], ['Add-ons', s.addons]];
+  return (
+    <div className="dsp">
+      <div className="dsp-h" style={{ justifyContent: 'space-between' }}>{'Services'}{s.has ? <span className={`pill ${s.payCls}`}>{s.payLabel}</span> : null}</div>
+      {s.has ? (
+        <div style={{ padding: '8px 18px 12px' }}>
+          {rows.map(([k, v]) => <div key={k} className="kv"><span>{k}</span><span className="num">{v}</span></div>)}
+          <div className="kv" style={{ borderTop: '1px solid #E5E7EB', marginTop: '4px', paddingTop: '10px', fontWeight: 600 }}><span style={{ color: '#111827' }}>{'Total'}</span><span className="num">{s.total}</span></div>
+          {s.unpaid ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', padding: '8px 0 4px' }}>
+              <button type="button" className="btn2" onClick={s.resend}>{'Resend payment link'}</button>
+              <button type="button" className="btn2" onClick={s.markPaid}>{'Mark as paid'}</button>
+            </div>
+          ) : null}
+        </div>
+      ) : <div className="dsp-e">{'No services booked yet'}</div>}
+    </div>
+  );
+}
+
+export default function EnrollmentDetail({ e, svc, statuses, dsp, path, tab, setTab, txs, history, d, set, save, saved, openLead, back, hospitals, assignees, atts, upl, setUpl }) {
   return (
     <>
       <div style={{ background: '#fff', borderBottom: '1px solid #E5E7EB', padding: '16px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap' }}>
@@ -20,7 +41,8 @@ export default function EnrollmentDetail({ e, dsp, path, tab, setTab, txs, histo
         </div>
         <div style={{ display: 'flex', gap: '10px' }}>
           <button className="btn2" onClick={openLead}>{'View Lead'}</button>
-          <button className="btn" onClick={dsp.show}><Icon name="truck" size={16} />{'Create Dispatch'}</button>
+          {svc.has ? null : <button className="btn" onClick={svc.book}><Icon name="calendar" size={16} />{'Book Services'}</button>}
+          <button className={svc.has ? 'btn' : 'btn2'} onClick={dsp.show} disabled={!e.settled} title={e.settled ? undefined : 'Available once payment is done'}><Icon name="truck" size={16} />{'Create Dispatch'}</button>
         </div>
       </div>
       <div style={{ padding: '16px 24px 32px', display: 'flex', gap: '16px', flexWrap: 'wrap', alignItems: 'flex-start' }}>
@@ -29,6 +51,7 @@ export default function EnrollmentDetail({ e, dsp, path, tab, setTab, txs, histo
             ['Salutation', e.salutation || '—'], ['Full Name', e.name], ['Emirates ID', e.eid || '—', true], ['Date of Birth', e.dobD], ['Gender', e.gender || '—'], ['Nationality', e.nationality || '—'],
             ['Phone', e.phone], ['Email', e.email || '—', true], ['Address', e.address || '—']
           ]} />
+          <ServicesCard s={svc} />
           <DispatchCard dispatches={e.dispatches} />
         </div>
         <div style={{ flex: '999 1 640px', minWidth: 0, boxSizing: 'border-box', background: '#fff', border: '1px solid #E5E7EB', borderRadius: '6px' }}>
@@ -62,7 +85,7 @@ export default function EnrollmentDetail({ e, dsp, path, tab, setTab, txs, histo
           <div style={{ flex: '1 1 300px', minWidth: 0, border: '1px solid #E5E7EB', borderRadius: '8px' }}>
             <div style={{ padding: '18px 22px', background: '#EAF8FC', fontSize: '15px', fontWeight: 600, borderRadius: '8px 8px 0 0' }}>{'Update Enrollment'}</div>
             <div style={{ padding: '22px', display: 'flex', flexDirection: 'column', gap: '18px' }}>
-              <Field id="e-st" label="Enrollment Status"><Pick id="e-st" value={d.status} onChange={(v) => set('status', v)} ph="Select status" opts={E_STATUS} /></Field>
+              <Field id="e-st" label="Enrollment Status"><Pick id="e-st" value={d.status} onChange={(v) => set('status', v)} ph="Select status" opts={statuses} locked={!e.settled} />{e.settled ? null : <span className="fl-h">{svc.has ? 'Moves to Consent pending once payment is done.' : 'Book services to take the payment.'}</span>}</Field>
               <Field id="e-bt" label="Banking Type"><Pick id="e-bt" value={d.banking} onChange={(v) => set('banking', v)} ph="Select banking type" opts={['Private', 'Public']} /></Field>
               <Field id="e-h" label="Hospital"><Pick id="e-h" value={d.hospital} onChange={(v) => set('hospital', v)} ph="Select hospital" opts={hospitals} /></Field>
               <Field id="e-edd" label="Expected Delivery Date"><input id="e-edd" type="date" className="in" style={{ paddingRight: '16px' }} value={d.edd} onChange={(ev) => set('edd', ev.target.value)} /></Field>

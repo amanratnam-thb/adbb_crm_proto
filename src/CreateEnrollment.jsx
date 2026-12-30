@@ -8,7 +8,7 @@ import { SALUTATIONS, addressOf } from './enrollments.js';
 
 export default function CreateEnrollment({ lead, hospitals, assignees, onClose, onCreate }) {
   const [d, setD] = useState({ salutation: '', name: lead.name, eid: lead.emiratesId || '', dob: '', gender: '', nationality: '', address: '', email: lead.email || '',
-    banking: /^Public/.test(lead.plan) ? 'Public' : 'Private', hospital: lead.hospital || '', edd: lead.edd || '', assignee: assignees.includes(lead.assignee) ? lead.assignee : '' });
+    banking: lead.banking || '', hospital: lead.hospital || '', edd: lead.edd || '', assignee: assignees.includes(lead.assignee) ? lead.assignee : '' });
   const [scan, setScan] = useState(''); // '' | 'busy' | 'done'
   const [tried, setTried] = useState(false);
   const timer = useRef(null);
@@ -31,6 +31,7 @@ export default function CreateEnrollment({ lead, hospitals, assignees, onClose, 
     eid: d.eid.trim() ? '' : 'Enter or scan the Emirates ID',
     address: d.address.trim() ? '' : 'Enter the address',
     email: d.email && !EMAIL_OK(d.email) ? 'Enter a valid email' : '',
+    banking: d.banking ? '' : 'Select a banking type',
     hospital: d.hospital ? '' : 'Select a hospital',
     edd: d.edd ? '' : 'Pick the expected delivery date',
     assignee: d.assignee ? '' : 'Select an assignee'
@@ -87,12 +88,12 @@ export default function CreateEnrollment({ lead, hospitals, assignees, onClose, 
           <section>
             <h3 className="cl-sec">{'Banking and delivery'}</h3>
             <div className="cl-g">
-              <Field id="ce-bt" label="Banking Type"><Pick id="ce-bt" value={d.banking} onChange={() => {}} ph="" opts={[d.banking]} locked /></Field>
-              <Field id="ce-pl" label="Plan"><Pick id="ce-pl" value={lead.plan} onChange={() => {}} ph="" opts={[lead.plan]} locked /></Field>
+              {pick('banking', 'Banking Type', true, ['Private', 'Public'], 'Select banking type')}
               {pick('hospital', 'Hospital', true, hospitals, 'Select hospital')}
               {text('edd', 'Expected Delivery Date', true, { type: 'date' })}
               {pick('assignee', 'Assignee', true, assignees, 'Select assignee')}
             </div>
+            <div className="hint"><Icon name="pay" size={14} />{'The enrollment starts as Payment pending. Book services from the enrollment next.'}</div>
           </section>
         </div>
         <div className="cl-ft">
