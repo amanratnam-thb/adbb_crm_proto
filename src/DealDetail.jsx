@@ -10,7 +10,7 @@ const TABS = [['details', 'Deal Details'], ['act', 'Activity History']];
 const money = (cur, n) => (n == null ? '—' : cur + ' ' + n.toLocaleString('en-US'));
 const isoDay = (d) => (d ? [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-') : '');
 const perc = (n) => (n == null ? '—' : n + '%');
-const entry = (at, o) => Object.assign({ d: fmtD(at), t: fmtDT(at).slice(fmtD(at).length + 1), by: ME }, o);
+const entry = (at, o) => Object.assign({ at: new Date(at), d: fmtD(at), t: fmtDT(at).slice(fmtD(at).length + 1), by: ME }, o);
 const historyOf = (r) => (r.history || []).concat(entry(r.created, { by: r.createdBy || r.assignee, ti: 'Deal created', rm: r.remarks || 'No remarks' })).map((h, i) => Object.assign({}, h, { top: i ? '' : 'top' }));
 const pathOf = (r) => {
   const at = STAGES.indexOf(r.stage);
@@ -22,7 +22,7 @@ const pathOf = (r) => {
   });
 };
 
-export default function DealDetail({ deal: r, back }) {
+export default function DealDetail({ deal: r, back, openRec }) {
   const [tab, setTab] = useState('details');
   const [savedD, setSavedD] = useState(null);
   const f = useForm('du', {
@@ -61,7 +61,7 @@ export default function DealDetail({ deal: r, back }) {
       <div style={{ padding: '16px 24px 32px', display: 'flex', gap: '16px', flexWrap: 'wrap', alignItems: 'flex-start' }}>
         <div style={{ flex: '1 1 270px', minWidth: 0 }}>
           <SideCard title="Account" rows={[
-            ['Account', r.account], ['Type', acc.type || '—'], ['Status', acc.status || '—'], ['Region', acc.region || '—'], ['Area', acc.area || '—'],
+            ['Account', acc.id ? <button type="button" className="lk2" style={{ padding: 0, textAlign: 'right' }} onClick={() => openRec(acc.id, 'accounts')}>{r.account}</button> : r.account], ['Type', acc.type || '—'], ['Status', acc.status || '—'], ['Region', acc.region || '—'], ['Area', acc.area || '—'],
             ['Primary Contact', r.contact || '—'], ['Mobile', con ? con.mobile : '—'], ['Email', (con && con.email) || '—', true]
           ]} />
         </div>

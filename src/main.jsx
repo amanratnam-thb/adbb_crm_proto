@@ -15,7 +15,7 @@ import './styles.css';
 //   /?screen=contacts               Contacts (patients)
 //   /?modal=create                  Create Lead modal
 //   /?screen=enrollment&enr=ENR-26-0420&modal=plan|summary|done   Book Services drawer steps
-//   /?ws=bd&mod=accounts|leads|deals|contacts|activity|tasks|referral   Business Development (add &modal=create for the create form, mod=deals&deal=ID or mod=contacts&contact=ID for one record)
+//   /?ws=bd&mod=accounts|leads|deals|contacts|activity|tasks|referral   Business Development (add &modal=create for the create form, mod=accounts&account=ID, mod=deals&deal=ID or mod=contacts&contact=ID for one record)
 const q = new URLSearchParams(window.location.search);
 
 createRoot(document.getElementById('root')).render(
@@ -26,6 +26,7 @@ createRoot(document.getElementById('root')).render(
       startEnr={q.get('enr') || ''}
       startCall={q.get('call') || ''}
       startModal={q.get('modal') || ''}
+      startAccount={q.get('account') || ''}
       startDeal={q.get('deal') || ''}
       startContact={q.get('contact') || ''}
       startWs={q.get('ws') || ''}

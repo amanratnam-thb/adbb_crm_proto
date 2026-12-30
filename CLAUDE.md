@@ -40,7 +40,7 @@ Deep links (they match the design artboards):
 | `src/callLogs.js`, `src/CallLogs.jsx` | Call log sample data, the Call Logs list and the call details page. |
 | `src/BulkUpload.jsx` | Bulk Upload for Cord Blood Operations: template columns, file checks and record creation. |
 | `src/contacts.js`, `src/CreateContact.jsx` | Shared contacts (patients) list and the Create Contact modal. |
-| `src/bdForms.jsx`, `src/DealDetail.jsx`, `src/ContactDetail.jsx`, `src/ContactMessages.jsx` | Business Development create forms, the deal and contact details pages, and the SMS and email modals. |
+| `src/bdForms.jsx`, `src/AccountDetail.jsx`, `src/DealDetail.jsx`, `src/ContactDetail.jsx`, `src/ContactMessages.jsx` | Business Development create forms, the account, deal and contact details pages, and the SMS and email modals. |
 | `src/form.jsx` | Form fields shared by the create modals: `Field`, `Pick`, `PhoneField`. |
 | `src/ui.jsx` | In-app dropdowns (`Select`, `MultiSelect`), the More Filters panel, the workspace switcher and icons. Never use OS-native `<select>` menus. |
 | `src/styles.css` | Shared classes (chips, pills, tables, tabs, journey strip, modal). Most other styling is inline. |
@@ -143,11 +143,13 @@ Switch workspace in the sidebar, or open `/?ws=bd&mod=accounts` (also `leads`, `
 - `src/bd.jsx`: one generic `ListPage` driven by a config per module (`MODULES`): columns, status tabs, search fields, date-range field, More Filters fields and CSV report columns. Add a column or filter there, not in `template.jsx`.
 - `src/bdData.js`: fictional, seeded sample data (31 accounts, 57 contacts, 46 B2B leads, 38 deals, 44 activities, 45 tasks, 64 referral leads). Deals are in USD or AED, regions are UAE emirates. The logged-in user is `ME` (Maryam Al Blooshi); `TEAM` drives the My / Team / All toggle.
 - Every list page has: My / Team / All toggle, status tabs with counts, search, ID search, date-range presets, More Filters, Download report (CSV), sortable columns and pagination.
-- Deals and contacts open a details page. Other row links show a toast: their pages are not designed yet. Referral leads can't be created here: the list has no create button.
+- Accounts, deals and contacts open a details page. Other row links show a toast: their pages are not designed yet. Referral leads can't be created here: the list has no create button.
 - Create forms (`src/bdForms.jsx`): Account, Contact, Lead, Deal, Activity, Task, based on reference screenshots and adapted for the UAE (AED, Emirate, P.O. Box). `useForm` holds the draft, errors and field builders; `Shell` is the modal frame. Saving adds the record to the top of its list in `bdData.js`.
 - Contact, deal and activity pickers only list records of the chosen account, and clear when it changes. Create contact next to a contact picker adds one to that account and selects it. A contact can have several accounts (`accounts`).
 - Create Account ends with Location search (`src/LocationPicker.jsx`): Leaflet map with OpenStreetMap tiles (needs internet). Search uses a fixed list of UAE areas and fills Area, Emirate and City; clicking the map or dragging the pin only sets the coordinates (`geo`).
-- Account names must be unique, since records link by account name.
+- Account names must be unique, since records link by account name. A rename is passed on by `renameAccount()`.
+- Account details (`src/AccountDetail.jsx`, `/?ws=bd&mod=accounts&account=B2BA-00004`): summary card and tabs Details (address, Account History, Update Account panel), Contacts, Deals, Activity, Leads, Tasks, Engagement History and Trace. The record tabs reuse the module lists (`ListPage` with `embed`), limited to the account. Both histories come from `eventsOf()`: the account and every linked record. Trace is a field-level log; its content is an assumption.
+- Opening a record from another record's page remembers where it came from (`bdFrom` in `logic.js`), so Back returns there.
 - Deals: values are in `bdData.js`. Stages `STAGES` (Qualification, Preparation, Submission & Negotiation, Contracting, Closed), sub-statuses `SUB_STATUS` (Won and Lost only when the stage is Closed, see `subsFor()`; leaving Closed clears them), types `DEAL_TYPES` (locked after creation), `UNITS`, `CURRENCIES` (USD default; the other options are assumptions). `probOf()` suggests the win probability until it is typed by hand. Changing the currency never converts amounts. A deal counts as open until its stage is Closed.
 - Deal details (`src/DealDetail.jsx`, `/?ws=bd&mod=deals&deal=B2BD-00114`): stage and sub-status large in the header, then Account and the Deal Details tab, which starts with the progress path as on the lead and enrollment pages, followed by Deal Information, Audit Trail and the Update Deal panel (stage, sub-status, operating unit, currency, value, win probability, expected close, assignee, attachments).
 - Contact details (`src/ContactDetail.jsx`, `/?ws=bd&mod=contacts&contact=B2BC-00067`): Demographics card with Send SMS and Send Email, tabs Details and Linked Accounts, Contact History (updates, messages and activities with the contact) and the Update Contact panel. Last Contacted is the latest activity or message. Renaming a contact updates its name on linked records (`renameContact()`).
@@ -176,3 +178,4 @@ Switch workspace in the sidebar, or open `/?ws=bd&mod=accounts` (also `leads`, `
 14. Account location search: choose the map and geocoding service. The prototype uses OpenStreetMap tiles and a fixed list of UAE areas.
 15. Deals: which currencies are needed besides USD?
 16. SMS templates and the sender email address are placeholders: ADBB to supply. The 5 km geofence limit is an assumption.
+17. Account details: what should the Trace tab show? The reference did not include it.
