@@ -44,6 +44,7 @@ Deep links (they match the design artboards):
 | `src/form.jsx` | Form fields shared by the create modals: `Field`, `Pick`, `PhoneField`. |
 | `src/ui.jsx` | In-app dropdowns (`Select`, `MultiSelect`), the More Filters panel, the workspace switcher and icons. Never use OS-native `<select>` menus. |
 | `src/styles.css` | Shared classes (chips, pills, tables, tabs, journey strip, modal). Most other styling is inline. |
+| `src/responsive.css`, `src/Mobile.jsx` | Phone and tablet styles, and the bottom menu, sheets, profile page and signed-out screen. |
 | `src/App.jsx`, `src/main.jsx`, `src/dclogic.js` | Thin React wrapper. `DCLogic` is a plain `React.Component`. |
 | `design/` | The original design canvas files (`Main.dc.html` plus wrapper artboards). Reference only; they need the canvas runtime to render. |
 | `tools/dc2jsx.py` | Converter from `design/Main.dc.html` to `src/`. `npm run regen` reruns it and overwrites `template.jsx`, `logic.js` and `styles.css`. |
@@ -60,6 +61,16 @@ Deep links (they match the design artboards):
 - Colour is kept sparse. Lead status: New filled brand blue, Follow-up outlined brand blue, Converted green, Denied and Invalid grey. Lead score is coloured text (green above 80, orange 50 to 80, red below 50). Priority dots are shades of brand blue. Tags, EDD countdowns and avatars are grey.
 - No em dashes in UI copy.
 - The live site is on Netlify's free plan, which pins a badge to the bottom right. The rules at the end of `styles.css` (`#nl-badge-frame`) keep buttons clear of it.
+
+## Phones and tablets
+
+All rules are in `src/responsive.css`, loaded after `styles.css`. Desktop (1200px and up) is not affected by it. Check new screens at 390, 820 and 1180px.
+
+- Up to 1199px: the sidebar becomes a bottom menu (`BottomNav`), and the avatar opens a profile page with workspace switching and Sign out. Inputs are 16px, because iOS zooms into smaller ones.
+- Up to 1023px: every `table.t` row becomes a card, two per row on tablets. `watchTables()` copies the column headings onto the cells, so new tables need no extra markup. Lists get a Sort menu and pagination below the cards. The ID search is hidden, since the main search also matches IDs.
+- Up to 719px: one column, full-screen forms and panels. The bottom menu shows four modules (`PRIMARY` in `template.jsx`) plus More. Details pages show the update form before the history.
+- Details pages use the classes `dt`, `dt-h` (header), `dt-l` (summary column), `dt-b` (tab body), `dt-m` (main) and `dt-p` (update panel) as hooks for these rules.
+- Sign out shows a placeholder screen. There is no real sign-in.
 
 ## Screens and behaviour
 

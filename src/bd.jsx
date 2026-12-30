@@ -316,7 +316,7 @@ export function ListPage({ cfg, toast, actions, action, startForm, embed }) {
   const [setScope, setTab, setQ, setQid, setRange, setF, setChip] = [setScope0, setTab0, setQ0, setQid0, setRange0, setF0, setChip0].map(first);
 
   const passF = (r) => Object.keys(f).every((k) => { const v = f[k] || []; if (!v.length) return true; const x = r[k]; return Array.isArray(x) ? x.some((y) => v.includes(y)) : v.includes(x); });
-  const base = data.filter((r) => (!q || cfg.searchOf(r).toLowerCase().includes(q.trim().toLowerCase()))
+  const base = data.filter((r) => (!q || (r.id + ' ' + cfg.searchOf(r)).toLowerCase().includes(q.trim().toLowerCase()))
     && (!qid || r.id.toLowerCase().includes(qid.trim().toLowerCase().replace('#', '')))
     && inRange(r[cfg.dateKey], range) && passF(r));
   const chips = cfg.chips || [];
@@ -327,6 +327,7 @@ export function ListPage({ cfg, toast, actions, action, startForm, embed }) {
   const tabs = cfg.statusKey ? ['All'].concat(cfg.tabs).map((t) => ({ t, n: t === 'All' ? scoped.length : scoped.filter((r) => r[cfg.statusKey] === t).length })) : null;
   let rows = scoped.filter((r) => !cfg.statusKey || tab === 'All' || r[cfg.statusKey] === tab);
   if (sort) rows = rows.slice().sort((a, b) => { const x = a[sort.key], y = b[sort.key]; if (x == null || x === '') return 1; if (y == null || y === '') return -1; return (x > y ? 1 : x < y ? -1 : 0) * sort.dir; });
+  const sorts = cfg.cols.filter((c) => c.sort); // cards have no headings to click, so small screens get a Sort menu
   const { rows: pageRows, pager } = paginate(rows, pg.page, pg.size, setPg);
   const fields = cfg.filters.map(([key, label]) => ({ key, label, options: uniqOf(data, key) }));
   const anyFilter = q || qid || range !== 'all' || Object.keys(f).some((k) => (f[k] || []).length) || Object.keys(chip).some((k) => chip[k]);
@@ -406,6 +407,14 @@ export function ListPage({ cfg, toast, actions, action, startForm, embed }) {
           <FilterButton fields={fields} applied={f} onApply={setF} />
           {embed ? null : <button type="button" className="tb" onClick={() => downloadCsv(cfg.title.toLowerCase().replace(/ /g, '-') + '-report', cfg.csv, rows)}><Icon name="download" size={14} />{'Download report'}</button>}
           {anyFilter ? <button className="lk2" onClick={clear}>{'Clear all'}</button> : null}
+          {sorts.length ? (
+            <div className="m-only m-sort">
+              <Select className="tb" value={sort ? sort.key + ':' + sort.dir : ''} onChange={(e) => { const [key, dir] = e.target.value.split(':'); setSort({ key, dir: +dir }); }}>
+                <option value="">{'Sort by'}</option>
+                {sorts.map((c) => [[-1, ' ↓'], [1, ' ↑']].map(([dir, mark]) => <option key={c.sort + dir} value={c.sort + ':' + dir}>{c.label + mark}</option>))}
+              </Select>
+            </div>
+          ) : null}
           <Pager pager={pager} />
         </div>
         <div className="tw">
@@ -440,6 +449,7 @@ export function ListPage({ cfg, toast, actions, action, startForm, embed }) {
             </div>
           ) : null}
         </div>
+        <div className="m-only"><Pager pager={pager} toTop /></div>
       </div>
     </>
   );

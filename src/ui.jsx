@@ -60,6 +60,7 @@ const P = {
   replay: <><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></>,
   mail: <><rect x="2" y="4" width="20" height="16" rx="2" /><path d="m22 7-10 6L2 7" /></>,
   message: <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />,
+  more: <><circle cx="5" cy="12" r="1.5" /><circle cx="12" cy="12" r="1.5" /><circle cx="19" cy="12" r="1.5" /></>,
   compass: <><circle cx="12" cy="12" r="10" /><path d="m16 8-2.2 5.8L8 16l2.2-5.8z" /></>,
   signout: <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />,
   file: <><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6" /></>
@@ -87,10 +88,10 @@ function optionsOf(children) {
   return out;
 }
 
-// Scrolls a modal just enough to show a menu that opened below its visible area.
+// Scrolls a modal, or the page on phones and tablets, just enough to show a menu that opened out of view.
 function useMenuInView(open, ref) {
   useEffect(() => {
-    const box = open && ref.current && ref.current.closest('.cl-bd'), menu = box && ref.current.querySelector('.menu');
+    const box = open && ref.current && (ref.current.closest('.cl-bd') || window.matchMedia('(max-width: 1199px)').matches), menu = box && ref.current.querySelector('.menu');
     if (menu) menu.scrollIntoView({ block: 'nearest' });
   }, [open]);
 }
@@ -237,9 +238,9 @@ export function WorkspaceSwitcher({ workspaces, value, onChange, collapsed }) {
   );
 }
 
-// Pagination: "1–10 of 17", page numbers and a page-size picker.
-export function Pager({ pager }) {
-  const p = pager;
+// Pagination: "1–10 of 17", page numbers and a page-size picker. toTop: scroll up after changing page.
+export function Pager({ pager, toTop }) {
+  const p = toTop ? Object.assign({}, pager, { go: (n) => { pager.go(n); window.scrollTo(0, 0); } }) : pager;
   return (
     <div className="pgr">
       <span className="pgr-c">{p.from + '–' + p.to + ' of ' + p.total}</span>
@@ -259,16 +260,16 @@ export function Pager({ pager }) {
   );
 }
 
-// Avatar button in the header with the signed-in user's menu.
-export function ProfileMenu({ user, onPick }) {
+// Avatar button in the header with the signed-in user's menu. On phones and tablets it opens the profile page instead.
+export function ProfileMenu({ user, onPick, onPage, onSignOut }) {
   const [open, setOpen] = useState(false);
   const ref = useDismiss(open, setOpen);
-  const item = (icon, label, cls = '') => (
-    <button type="button" className={`pm-i ${cls}`} onClick={() => { setOpen(false); onPick(label); }}><Icon name={icon} size={16} />{label}</button>
+  const item = (icon, label) => (
+    <button type="button" className="pm-i" onClick={() => { setOpen(false); onPick(label); }}><Icon name={icon} size={16} />{label}</button>
   );
   return (
     <div ref={ref} style={{ position: 'relative' }}>
-      <button type="button" className="pm-b" aria-label="Your profile" aria-expanded={open} onClick={() => setOpen(!open)}>{user.name[0]}</button>
+      <button type="button" className="pm-b" aria-label="Your profile" aria-expanded={open} onClick={() => (window.matchMedia('(max-width: 1199px)').matches ? onPage() : setOpen(!open))}>{user.name[0]}</button>
       {open ? (
         <div className="pm">
           <div className="pm-h"><b>{user.name}</b><span>{user.email}</span></div>
@@ -277,7 +278,7 @@ export function ProfileMenu({ user, onPick }) {
             {item('replay', 'Replay workspace welcome')}
             {item('compass', 'Start guided tour')}
           </div>
-          <div className="pm-s">{item('signout', 'Sign out', 'out')}</div>
+          <div className="pm-s"><button type="button" className="pm-i out" onClick={onSignOut}><Icon name="signout" size={16} />{'Sign out'}</button></div>
         </div>
       ) : null}
     </div>

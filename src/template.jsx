@@ -1,5 +1,6 @@
 // Originally generated from design/Main.dc.html by tools/dc2jsx.py; now edited by hand. Do not run `npm run regen`.
 import React from 'react';
+import { BottomNav, ProfilePage, QuickCreate, SignedOut } from './Mobile.jsx';
 import { Select, FilterButton, WorkspaceSwitcher, Icon, Pager, ProfileMenu } from './ui.jsx';
 import BDWorkspace, { BD_NAV, BD_LABEL, CB_TASKS, CB_CONTACTS } from './bd.jsx';
 import CreateLead from './CreateLead.jsx';
@@ -9,7 +10,14 @@ import CreateEnrollment from './CreateEnrollment.jsx';
 import EnrollmentDetail from './EnrollmentDetail.jsx';
 import { InfoCard, Attachments, AttachField, AuditTrail, ActivityHistory, EmptyTab } from './parts.jsx';
 
+// Modules on the phone's bottom menu, most used in the field first. The others are under More.
+const PRIMARY = { cbo: ['leads', 'enrollments', 'calls', 'tasks'], bd: ['accounts', 'visits', 'deals', 'tasks'] };
+
 export default function template(v) {
+  if (v.out) return <SignedOut onSignIn={v.signIn} />;
+  const nav = v.isCbo ? v.cboNav : v.isBd ? BD_NAV.map((n) => ({ id: n.id, label: n.label, icon: n.icon, on: v.bdMod === n.id, go: () => v.setBdMod(n.id) })) : [{ id: 'home', label: 'Home', icon: 'grid', on: true, go: () => {} }];
+  const menu = nav.map((n) => Object.assign({}, n, { on: n.on && !v.prof, go: () => { v.closeProf(); n.go(); window.scrollTo(0, 0); } }));
+  const quick = [['leads', 'New Lead', 'users'], ['deals', 'New Deal', 'deal'], ['visits', 'New Activity', 'pin']].map(([m, label, icon]) => ({ id: m, label, icon, go: () => v.newBd(m) }));
   return (
     <div className="app">
       <aside className={`side ${v.navC ? 'c' : ''}`}>
@@ -52,9 +60,10 @@ export default function template(v) {
         </div>
       </aside>
       <main style={{"flex": "1 1 auto", "minWidth": "0", "display": "flex", "flexDirection": "column"}}>
-        <header style={{"background": "#FFFFFF", "borderBottom": "1px solid #E5E7EB", "minHeight": "52px", "padding": "0 20px", "display": "flex", "alignItems": "center", "justifyContent": "space-between", "gap": "16px", "flexWrap": "wrap"}}>
-          <div style={{"display": "flex", "alignItems": "center", "gap": "10px", "fontSize": "13px", "flexWrap": "wrap"}}>
-            <button className="ib" aria-label={v.navC ? 'Expand sidebar' : 'Collapse sidebar'} title={v.navC ? 'Expand sidebar' : 'Collapse sidebar'} onClick={v.toggleNav}>
+        <header className="hdr" style={{"background": "#FFFFFF", "borderBottom": "1px solid #E5E7EB", "minHeight": "52px", "padding": "0 20px", "display": "flex", "alignItems": "center", "justifyContent": "space-between", "gap": "16px", "flexWrap": "wrap"}}>
+          <div className="crumbs" style={{"display": "flex", "alignItems": "center", "gap": "10px", "fontSize": "13px", "flexWrap": "wrap"}}>
+            <img className="hd-l" src="/adbb-mark.png" alt="" style={{"display": "none", "height": "30px"}} />
+            <button className="ib tgl" aria-label={v.navC ? 'Expand sidebar' : 'Collapse sidebar'} title={v.navC ? 'Expand sidebar' : 'Collapse sidebar'} onClick={v.toggleNav}>
               <Icon name="panel" size={16} />
             </button>
             {v.isDetail ? (
@@ -66,7 +75,7 @@ export default function template(v) {
                 </button>
               </>
             ) : null}
-            <span style={{"color": "#4B5563"}}>
+            <span className="ws-n" style={{"color": "#4B5563"}}>
               {v.wsName}
             </span>
             {v.isCbo ? (
@@ -117,20 +126,21 @@ export default function template(v) {
                 <button className="hb" title="New Lead" onClick={() => v.newBd('leads')}><Icon name="plus" size={13} /><span>{"New Lead"}</span></button>
                 <button className="hb" title="New Deal" onClick={() => v.newBd('deals')}><Icon name="plus" size={13} /><span>{"New Deal"}</span></button>
                 <button className="hb" title="New Activity" onClick={() => v.newBd('visits')}><Icon name="plus" size={13} /><span>{"New Activity"}</span></button>
+                <QuickCreate items={quick} />
               </div>
             ) : null}
-            <button aria-label="Help" style={{"border": "0", "background": "transparent", "color": "#6B7280", "cursor": "pointer", "display": "flex"}}>
+            <button aria-label="Help" className="hd-x" style={{"border": "0", "background": "transparent", "color": "#6B7280", "cursor": "pointer", "display": "flex"}}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
                 <circle cx="12" cy="12" r="10"></circle>
                 <path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"></path>
                 <path d="M12 17h.01"></path>
               </svg>
             </button>
-            <span style={{"display": "flex", "alignItems": "center", "gap": "6px", "color": "#111827"}}>
+            <span className="hd-x" style={{"display": "flex", "alignItems": "center", "gap": "6px", "color": "#111827"}}>
               <span style={{"width": "8px", "height": "8px", "borderRadius": "50%", "background": "#16A34A"}}></span>
               {"Online"}
             </span>
-            <ProfileMenu user={v.user} onPick={(l) => v.notify(l + " isn't designed yet")} />
+            <ProfileMenu user={v.user} onPick={(l) => v.notify(l + " isn't designed yet")} onPage={v.openProf} onSignOut={v.signOut} />
           </div>
         </header>
         {v.isBd ? <BDWorkspace module={v.bdMod} create={v.bdNew} recId={v.bdRec} recTab={v.bdTab} openRec={v.openRec} backRec={v.backRec} /> : null}
@@ -272,12 +282,13 @@ export default function template(v) {
                   </div>
                 ) : null}
               </div>
+              <div className="m-only"><Pager pager={v.lPager} toTop /></div>
             </div>
           </>
         ) : null}
         {v.isDetail ? (
           <>
-            <div style={{"background": "#FFFFFF", "borderBottom": "1px solid #E5E7EB", "padding": "16px 24px", "display": "flex", "alignItems": "center", "justifyContent": "space-between", "gap": "16px", "flexWrap": "wrap"}}>
+            <div className="dt-h" style={{"background": "#FFFFFF", "borderBottom": "1px solid #E5E7EB", "padding": "16px 24px", "display": "flex", "alignItems": "center", "justifyContent": "space-between", "gap": "16px", "flexWrap": "wrap"}}>
               <div style={{"display": "flex", "alignItems": "center", "gap": "14px", "flexWrap": "wrap"}}>
                 <button aria-label="Back to leads" onClick={v.goLeads} style={{"border": "0", "background": "none", "color": "#374151", "cursor": "pointer", "display": "flex", "padding": "4px"}}>
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
@@ -301,9 +312,9 @@ export default function template(v) {
                 )}
               </div>
             </div>
-            <div style={{"padding": "16px 24px 32px", "display": "flex", "flexDirection": "column", "gap": "16px"}}>
-              <div style={{"display": "flex", "gap": "16px", "flexWrap": "wrap", "alignItems": "flex-start"}}>
-                <div style={{"flex": "1 1 270px", "minWidth": "0", "display": "flex", "flexDirection": "column", "gap": "16px"}}>
+            <div className="dt" style={{"padding": "16px 24px 32px", "display": "flex", "flexDirection": "column", "gap": "16px"}}>
+              <div className="dt-w" style={{"display": "flex", "gap": "16px", "flexWrap": "wrap", "alignItems": "flex-start"}}>
+                <div className="dt-l" style={{"flex": "1 1 270px", "minWidth": "0", "display": "flex", "flexDirection": "column", "gap": "16px"}}>
                   <div style={{"background": "#EAF8FC", "border": "1px solid #C9EEF7", "borderRadius": "6px"}}>
                     <div style={{"padding": "14px 18px", "borderBottom": "1px solid #C9EEF7", "fontSize": "15px", "fontWeight": "600"}}>
                       {"Demographics"}
@@ -388,8 +399,8 @@ export default function template(v) {
                   </div>
                   {v.tabDetails ? (
                     <>
-                      <div style={{"padding": "20px", "display": "flex", "gap": "20px", "flexWrap": "wrap", "alignItems": "flex-start"}}>
-                        <div style={{"flex": "999 1 440px", "minWidth": "0", "display": "flex", "flexDirection": "column", "gap": "16px"}}>
+                      <div className="dt-b" style={{"padding": "20px", "display": "flex", "gap": "20px", "flexWrap": "wrap", "alignItems": "flex-start"}}>
+                        <div className="dt-m" style={{"flex": "999 1 440px", "minWidth": "0", "display": "flex", "flexDirection": "column", "gap": "16px"}}>
                           <InfoCard title="Lead Information" cols={[
                             [
                               ['Lead Source', v.ld.source],
@@ -408,7 +419,7 @@ export default function template(v) {
                           <Attachments files={v.atts} />
                           <AuditTrail history={v.history} />
                         </div>
-                        <div style={{"flex": "1 1 300px", "minWidth": "0", "border": "1px solid #E5E7EB", "borderRadius": "8px", "overflow": "hidden"}}>
+                        <div className="dt-p" style={{"flex": "1 1 300px", "minWidth": "0", "border": "1px solid #E5E7EB", "borderRadius": "8px", "overflow": "hidden"}}>
                           <div style={{"padding": "18px 22px", "background": "#EAF8FC", "fontSize": "15px", "fontWeight": "600"}}>
                             {"Update Lead"}
                           </div>
@@ -707,6 +718,7 @@ export default function template(v) {
                   </div>
                 ) : null}
               </div>
+              <div className="m-only"><Pager pager={v.ePager} toTop /></div>
             </div>
           </>
         ) : null}
@@ -1084,6 +1096,8 @@ export default function template(v) {
           </div>
         ) : null}
       </main>
+      {v.prof ? <ProfilePage user={v.user} workspaces={v.workspaces} ws={v.ws} setWs={(id) => { v.setWs(id); v.closeProf(); window.scrollTo(0, 0); }} onPick={(l) => v.notify(l + " isn't designed yet")} onSignOut={v.signOut} onClose={v.closeProf} /> : null}
+      <BottomNav key={v.ws} items={menu} primary={PRIMARY[v.ws]} />
     </div>
   );
 }

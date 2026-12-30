@@ -1,14 +1,17 @@
 // Pieces shared by the lead details and enrollment details pages.
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Icon } from './ui.jsx';
 
 // Progress path: full-width chevrons. steps: [{ label, cls, done, lost, cur }]; cls is done, cur, ok, lost, skip or ''.
 // note: short pill on the left, for closed leads.
 export function Strip({ steps, note, label }) {
+  const list = useRef(null), at = steps.findIndex((s) => s.cur === 'step');
+  // On phones the steps scroll sideways: bring the current one into view.
+  useEffect(() => { const li = list.current.children[at]; if (li) list.current.scrollLeft = li.offsetLeft - (list.current.clientWidth - li.offsetWidth) / 2; }, [at]);
   return (
     <div className="path">
       {note ? <span className="pill p-inv">{note}</span> : null}
-      <ol aria-label={label}>
+      <ol ref={list} aria-label={label}>
         {steps.map((p) => (
           <li key={p.label} className={p.cls} aria-current={p.cur} title={p.label}>
             {p.done || p.lost ? <Icon name={p.lost ? 'x' : 'check'} size={13} width={3} /> : null}
@@ -95,7 +98,7 @@ export function AttachField({ id, files, onChange }) {
 export function AuditTrail({ history, title = 'Audit Trail', scroll }) {
   const [open, setOpen] = useState(true);
   return (
-    <section className="sec">
+    <section className="sec hist">
       <button className={`sh ${open ? '' : 'cl'}`} aria-expanded={open} onClick={() => setOpen(!open)}>
         {title}
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#374151" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="m18 15-6-6-6 6" /></svg>
@@ -138,7 +141,7 @@ export function EmptyTab({ title, text }) {
 export function Transactions({ txs, name }) {
   if (!txs.length) return <EmptyTab title="No transactions yet" text={'Bookings and payments for ' + name + ' will show here.'} />;
   return (
-    <div style={{ padding: '20px' }}>
+    <div className="dt-b" style={{ padding: '20px' }}>
       <div style={{ border: '1px solid #E5E7EB', borderRadius: '8px', overflowX: 'auto' }}>
         <table className="t" style={{ minWidth: '760px' }}>
           <thead><tr>
@@ -160,7 +163,7 @@ export function ActivityHistory({ history }) {
   return (
     <div className="tl">
       {history.map((e, i) => (
-        <div key={i} style={{ display: 'grid', gridTemplateColumns: '24px 96px minmax(0, 1fr)', gap: '16px', alignItems: 'start', marginBottom: '24px' }}>
+        <div key={i} className="ah" style={{ display: 'grid', gridTemplateColumns: '24px 96px minmax(0, 1fr)', gap: '16px', alignItems: 'start', marginBottom: '24px' }}>
           <span className={`nd ${e.top}`}><i /></span>
           <div style={{ paddingTop: '12px' }}>
             <div style={{ fontSize: '15px', fontWeight: 500 }}>{e.d}</div>

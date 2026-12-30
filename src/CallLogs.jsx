@@ -157,7 +157,7 @@ export function CallDetail({ id, back, notify, leadById, onOpenLead, onCreateLea
 
   return (
     <>
-      <div style={{ background: '#fff', borderBottom: '1px solid #E5E7EB', padding: '16px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap' }}>
+      <div className="dt-h" style={{ background: '#fff', borderBottom: '1px solid #E5E7EB', padding: '16px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
           <button aria-label="Back to call logs" onClick={back} style={{ border: 0, background: 'none', color: '#374151', cursor: 'pointer', display: 'flex', padding: '4px' }}><Icon name="left" size={22} /></button>
           <h1 className="num" style={{ margin: 0, fontSize: '20px', fontWeight: 500, color: '#1F2937' }}>{'Call Log #' + call.id}</h1>
@@ -168,8 +168,8 @@ export function CallDetail({ id, back, notify, leadById, onOpenLead, onCreateLea
           <CreateMenu onLead={newLead} onTask={() => setModal('task')} />
         </div>
       </div>
-      <div style={{ padding: '16px 24px 32px', display: 'flex', gap: '16px', flexWrap: 'wrap', alignItems: 'flex-start' }}>
-        <div style={{ flex: '1 1 270px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '16px' }}>
+      <div className="dt" style={{ padding: '16px 24px 32px', display: 'flex', gap: '16px', flexWrap: 'wrap', alignItems: 'flex-start' }}>
+        <div className="dt-l" style={{ flex: '1 1 270px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '16px' }}>
           <div style={{ background: '#EAF8FC', border: '1px solid #C9EEF7', borderRadius: '6px' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 18px', borderBottom: '1px solid #C9EEF7' }}>
               <div><b className="num" style={{ fontSize: '15px', fontWeight: 600 }}>{call.phone}</b>{who ? <span className="meta">{who.name}</span> : null}</div>
@@ -187,13 +187,13 @@ export function CallDetail({ id, back, notify, leadById, onOpenLead, onCreateLea
           {tab === 'tx' ? (who ? <Transactions txs={txs} name={who.name} /> : <EmptyTab title="No contact selected" text="Select a contact in Call Log Details to see their transactions." />) : null}
           {tab === 'act' ? <ActivityHistory history={history} /> : null}
           {tab === 'trace' ? (
-            <div style={{ padding: '20px' }}><div style={{ border: '1px solid #E5E7EB', borderRadius: '8px', overflowX: 'auto' }}>
+            <div className="dt-b" style={{ padding: '20px' }}><div style={{ border: '1px solid #E5E7EB', borderRadius: '8px', overflowX: 'auto' }}>
               <table className="t"><thead><tr><th scope="col">{'Time'}</th><th scope="col">{'Event'}</th><th scope="col">{'Details'}</th></tr></thead>
                 <tbody>{traceOf(call).map((e, i) => <tr key={i}><td className="num">{time(e.at, true)}</td><td>{e.event}</td><td>{e.detail}</td></tr>)}</tbody></table>
             </div></div>
           ) : null}
           {tab === 'details' ? (
-            <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+            <div className="dt-b" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
               <div className="cs-g">
                 <Field id="cs-ph" label="Search Patient by Number" req>
                   <PhoneField id="cs-ph" code={ph.code} phone={ph.phone} onCode={(v) => setPh(Object.assign({}, ph, { code: v }))} onPhone={(v) => setPh(Object.assign({}, ph, { phone: v }))} onSearch={search} canSearch={digits.length >= 8} />

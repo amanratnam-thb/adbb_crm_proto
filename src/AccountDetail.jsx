@@ -58,7 +58,7 @@ function Engagement({ events, open }) {
               {i === 0 || month(rows[i - 1].at) !== month(e.at) ? <li className="en-m">{month(e.at)}</li> : null}
               <li className="en-r">
                 <span className="en-i" style={{ background: KIND[e.kind].bg, color: KIND[e.kind].fg }}><Icon name={KIND[e.kind].icon} size={16} /></span>
-                <span className="en-t">{fmtD(e.at)}<br />{time(e.at)}</span>
+                <span className="en-t">{fmtD(e.at) + ' '}<br />{time(e.at)}</span>
                 <div className="en-c">
                   <div><button type="button" className="lk2 num" style={{ padding: 0 }} onClick={() => open(e)}>{'#' + e.id}</button><b>{e.ti}</b><span>{'by ' + e.by}</span></div>
                   {e.lines.map(([k, v]) => <p key={k}>{k + ': '}<b>{or(v)}</b></p>)}
@@ -115,8 +115,8 @@ export default function AccountDetail({ account: a, back, toast, actions, openRe
           <span className={`pill ${ACC_ST[a.status]}`}>{a.status}</span>
         </div>
       </div>
-      <div style={{ padding: '16px 24px 32px', display: 'flex', gap: '16px', flexWrap: 'wrap', alignItems: 'flex-start' }}>
-        <div style={{ flex: '1 1 270px', minWidth: 0 }}>
+      <div className="dt" style={{ padding: '16px 24px 32px', display: 'flex', gap: '16px', flexWrap: 'wrap', alignItems: 'flex-start' }}>
+        <div className="dt-l" style={{ flex: '1 1 270px', minWidth: 0 }}>
           <SideCard title={a.name} rows={[
             ['Account Type', a.type], ['Category', or(a.category)], ['Status', a.status], ['Legacy External Code', or(a.legacy)],
             ['In Sales List', a.salesList ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: '#047857' }}><Icon name="check" size={14} />{'Yes'}</span> : 'No'],
@@ -130,15 +130,15 @@ export default function AccountDetail({ account: a, back, toast, actions, openRe
             : <EmptyTab title={'No ' + (tab === 'visits' ? 'activities' : noun.toLowerCase()) + ' yet'} text={'They will show here once they are linked to ' + a.name + '.'} />) : null}
           {tab === 'eng' ? <Engagement events={events} open={openEvent} /> : null}
           {tab === 'details' ? (
-            <div style={{ padding: '20px', display: 'flex', gap: '20px', flexWrap: 'wrap', alignItems: 'flex-start' }}>
-              <div style={{ flex: '999 1 340px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            <div className="dt-b" style={{ padding: '20px', display: 'flex', gap: '20px', flexWrap: 'wrap', alignItems: 'flex-start' }}>
+              <div className="dt-m" style={{ flex: '999 1 340px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '16px' }}>
                 <InfoCard title="Account Information" cols={[[
                   ['Address', addressOf(a)], ['Website', or(a.website)], ['Sales Area & Region', a.area + ', ' + a.region], ['Secondary Assignees', (a.second || []).join(', ') || '—'], ['Remarks', a.remarks || 'No remarks']
                 ]]} />
                 <AuditTrail title="Account History" scroll history={events.map((e, i) => ({ d: fmtD(e.at), t: time(e.at), by: e.by, ti: e.ti, tag: e.kind, lines: e.lines, rm: 'Remarks: ' + (e.rm || 'No remarks'), top: i ? '' : 'top',
                   link: e.kind === 'Account' ? null : { label: 'View ' + e.kind.toLowerCase(), go: () => openEvent(e) } }))} />
               </div>
-              <div ref={panel} style={{ flex: '1 1 270px', minWidth: 0, border: '1px solid #E5E7EB', borderRadius: '8px' }}>
+              <div className="dt-p" ref={panel} style={{ flex: '1 1 270px', minWidth: 0, border: '1px solid #E5E7EB', borderRadius: '8px' }}>
                 <div style={{ padding: '18px 22px', background: '#EAF8FC', fontSize: '15px', fontWeight: 600, borderRadius: '8px 8px 0 0' }}>{'Update Account'}</div>
                 <div style={{ padding: '22px', display: 'flex', flexDirection: 'column', gap: '18px' }}>
                   {head('Account information')}
