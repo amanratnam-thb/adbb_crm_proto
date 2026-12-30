@@ -251,3 +251,12 @@ body{margin:0;font-family:Inter,system-ui,sans-serif;font-size:13px;color:#11182
 .ro{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px;padding:8px 12px;box-sizing:border-box;border:1px solid #E5E7EB;border-radius:6px;background:#F3F4F6;color:#4B5563;font-size:13px;overflow-wrap:anywhere}
 .sms{max-width:520px;padding:12px 14px;border-radius:12px 12px 12px 2px;background:#EAF8FC;font-size:13px;line-height:1.5}.sms b{font-weight:600;color:#0E7490}.sms b.mt{padding:0 4px;border-radius:4px;background:#FFF7ED;color:#C2410C}
 .lk-b{display:flex;flex-direction:column;gap:14px;padding:14px;border:1px solid #E5E7EB;border-radius:8px}
+
+/* Netlify's free plan pins a badge (202 x 64px) to the bottom right of the live site. Keep buttons above it.
+   Applies only while the badge is on the page, so local and other hosting are unaffected. */
+body:has(#nl-badge-frame){--badge:64px}
+body:has(#nl-badge-frame) .md.dr{box-sizing:border-box;padding-bottom:var(--badge)}
+body:has(#nl-badge-frame) .ov:not(.dr){padding-bottom:var(--badge)}
+body:has(#nl-badge-frame) .cl-md{max-height:calc(100vh - 24px - var(--badge))}
+body:has(#nl-badge-frame) main{padding-bottom:var(--badge)}
+body:has(#nl-badge-frame) .resume{bottom:calc(var(--badge) + 8px)}

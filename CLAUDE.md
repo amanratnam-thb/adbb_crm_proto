@@ -59,6 +59,7 @@ Deep links (they match the design artboards):
 - Font: Inter 400/500/600. Brand cyan `#1AB4D8` (buttons, active nav), dark teal `#0E7490` (links, active states, current journey step), light cyan surfaces `#EAF8FC` and `#E6F7FB`.
 - Colour is kept sparse. Lead status: New filled brand blue, Follow-up outlined brand blue, Converted green, Denied and Invalid grey. Lead score is coloured text (green above 80, orange 50 to 80, red below 50). Priority dots are shades of brand blue. Tags, EDD countdowns and avatars are grey.
 - No em dashes in UI copy.
+- The live site is on Netlify's free plan, which pins a badge to the bottom right. The rules at the end of `styles.css` (`#nl-badge-frame`) keep buttons clear of it.
 
 ## Screens and behaviour
 
