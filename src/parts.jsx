@@ -129,7 +129,7 @@ export function AuditTrail({ history, title = 'Audit Trail', scroll }) {
 export function Tabs({ tabs, value, onChange, label }) {
   return (
     <div role="tablist" aria-label={label} style={{ display: 'flex', padding: '0 20px', borderBottom: '1px solid #E5E7EB', overflowX: 'auto' }}>
-      {tabs.map(([id, text]) => <button key={id} role="tab" className={`tab ${value === id ? 'on' : ''}`} aria-selected={value === id} onClick={() => onChange(id)}>{text}</button>)}
+      {tabs.map(([id, text]) => <button key={id} role="tab" className={`tab ${value === id ? 'on' : ''}`} aria-selected={value === id} onClick={(e) => { onChange(id); e.currentTarget.scrollIntoView({ inline: 'center', block: 'nearest' }); }}>{text}</button>)}
     </div>
   );
 }

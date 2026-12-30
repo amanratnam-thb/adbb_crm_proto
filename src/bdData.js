@@ -128,6 +128,7 @@ for (let i = 0; i < 46; i++) {
     status: pick(['New', 'New', 'New', 'Contacted', 'Contacted', 'Qualified', 'Converted', 'Disqualified'])
   });
 }
+b2bLeads.forEach((l, i) => { l.priority = ['Medium', 'High', 'Low', 'Medium', 'Low'][i % 5]; });
 b2bLeads.sort((a, b) => b.created - a.created);
 
 export const STAGES = ['Qualification', 'Preparation', 'Submission & Negotiation', 'Contracting', 'Closed'];

@@ -11,7 +11,10 @@ import EnrollmentDetail from './EnrollmentDetail.jsx';
 import { InfoCard, Attachments, AttachField, AuditTrail, ActivityHistory, EmptyTab } from './parts.jsx';
 
 // Modules on the phone's bottom menu, most used in the field first. The others are under More.
-const PRIMARY = { cbo: ['leads', 'enrollments', 'calls', 'tasks'], bd: ['accounts', 'visits', 'deals', 'tasks'] };
+const PRIMARY = { cbo: ['leads', 'enrollments', 'calls', 'tasks'], bd: null };
+
+// Business Development shows these six; Referral Leads is on the profile page.
+const BD_BAR = ['accounts', 'leads', 'deals', 'contacts', 'visits', 'tasks'];
 
 export default function template(v) {
   if (v.out) return <SignedOut onSignIn={v.signIn} />;
@@ -60,7 +63,7 @@ export default function template(v) {
         </div>
       </aside>
       <main style={{"flex": "1 1 auto", "minWidth": "0", "display": "flex", "flexDirection": "column"}}>
-        <header className="hdr" style={{"background": "#FFFFFF", "borderBottom": "1px solid #E5E7EB", "minHeight": "52px", "padding": "0 20px", "display": "flex", "alignItems": "center", "justifyContent": "space-between", "gap": "16px", "flexWrap": "wrap"}}>
+        <header className={`hdr ${v.isBd && !v.bdRec ? 'ml-x-hdr' : ''}`} style={{"background": "#FFFFFF", "borderBottom": "1px solid #E5E7EB", "minHeight": "52px", "padding": "0 20px", "display": "flex", "alignItems": "center", "justifyContent": "space-between", "gap": "16px", "flexWrap": "wrap"}}>
           <div className="crumbs" style={{"display": "flex", "alignItems": "center", "gap": "10px", "fontSize": "13px", "flexWrap": "wrap"}}>
             <img className="hd-l" src="/adbb-mark.png" alt="" style={{"display": "none", "height": "30px"}} />
             <button className="ib tgl" aria-label={v.navC ? 'Expand sidebar' : 'Collapse sidebar'} title={v.navC ? 'Expand sidebar' : 'Collapse sidebar'} onClick={v.toggleNav}>
@@ -143,7 +146,7 @@ export default function template(v) {
             <ProfileMenu user={v.user} onPick={(l) => v.notify(l + " isn't designed yet")} onPage={v.openProf} onSignOut={v.signOut} />
           </div>
         </header>
-        {v.isBd ? <BDWorkspace module={v.bdMod} create={v.bdNew} recId={v.bdRec} recTab={v.bdTab} openRec={v.openRec} backRec={v.backRec} /> : null}
+        {v.isBd ? <BDWorkspace module={v.bdMod} create={v.bdNew} recId={v.bdRec} recTab={v.bdTab} openRec={v.openRec} backRec={v.backRec} profile={v.openProf} /> : null}
         {/* The list stays mounted behind a call, so its filters and page are kept. */}
         {v.isCalls || v.isCall ? (
           <div style={{"display": v.isCalls ? "contents" : "none"}}>
@@ -1096,8 +1099,8 @@ export default function template(v) {
           </div>
         ) : null}
       </main>
-      {v.prof ? <ProfilePage user={v.user} workspaces={v.workspaces} ws={v.ws} setWs={(id) => { v.setWs(id); v.closeProf(); window.scrollTo(0, 0); }} onPick={(l) => v.notify(l + " isn't designed yet")} onSignOut={v.signOut} onClose={v.closeProf} /> : null}
-      <BottomNav key={v.ws} items={menu} primary={PRIMARY[v.ws]} />
+      {v.prof ? <ProfilePage modules={v.isBd ? menu.filter((n) => !BD_BAR.includes(n.id)) : []} user={v.user} workspaces={v.workspaces} ws={v.ws} setWs={(id) => { v.setWs(id); v.closeProf(); window.scrollTo(0, 0); }} onPick={(l) => v.notify(l + " isn't designed yet")} onSignOut={v.signOut} onClose={v.closeProf} /> : null}
+      <BottomNav key={v.ws} items={v.isBd ? menu.filter((n) => BD_BAR.includes(n.id)) : menu} primary={PRIMARY[v.ws]} />
     </div>
   );
 }

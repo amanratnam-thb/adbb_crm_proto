@@ -126,7 +126,7 @@ export default function AccountDetail({ account: a, back, toast, actions, openRe
         <div style={{ flex: '999 1 640px', minWidth: 0, boxSizing: 'border-box', background: '#fff', border: '1px solid #E5E7EB', borderRadius: '6px' }}>
           <Tabs tabs={TABS} value={tab} onChange={setTab} label="Account sections" />
           {LISTS[tab] ? (LISTS[tab].length
-            ? <ListPage key={tab} embed cfg={listOf(tab, LISTS[tab])} toast={toast} actions={{ ...actions, openRec: (r) => openRec(r.id, tab, tab) }} />
+            ? <ListPage key={tab} embed mobile={tab} cfg={listOf(tab, LISTS[tab])} toast={toast} actions={{ ...actions, openRec: (r) => openRec(r.id, tab, tab) }} />
             : <EmptyTab title={'No ' + (tab === 'visits' ? 'activities' : noun.toLowerCase()) + ' yet'} text={'They will show here once they are linked to ' + a.name + '.'} />) : null}
           {tab === 'eng' ? <Engagement events={events} open={openEvent} /> : null}
           {tab === 'details' ? (

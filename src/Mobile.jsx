@@ -28,9 +28,9 @@ export function BottomNav({ items, primary }) {
     <>
       <nav className="bnav" aria-label="Main menu">
         {shown.map((n) => (
-          <button key={n.id} type="button" className={`bn-i ${n.on ? 'on' : ''} ${keep(n) ? '' : 'ex'}`} aria-current={n.on ? 'page' : undefined} onClick={n.go}><Icon name={n.icon} size={22} width={1.8} /><span>{n.label}</span></button>
+          <button key={n.id} type="button" className={`bn-i ${n.on ? 'on' : ''} ${keep(n) ? '' : 'ex'}`} aria-current={n.on ? 'page' : undefined} onClick={n.go}><i><Icon name={n.icon} size={22} width={1.8} /></i><span>{n.label}</span></button>
         ))}
-        {rest.length ? <button type="button" className={`bn-i bn-m ${rest.some((n) => n.on) ? 'on' : ''}`} aria-haspopup="dialog" aria-expanded={more} onClick={() => setMore(true)}><Icon name="more" size={22} /><span>{'More'}</span></button> : null}
+        {rest.length ? <button type="button" className={`bn-i bn-m ${rest.some((n) => n.on) ? 'on' : ''}`} aria-haspopup="dialog" aria-expanded={more} onClick={() => setMore(true)}><i><Icon name="more" size={22} /></i><span>{'More'}</span></button> : null}
       </nav>
       {more ? <Sheet title="More" items={rest} onClose={() => setMore(false)} /> : null}
     </>
@@ -48,7 +48,8 @@ export function QuickCreate({ items }) {
   );
 }
 
-export function ProfilePage({ user, workspaces, ws, setWs, onPick, onSignOut, onClose }) {
+// modules: modules of the workspace that are not on the bottom menu.
+export function ProfilePage({ modules, user, workspaces, ws, setWs, onPick, onSignOut, onClose }) {
   const row = (icon, label) => <button type="button" className="pf-r" onClick={() => onPick(label)}><Icon name={icon} size={20} color="#4B5563" /><span>{label}</span><Icon name="right" size={16} color="#9CA3AF" /></button>;
   return (
     <section className="pf" aria-label="Profile">
@@ -63,6 +64,7 @@ export function ProfilePage({ user, workspaces, ws, setWs, onPick, onSignOut, on
             </button>
           ))}
         </div>
+        {modules.length ? <><h2 className="pf-l">{'More in this workspace'}</h2><div className="pf-c">{modules.map((n) => <button key={n.id} type="button" className="pf-r" onClick={n.go}><Icon name={n.icon} size={20} color="#4B5563" /><span>{n.label}</span><Icon name="right" size={16} color="#9CA3AF" /></button>)}</div></> : null}
         <h2 className="pf-l">{'Account'}</h2>
         <div className="pf-c">{row('user', 'My details')}{row('replay', 'Replay workspace welcome')}{row('compass', 'Start guided tour')}</div>
         <button type="button" className="pf-o" onClick={onSignOut}><Icon name="signout" size={18} />{'Sign out'}</button>
