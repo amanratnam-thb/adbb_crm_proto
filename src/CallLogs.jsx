@@ -32,7 +32,7 @@ function CreateMenu({ onLead, onTask }) {
 }
 
 const CFG = {
-  title: 'Call Logs', data: callLogs, narrow: true, noScopes: true, statusKey: 'status', tabs: ['Open', 'Closed'],
+  title: 'Call Logs', noun: 'Calls', open: 'openRow', data: callLogs, narrow: true, noScopes: true, statusKey: 'status', tabs: ['Open', 'Closed'],
   search: 'Search by phone, call ID, contact', searchOf: (r) => [r.phone, r.code + r.digits, r.digits, r.id, (contactOf(r) || {}).name].join(' '),
   dateKey: 'at', dateLabel: 'Call date', dateDir: 'past', sort: { key: 'at', dir: -1 },
   filters: [['type', 'Call type'], ['agent', 'Agent'], ['campaign', 'Campaign'], ['disposition', 'Disposition']],
@@ -51,11 +51,11 @@ const CFG = {
   csv: [['Call ID', (r) => r.id], ['Call type', (r) => r.type], ['Mobile number', (r) => r.phone], ['Contact', (r) => (contactOf(r) || {}).name], ['Call date & time', (r) => fmtDT(r.at)], ['Duration', (r) => fmtDur(r.secs)], ['Campaign', (r) => r.campaign], ['Agent', (r) => r.agent], ['Leads', (r) => linksOfCall(r).leads.length], ['Tasks', (r) => linksOfCall(r).tasks.length], ['Status', (r) => r.status], ['Disposition', (r) => r.disposition]]
 };
 
-export function CallList({ onOpen, onCreateLead, notify }) {
+export function CallList({ onOpen, onCreateLead, notify, profile }) {
   const [task, setTask] = useState(false);
   return (
     <>
-      <ListPage cfg={CFG} toast={notify} actions={{ openCall: onOpen }} action={<CreateMenu onLead={() => onCreateLead(null)} onTask={() => setTask(true)} />} />
+      <ListPage cfg={CFG} mobile="calls" profile={profile} createItems={[{ id: 'lead', label: 'Create Lead', icon: 'userplus', go: () => onCreateLead(null) }, { id: 'task', label: 'Create Task', icon: 'task', go: () => setTask(true) }]} toast={notify} actions={{ openCall: onOpen, openRow: (r) => onOpen(r.id) }} action={<CreateMenu onLead={() => onCreateLead(null)} onTask={() => setTask(true)} />} />
       {task ? <CreateTask me={ME} onClose={() => setTask(false)} onCreate={(t) => { notify(saveTask(t)); setTask(false); }} /> : null}
     </>
   );

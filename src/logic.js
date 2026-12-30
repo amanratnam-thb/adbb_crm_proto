@@ -1,6 +1,7 @@
 // Data, business rules and view state. Ported from the <script> block of design/Main.dc.html.
 import { DCLogic } from './dclogic.js';
 import { maskPhone } from './phone.js';
+import { inRange } from './ranges.js';
 import { ENR, enrOf, nextEnrId, seedEnrollments, enrPath, E_STATUS, E_CLS } from './enrollments.js';
 
 var BASE = [
@@ -93,12 +94,14 @@ function paginate(rows, page, size, set) {
     total: total, page: p, pages: pages, size: size, from: total ? (p - 1) * size + 1 : 0, to: Math.min(p * size, total),
     nums: nums, go: function (n) { set({ page: n }); }, setSize: function (n) { set({ page: 1, size: n }); } } };
 }
-// Download rows as a CSV report.
-function downloadCsv(name, cols, rows) {
+// Download rows as a CSV report. share: open the phone's share menu instead, where there is one.
+function downloadCsv(name, cols, rows, share) {
   var esc = function (v) { v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
   var csv = [cols.map(function (c) { return esc(c[0]); }).join(',')].concat(rows.map(function (r) { return cols.map(function (c) { return esc(r[c[1]]); }).join(','); })).join('\n');
+  var blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }), file = new File([blob], name + '.csv', { type: 'text/csv' });
+  if (share && navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: name }).catch(function () {}); return; }
   var a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
+  a.href = URL.createObjectURL(blob);
   a.download = name + '-' + new Date().toISOString().slice(0, 10) + '.csv';
   document.body.appendChild(a); a.click(); a.remove();
 }
@@ -173,6 +176,21 @@ function enrTx(e) {
   var pub = isPubPlan(e), paid = e.payment === 'Done';
   return e.plan ? [{ ref: 'TXN-' + e.id.slice(4), date: e.bkDate || '—', desc: 'Cord blood banking · ' + e.plan, amt: e.amtD, status: paid ? 'Paid' : (pub ? 'No charge' : 'Link sent'), cls: paid ? 'p-con' : (pub ? 'p-inv' : 'p-fu') }] : [];
 }
+// Search fields of the two lists on phones and tablets: [name, value, placeholder]. Desktop searches the text in `all`.
+var L_SEARCH = { all: function (l) { return [l.name, l.phone, l.hospital, l.lid].join(' '); }, fields: [['Name', function (l) { return l.name; }], ['Phone', function (l) { return l.phone; }, 'e.g. 3871'], ['Hospital', function (l) { return l.hospital; }], ['Lead ID', function (l) { return l.lid; }, 'e.g. LD-26-0398']] };
+var N_SEARCH = { all: function (e) { return [e.name, e.mrn, e.id].join(' '); }, fields: [['Name', function (e) { return e.name; }], ['Enrollment ID', function (e) { return e.id; }, 'e.g. ENR-26-0412'], ['MRN', function (e) { return e.mrn; }, 'e.g. MRN-204118'], ['Lead ID', function (e) { return e.lid; }, 'e.g. LD-26-0367']] };
+var NEWEST = { key: 'created', dir: -1 };
+var madeOn = function (r) { return new Date(r.created.replace(',', '')); };
+// x: { q, field, range, sort } of a list. Field, date and sort only exist on small screens.
+function findIn(rows, S, x, small) {
+  var q = (x.q || '').trim().toLowerCase(), get = small ? S.fields[x.field || 0][1] : S.all;
+  return rows.filter(function (r) { return (!q || String(get(r) || '').toLowerCase().indexOf(q) >= 0) && (!small || inRange(madeOn(r), x.range || 'all')); });
+}
+function sortBy(rows, s) {
+  if (!s) return rows;
+  var get = function (r) { return s.key === 'created' ? +madeOn(r) : r[s.key]; };
+  return rows.slice().sort(function (a, b) { var x = get(a), y = get(b); if (x == null || x === '') return 1; if (y == null || y === '') return -1; return (x > y ? 1 : x < y ? -1 : 0) * s.dir; });
+}
 class Component extends DCLogic {
   eff(id) { var ov = (this.state && this.state.ov) || {}; return Object.assign({ emiratesId: '' }, BYID[id], ov[id]); }
   draftOf(id) {
@@ -187,7 +205,9 @@ class Component extends DCLogic {
     if (!BYID[leadId]) leadId = 'ananya';
     var all = BASE.map(function (l) { return decorate(self.eff(l.id)); });
     var lf = st.lf || {}, LMAP = { agent: 'assignee' };
-    var allL = all.filter(passAll(lf, function (l, k) { return l[LMAP[k] || k]; }));
+    var small = window.matchMedia('(max-width: 1023px)').matches, lx = st.lx || {}, ex = st.ex || {};
+    var setX = function (k, pk) { return function (p) { var o = {}; o[k] = Object.assign({}, st[k], p); o[pk] = Object.assign({}, st[pk], { page: 1 }); self.setState(o); }; }, setLx = setX('lx', 'lp'), setEx = setX('ex', 'ep');
+    var allL = findIn(all.filter(passAll(lf, function (l, k) { return l[LMAP[k] || k]; })), L_SEARCH, lx, small);
     var open = function (id) { return function () { self.setState({ screen: 'detail', leadId: id, tab: 'details', saved: false, draft: null, draftFor: null, bk: { open: false }, ce: false, ceSeen: true, upl: [] }); }; };
     var openEnr = function (id) { return function () { self.setState({ screen: 'enrollment', enrSel: id, etab: 'details', dsp: false, edraft: null, esaved: false, bk: { open: false }, ce: false, ceSeen: true, upl: [] }); }; };
     var on = function (b) { return b ? 'on' : ''; };
@@ -196,7 +216,7 @@ class Component extends DCLogic {
     var status = st.status || 'All', rf = st.rf || 'All', q = st.quick || {};
     var passQ = function (l) { return (!q.edd || l.soon) && (!q.enr || l.enrPending); };
     var passS = function (l) { return status === 'All' || l.status === status; };
-    var passR = function (l) { return status === 'All' || rf === 'All' || l.subStatus === rf; };
+    var passR = function (l) { return small || status === 'All' || rf === 'All' || l.subStatus === rf; };
     var rowsQ = allL.filter(passQ), rowsS = allL.filter(function (l) { return passS(l) && passR(l); });
     var rows = allL.filter(function (l) { return passQ(l) && passS(l) && passR(l); }).map(function (l) { var tg = []; if (l.enrPending) tg.push({ label: 'Enrollment pending', cls: 'tg-flag' }); return Object.assign({}, l, { open: open(l.id), tags: tg, hasTags: tg.length > 0 }); });
     var toggle = function (k) { return function () { var n = Object.assign({}, q); n[k] = !n[k]; self.setState({ quick: n , lp: Object.assign({}, st.lp, { page: 1 }) }); }; };
@@ -240,7 +260,7 @@ class Component extends DCLogic {
     var effE = function (e) { return Object.assign({}, e, (st.eov || {})[e.id]); };
     var enrAll = ENR.map(function (e) { return decorateEnr(effE(e)); });
     var ev = st.ev || 'All', eq = st.eq || {}, ef = st.ef || {};
-    var enrolled = enrAll.filter(passAll(ef, function (e, k) { return e[k]; }));
+    var enrolled = findIn(enrAll.filter(passAll(ef, function (e, k) { return e[k]; })), N_SEARCH, ex, small);
     var EQ = [['edd','EDD < 21 days','edd', function (e) { return e.soon; }], ['missed','Missed collection','missed', function (e) { return e.collection === 'Missed'; }], ['cert','Certificate issued','cert', function (e) { return e.cert === 'Issued'; }]];
     var passEQ = function (e) { return EQ.every(function (x) { return !eq[x[0]] || x[3](e); }); };
     var passEV = function (e) { return ev === 'All' || e.status === ev; };
@@ -388,8 +408,8 @@ class Component extends DCLogic {
     var pgSet = function (k) { return function (p) { var n = Object.assign({ page: 1, size: 10 }, st[k], p); var o = {}; o[k] = n; self.setState(o); }; };
     var lp = Object.assign({ page: 1, size: 10 }, st.lp), ep = Object.assign({ page: 1, size: 10 }, st.ep);
     var lPg = paginate(rows, lp.page, lp.size, pgSet('lp')), ePg = paginate(eRows, ep.page, ep.size, pgSet('ep'));
-    var leadReport = function () { downloadCsv('leads-report', [['Lead ID','lid'],['Name','name'],['Phone','phone'],['Lead score','score'],['Banking type','banking'],['Lead type','leadType'],['Hospital','hospital'],['EDD','eddD'],['Assigned to','assignee'],['Source','source'],['Priority','priority'],['Created at','created'],['Sub-status','subStatus'],['Status','status']], rows); };
-    var enrReport = function () { downloadCsv('enrollments-report', [['Enrollment ID','id'],['Name','name'],['MRN','mrnD'],['Linked lead','lid'],['EDD','eddD'],['Hospital','hospital'],['Banking type','banking'],['Plan','planD'],['Assigned to','assignee'],['Enrolled on','createdD'],['Payment','payLabel'],['Enrollment status','status']], eRows); };
+    var leadReport = function (share) { downloadCsv('leads-report', [['Lead ID','lid'],['Name','name'],['Phone','phone'],['Lead score','score'],['Banking type','banking'],['Lead type','leadType'],['Hospital','hospital'],['EDD','eddD'],['Assigned to','assignee'],['Source','source'],['Priority','priority'],['Created at','created'],['Sub-status','subStatus'],['Status','status']], rows, share === true); };
+    var enrReport = function (share) { downloadCsv('enrollments-report', [['Enrollment ID','id'],['Name','name'],['MRN','mrnD'],['Linked lead','lid'],['EDD','eddD'],['Hospital','hospital'],['Banking type','banking'],['Plan','planD'],['Assigned to','assignee'],['Enrolled on','createdD'],['Payment','payLabel'],['Enrollment status','status']], eRows, share === true); };
 
     // Create lead
     var addLead = function (d) {
@@ -404,9 +424,24 @@ class Component extends DCLogic {
     };
     var createLead = function (d) {
       var l = addLead(d);
-      self.setState({ screen: screen === 'detail' ? 'leads' : screen, cl: false, clSeen: true, clHide: false, status: 'All', rf: 'All', quick: {}, lf: {}, lp: Object.assign({}, st.lp, { page: 1 }), toast: { msg: 'Lead ' + l.lid + ' created for ' + l.name, lead: l.id } });
+      self.setState({ screen: screen === 'detail' ? 'leads' : screen, cl: false, clSeen: true, clHide: false, status: 'All', rf: 'All', quick: {}, lf: {}, lx: {}, lp: Object.assign({}, st.lp, { page: 1 }), toast: { msg: 'Lead ' + l.lid + ' created for ' + l.name, lead: l.id } });
       clearTimeout(self._tt); self._tt = setTimeout(function () { self.setState({ toast: null }); }, 4000);
     };
+
+    var clearAll = function () { self.setState({ status: 'All', rf: 'All', quick: {}, lf: {}, lx: {}, lp: Object.assign({}, st.lp, { page: 1 }) }); };
+    var eClear = function () { self.setState({ ef: {}, eq: {}, ex: {}, ep: Object.assign({}, st.ep, { page: 1 }) }); };
+    // Leads and Enrollments on phones and tablets, in the form MobileList.jsx expects.
+    var mobileList = function (o, x, set, S) {
+      return Object.assign({ search: S.fields, q: x.q || '', setQ: function (q) { set({ q: q }); }, field: x.field || 0, setField: function (i) { set({ field: i, q: '' }); }, range: x.range || 'all', setRange: function (r) { set({ range: r }); },
+        sort: x.sort || NEWEST, setSort: function (s) { set({ sort: s.key ? s : null }); }, anyFilter: !!x.q || (x.range || 'all') !== 'all' || o.any }, o, { rows: sortBy(o.rows, x.sort || NEWEST) });
+    };
+    var chipOf = function (c) { return { label: c.label, icon: c.icon, on: c.on, count: c.count, go: c.pick }; };
+    var mLeads = !small ? null : mobileList({ card: 'cbLeads', cfg: { title: 'Leads', noun: 'Leads', noScopes: true, statusKey: 'status', tabs: Object.keys(CLS), create: 'Create Lead', dateLabel: 'Created date' }, rows: rows, any: status !== 'All' || !!(q.edd || q.enr) || cnt(lf) > 0,
+      tab: status, setTab: function (s) { self.setState({ status: s, rf: 'All' }); }, quick: lChips.map(chipOf), f: lf, setF: function (f) { self.setState({ lf: f }); }, fields: leadFilterFields.filter(function (x) { return !x.locked; }), sorts: [{ label: 'Created', sort: 'created' }, { label: 'Lead score', sort: 'score' }, { label: 'EDD', sort: 'edd' }, { label: 'Name', sort: 'name' }],
+      clearAll: clearAll, sendReport: function () { leadReport(true); }, create: function () { self.setState({ cl: true, clSeen: true, clHide: false, clFor: st.clHide ? st.clFor : null }); }, enroll: function (id) { open(id)(); self.setState({ ce: true, ceSeen: true }); } }, lx, setLx, L_SEARCH);
+    var mEnr = !small ? null : mobileList({ card: 'cbEnrollments', cfg: { title: 'Enrollments', noun: 'Enrollments', noScopes: true, statusKey: 'status', tabs: E_STATUS, dateLabel: 'Enrolled on' }, rows: eRows, any: ev !== 'All' || cnt(ef) > 0 || EQ.some(function (x) { return eq[x[0]]; }),
+      tab: ev, setTab: function (s) { self.setState({ ev: s }); }, quick: eChips.map(chipOf), f: ef, setF: function (f) { self.setState({ ef: f }); }, fields: enrFilterFields, sorts: [{ label: 'Enrolled on', sort: 'created' }, { label: 'EDD', sort: 'edd' }, { label: 'Name', sort: 'name' }],
+      clearAll: function () { eClear(); self.setState({ ev: 'All' }); }, sendReport: function () { enrReport(true); }, book: function (id) { openEnr(id)(); self.setState({ bk: initBk(enrAll.filter(function (e) { return e.id === id; })[0], 'bank', false) }); } }, ex, setEx, N_SEARCH);
 
     return {
       leadReport: leadReport, enrReport: enrReport,
@@ -434,7 +469,7 @@ class Component extends DCLogic {
       navC: !!st.navC, toggleNav: function () { self.setState({ navC: !st.navC }); },
       lChips: lChips, leadFilterFields: leadFilterFields, lf: lf, setLf: function (f) { self.setState({ lf: f , lp: Object.assign({}, st.lp, { page: 1 }) }); },
       enrFilterFields: enrFilterFields, ef: ef, setEf: function (f) { self.setState({ ef: f , ep: Object.assign({}, st.ep, { page: 1 }) }); },
-      eAny: !!(cnt(ef) || EQ.some(function (x) { return eq[x[0]]; })), eClear: function () { self.setState({ ef: {}, eq: {} , ep: Object.assign({}, st.ep, { page: 1 }) }); },
+      eAny: !!(ex.q || cnt(ef) || EQ.some(function (x) { return eq[x[0]]; })), eClear: eClear, lq: lx.q || '', setLq: function (q) { setLx({ q: q }); }, eq: ex.q || '', setEq: function (q) { setEx({ q: q }); }, mLeads: mLeads, mEnr: mEnr,
       isLeads: isCbo && screen === 'leads', isDetail: isCbo && screen === 'detail', isEnr: isCbo && screen === 'enrollments', isEnrDetail: isCbo && screen === 'enrollment', enr: ENRV,
       ce: isCbo && screen === 'detail' && ld.enrPending && (!!st.ce || (!st.ceSeen && this.props.startModal === 'enroll')), openEnroll: function () { self.setState({ ce: true, ceSeen: true }); }, closeEnroll: function () { self.setState({ ce: false, ceSeen: true }); }, createEnr: createEnr,
       viewEnr: ld.enrId ? openEnr(ld.enrId) : null, upl: st.upl || [], setUpl: function (f) { self.setState({ upl: f, saved: false, esaved: false }); }, atts: (st.atts || {})[screen === 'enrollment' ? sel.id : leadId] || [],
@@ -445,8 +480,8 @@ class Component extends DCLogic {
       openLead: function (id) { open(id)(); }, addLead: addLead,
       goLeads: function () { self.setState({ screen: 'leads', bk: { open: false } }); }, goEnr: function () { self.setState({ screen: 'enrollments', bk: { open: false } }); },
       rows: lPg.rows, lPager: lPg.pager, isEmpty: rows.length === 0, statusChips: statusChips, subChips: subChips, subOpen: status !== 'All',
-      anyFilter: status !== 'All' || !!(q.edd || q.enr) || cnt(lf) > 0,
-      clearAll: function () { self.setState({ status: 'All', rf: 'All', quick: {}, lf: {} , lp: Object.assign({}, st.lp, { page: 1 }) }); },
+      anyFilter: !!lx.q || status !== 'All' || !!(q.edd || q.enr) || cnt(lf) > 0,
+      clearAll: clearAll,
       ld: ld, d: d, h: h, c: c, saveLead: saveLead, saved: !!st.saved, history: hist,
       subOpts: (SUBS[d.status] || []).map(function (v) { return { v: v }; }),
       bk: bk,

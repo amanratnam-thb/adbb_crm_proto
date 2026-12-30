@@ -2,19 +2,18 @@
 import React from 'react';
 import { BottomNav, ProfilePage, QuickCreate, SignedOut } from './Mobile.jsx';
 import { Select, FilterButton, WorkspaceSwitcher, Icon, Pager, ProfileMenu } from './ui.jsx';
-import BDWorkspace, { BD_NAV, BD_LABEL, CB_TASKS, CB_CONTACTS } from './bd.jsx';
+import { BD_NAV, BD_LABEL } from './bd.jsx';
+import BDWorkspace, { CB_TASKS, CB_CONTACTS } from './BDWorkspace.jsx';
 import CreateLead from './CreateLead.jsx';
+import { CbList } from './cbCards.jsx';
 import { CallList, CallDetail } from './CallLogs.jsx';
 import BulkUpload from './BulkUpload.jsx';
 import CreateEnrollment from './CreateEnrollment.jsx';
 import EnrollmentDetail from './EnrollmentDetail.jsx';
 import { InfoCard, Attachments, AttachField, AuditTrail, ActivityHistory, EmptyTab } from './parts.jsx';
 
-// Modules on the phone's bottom menu, most used in the field first. The others are under More.
-const PRIMARY = { cbo: ['leads', 'enrollments', 'calls', 'tasks'], bd: null };
-
-// Business Development shows these six; Referral Leads is on the profile page.
-const BD_BAR = ['accounts', 'leads', 'deals', 'contacts', 'visits', 'tasks'];
+// Modules on the bottom menu of phones and tablets. The others are on the profile page.
+const BAR = { cbo: ['calls', 'leads', 'enrollments', 'tasks', 'contacts'], bd: ['accounts', 'leads', 'deals', 'contacts', 'visits', 'tasks'], admin: ['home'] };
 
 export default function template(v) {
   if (v.out) return <SignedOut onSignIn={v.signIn} />;
@@ -63,7 +62,7 @@ export default function template(v) {
         </div>
       </aside>
       <main style={{"flex": "1 1 auto", "minWidth": "0", "display": "flex", "flexDirection": "column"}}>
-        <header className={`hdr ${v.isBd && !v.bdRec ? 'ml-x-hdr' : ''}`} style={{"background": "#FFFFFF", "borderBottom": "1px solid #E5E7EB", "minHeight": "52px", "padding": "0 20px", "display": "flex", "alignItems": "center", "justifyContent": "space-between", "gap": "16px", "flexWrap": "wrap"}}>
+        <header className={`hdr ${(v.isBd && !v.bdRec) || v.isLeads || v.isEnr || v.isCalls || v.isTasks || v.isContacts || v.isBulk ? 'ml-x-hdr' : ''}`} style={{"background": "#FFFFFF", "borderBottom": "1px solid #E5E7EB", "minHeight": "52px", "padding": "0 20px", "display": "flex", "alignItems": "center", "justifyContent": "space-between", "gap": "16px", "flexWrap": "wrap"}}>
           <div className="crumbs" style={{"display": "flex", "alignItems": "center", "gap": "10px", "fontSize": "13px", "flexWrap": "wrap"}}>
             <img className="hd-l" src="/adbb-mark.png" alt="" style={{"display": "none", "height": "30px"}} />
             <button className="ib tgl" aria-label={v.navC ? 'Expand sidebar' : 'Collapse sidebar'} title={v.navC ? 'Expand sidebar' : 'Collapse sidebar'} onClick={v.toggleNav}>
@@ -150,13 +149,13 @@ export default function template(v) {
         {/* The list stays mounted behind a call, so its filters and page are kept. */}
         {v.isCalls || v.isCall ? (
           <div style={{"display": v.isCalls ? "contents" : "none"}}>
-            <CallList onOpen={v.openCall} onCreateLead={v.openCreateFor} notify={v.notify} />
+            <CallList onOpen={v.openCall} onCreateLead={v.openCreateFor} notify={v.notify} profile={v.openProf} />
           </div>
         ) : null}
         {v.isCall ? <CallDetail key={v.callId} id={v.callId} back={v.goCalls} notify={v.notify} leadById={v.clOpts.leadById} onOpenLead={v.openLead} onCreateLead={v.openCreateFor} /> : null}
-        {v.isBulk ? <BulkUpload addLead={v.addLead} /> : null}
-        {v.isTasks ? <BDWorkspace module={CB_TASKS} /> : null}
-        {v.isContacts ? <BDWorkspace module={CB_CONTACTS} onCreateLead={v.openCreateFor} /> : null}
+        {v.isBulk ? <BulkUpload addLead={v.addLead} onProfile={v.openProf} /> : null}
+        {v.isTasks ? <BDWorkspace module={CB_TASKS} profile={v.openProf} /> : null}
+        {v.isContacts ? <BDWorkspace module={CB_CONTACTS} onCreateLead={v.openCreateFor} profile={v.openProf} /> : null}
         {!v.isCbo && !v.isBd ? (
           <div className="empty" style={{"margin": "24px"}}>
             <span style={{"fontSize": "15px", "fontWeight": "600", "color": "#111827"}}>{v.wsName}</span>
@@ -164,7 +163,8 @@ export default function template(v) {
             <button className="btn2" style={{"marginTop": "8px"}} onClick={() => v.setWs('cbo')}>{"Go to Cord Blood Operations"}</button>
           </div>
         ) : null}
-        {v.isLeads ? (
+        {v.isLeads && v.mLeads ? <CbList key="mLeads" l={v.mLeads} profile={v.openProf} notify={v.notify} /> : null}
+        {v.isLeads && !v.mLeads ? (
           <>
             <div className="ph-bar">
               <div className="ph-row">
@@ -217,7 +217,7 @@ export default function template(v) {
                     <circle cx="11" cy="11" r="7"></circle>
                     <path d="m20 20-3.5-3.5"></path>
                   </svg>
-                  <input type="search" aria-label="Search leads" placeholder="Search by name, phone, hospital" />
+                  <input type="search" aria-label="Search leads" placeholder="Search by name, phone, hospital" value={v.lq} onChange={(e) => v.setLq(e.target.value)} />
                 </label>
                 <FilterButton fields={v.leadFilterFields} applied={v.lf} onApply={v.setLf} />
                 <button type="button" className="tb" onClick={v.leadReport}><Icon name="download" size={14} />{"Download report"}</button>
@@ -620,7 +620,8 @@ export default function template(v) {
             </div>
           </>
         ) : null}
-        {v.isEnr ? (
+        {v.isEnr && v.mEnr ? <CbList key="mEnr" l={v.mEnr} profile={v.openProf} notify={v.notify} /> : null}
+        {v.isEnr && !v.mEnr ? (
           <>
             <div className="ph-bar">
               <div className="ph-row">
@@ -655,7 +656,7 @@ export default function template(v) {
                     <circle cx="11" cy="11" r="7"></circle>
                     <path d="m20 20-3.5-3.5"></path>
                   </svg>
-                  <input type="search" aria-label="Search enrollments" placeholder="Search by name, MRN, enrollment ID" />
+                  <input type="search" aria-label="Search enrollments" placeholder="Search by name, MRN, enrollment ID" value={v.eq} onChange={(e) => v.setEq(e.target.value)} />
                 </label>
                 <FilterButton fields={v.enrFilterFields} applied={v.ef} onApply={v.setEf} />
                 <button type="button" className="tb" onClick={v.enrReport}><Icon name="download" size={14} />{"Download report"}</button>
@@ -1099,8 +1100,8 @@ export default function template(v) {
           </div>
         ) : null}
       </main>
-      {v.prof ? <ProfilePage modules={v.isBd ? menu.filter((n) => !BD_BAR.includes(n.id)) : []} user={v.user} workspaces={v.workspaces} ws={v.ws} setWs={(id) => { v.setWs(id); v.closeProf(); window.scrollTo(0, 0); }} onPick={(l) => v.notify(l + " isn't designed yet")} onSignOut={v.signOut} onClose={v.closeProf} /> : null}
-      <BottomNav key={v.ws} items={v.isBd ? menu.filter((n) => BD_BAR.includes(n.id)) : menu} primary={PRIMARY[v.ws]} />
+      {v.prof ? <ProfilePage modules={menu.filter((n) => !BAR[v.ws].includes(n.id))} user={v.user} workspaces={v.workspaces} ws={v.ws} setWs={(id) => { v.setWs(id); v.closeProf(); window.scrollTo(0, 0); }} onPick={(l) => v.notify(l + " isn't designed yet")} onSignOut={v.signOut} onClose={v.closeProf} /> : null}
+      <BottomNav key={v.ws} items={menu.filter((n) => BAR[v.ws].includes(n.id))} />
     </div>
   );
 }

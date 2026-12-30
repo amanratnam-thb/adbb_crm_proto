@@ -4,13 +4,12 @@
 //   search: [field name, value(r), placeholder]                      card(r, c): title, id, dot, tags, lines, foot, side, action
 // c.embed: the list is a tab of an account, so cards are titled by the record instead of the account
 import React from 'react';
-import { TODAY, contacts, fmtD, fmtDT, STAGE_ST, SUB_ST } from './bdData.js';
-import { ACC_ST, LEAD_ST, TASK_ST, OUT_ST, REF_ST } from './bd.jsx';
+import { TODAY, contacts, fmtD, fmtDT, STAGE_ST, SUB_ST, ACC_ST, LEAD_ST, TASK_ST, OUT_ST, REF_ST } from './bdData.js';
 
 const DOT = { High: '#E5484D', Medium: '#1AB4D8', Low: '#B0B5BD' };
 const dot = (v) => (DOT[v] ? [v, DOT[v]] : null);
-const join = (...xs) => { const a = xs.filter(Boolean); return a.length ? a.map((x, i) => <React.Fragment key={i}>{i ? <s>{'|'}</s> : null}{x}</React.Fragment>) : null; };
-const call = (n, c) => <button type="button" className="mc-p" onClick={() => c.toast('Calling ' + n + ' is simulated in the prototype')}>{n}</button>;
+export const join = (...xs) => { const a = xs.filter(Boolean); return a.length ? a.map((x, i) => <React.Fragment key={i}>{i ? <s>{'|'}</s> : null}{x}</React.Fragment>) : null; };
+export const call = (n, c) => <button type="button" className="mc-p" onClick={() => c.toast('Calling ' + n + ' is simulated in the prototype')}>{n}</button>;
 const due = (d, open) => ({ text: d ? 'Due on: ' + fmtDT(d) : 'No due date', red: !!d && open && d < TODAY });
 const person = (r) => contacts.find((x) => (r.contactId ? x.id === r.contactId : x.name === r.contact && x.accounts.includes(r.account))) || {};
 const TYPE = { 'Onsite Visit': 'p-con', 'Field Visit': 'p-con', 'Teams Meeting': 'p-pur', CME: 'p-fu', 'Awareness Session': 'p-fu', Event: 'p-fu', Email: 'p-new', Call: 'p-new' };

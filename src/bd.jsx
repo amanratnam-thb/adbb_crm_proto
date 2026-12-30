@@ -1,12 +1,11 @@
 // Business Development workspace: one generic list page driven by per-module configs. Create forms are in bdForms.jsx.
 import React, { useEffect, useState } from 'react';
 import { Select, FilterButton, Icon, Pager, useDismiss } from './ui.jsx';
-import { ME, TEAM, TODAY, fmtD, fmtDT, accounts, contacts, b2bLeads, deals, visits, tasks, referralLeads, STAGES, STAGE_ST, SUB_ST, GEO_TYPES } from './bdData.js';
-import DealDetail from './DealDetail.jsx';
-import ContactDetail from './ContactDetail.jsx';
-import AccountDetail from './AccountDetail.jsx';
+import { ME, TEAM, TODAY, fmtD, fmtDT, accounts, contacts, b2bLeads, deals, visits, tasks, referralLeads, STAGES, STAGE_ST, SUB_ST, GEO_TYPES, ACC_ST, LEAD_ST, TASK_ST, OUT_ST, REF_ST } from './bdData.js';
 import MobileList, { CARDS, useMedia } from './MobileList.jsx';
 import { MOBILE } from './bdCards.jsx';
+import { CB_MOBILE } from './cbCards.jsx';
+import { RANGES, inRange } from './ranges.js';
 import { cbTasks, STATUSES as TK_STATUSES, OPEN_ST as TK_OPEN } from './cbTasksData.js';
 import CreateTask from './CreateTask.jsx';
 import CreateContact from './CreateContact.jsx';
@@ -45,13 +44,8 @@ const Prio = ({ v }) => !v ? '—' : <span className="pd" style={{ '--c': PRIO[v
 const km = (n) => n.toLocaleString('en-US', { maximumFractionDigits: 1, minimumFractionDigits: 1 }) + ' km';
 const or = (v) => v || '—';
 
-export const ACC_ST = { 'Prospect': 'p-new', 'Empanelling': 'p-fu', 'Active Contracted': 'p-con', 'Inactive': 'p-inv' };
-export const LEAD_ST = { 'New': 'p-new', 'Contacted': 'p-fu', 'Qualified': 'p-pur', 'Converted': 'p-con', 'Disqualified': 'p-den' };
-export const TASK_ST = { 'Pending': 'p-fu', 'In Progress': 'p-new', 'Done': 'p-con', 'Cancelled': 'p-inv' };
-export const OUT_ST = { 'Positive': 'p-con', 'Neutral': 'p-inv', 'Negative': 'p-den' };
 const TK_ST = { 'Open': 'p-new', 'In Progress': 'p-fu', 'On Hold': 'p-pur', 'Completed': 'p-con', 'Cancelled': 'p-inv' };
 const tkOverdue = (r) => TK_OPEN.includes(r.status) && r.due < TODAY;
-export const REF_ST = { 'New': 'p-new', 'Valid': 'p-pur', 'Follow Up': 'p-fu', 'Converted': 'p-con', 'Denied': 'p-den', 'Invalid': 'p-inv' };
 
 // ---------- module configs ----------
 // col: { label, cell(r, ctx), sort?: key, sticky?: 'r' }
@@ -237,21 +231,7 @@ visits.forEach((v) => { v.outcomeTab = v.checkOut ? v.outcome : 'Checked in'; })
 tasks.concat(referralLeads, cbTasks).forEach((t) => { t.prioN = { Mandatory: 4, High: 3, Medium: 2, Low: 1, Normal: 1 }[t.priority]; });
 
 // ---------- helpers ----------
-const DAY = 86400000;
-const RANGES = {
-  past: [['all', 'Any time'], ['today', 'Today'], ['p7', 'Last 7 days'], ['p30', 'Last 30 days'], ['p90', 'Last 90 days']],
-  future: [['all', 'Any time'], ['overdue', 'Before today'], ['f7', 'Next 7 days'], ['f30', 'Next 30 days'], ['f90', 'Next 90 days']]
-};
-export function inRange(d, r) {
-  if (r === 'all') return true;
-  if (!d) return false;
-  const start = new Date(TODAY); start.setHours(0, 0, 0, 0);
-  const t = d.getTime(), s = start.getTime();
-  if (r === 'today') return t >= s && t < s + DAY;
-  if (r === 'overdue') return t < s;
-  const n = +r.slice(1);
-  return r[0] === 'p' ? t >= s - n * DAY && t < s + DAY : t >= s && t < s + (n + 1) * DAY;
-}
+export { inRange };
 function paginate(rows, page, size, set) {
   const total = rows.length, pages = Math.max(1, Math.ceil(total / size)), p = Math.min(Math.max(1, page), pages), nums = [];
   for (let i = 1; i <= pages; i++) { if (i === 1 || i === pages || Math.abs(i - p) <= 1) nums.push(i); else if (nums[nums.length - 1] !== '…') nums.push('…'); }
@@ -312,9 +292,10 @@ const fmtDob = (iso) => (iso ? new Date(iso + 'T00:00').toLocaleDateString('en-G
 // ---------- list page ----------
 // action: replaces the standard create button. A config without `create` has no button.
 // startForm: open the create form straight away. embed: only the toolbar and table, for a tab of a details page.
-// mobile: key in MOBILE (bdCards.jsx) of the list used on phones and tablets. Without it, table rows become cards by CSS.
-export function ListPage({ cfg, toast, actions, action, startForm, embed, mobile, profile }) {
-  const small = useMedia(CARDS), m = small && mobile ? MOBILE[mobile] : null;
+// mobile: key in MOBILE (bdCards.jsx) or CB_MOBILE (cbCards.jsx) of the list used on phones and tablets.
+// Without it, table rows become cards by CSS. createItems: choices of the + button, if it has more than one.
+export function ListPage({ cfg, toast, actions, action, startForm, embed, mobile, profile, createItems }) {
+  const small = useMedia(CARDS), m = small && mobile ? MOBILE[mobile] || CB_MOBILE[mobile] : null;
   const [field, setField] = useState(0); // which field the mobile search looks in
   const [scope, setScope0] = useState('all');
   const [tab, setTab0] = useState('All');
@@ -359,7 +340,8 @@ export function ListPage({ cfg, toast, actions, action, startForm, embed, mobile
   const createForm = form && cfg.CreateForm ? <cfg.CreateForm me={ME} onClose={() => setForm(false)} onCreate={onCreate} /> : null;
   if (m) {
     const p = { cfg, m, embed, rows, ctx, profile, scopes, scope, setScope, tab, setTab, q, setQ, field, setField: (i) => { setField(i); setQ(''); }, range, setRange, ranges: RANGES[cfg.dateDir], f, setF, fields, sort, setSort, sorts,
-      anyFilter, clearAll: () => { clear(); setTab0('All'); setScope0('all'); setSort(cfg.sort); }, sendReport: () => shareCsv(cfg, rows, toast), create: () => setForm(true) };
+      anyFilter, clearAll: () => { clear(); setTab0('All'); setScope0('all'); setSort(cfg.sort); }, sendReport: () => shareCsv(cfg, rows, toast), create: () => setForm(true), createItems,
+      quick: chips.map(([l, icon, fn]) => ({ label: l, icon, on: !!chip[l], count: scopedAll.filter((r) => (tab === 'All' || r[cfg.statusKey] === tab) && chips.every(([l2, , f2]) => l2 === l || !chip[l2] || f2(r))).filter(fn).length, go: () => setChip(Object.assign({}, chip, { [l]: !chip[l] })) })) };
     return <><MobileList p={p} />{createForm}</>;
   }
 
@@ -473,37 +455,6 @@ export function ListPage({ cfg, toast, actions, action, startForm, embed, mobile
         </div>
         <div className="m-only"><Pager pager={pager} toTop /></div>
       </div>
-    </>
-  );
-}
-
-// ---------- workspace ----------
-export const CB_TASKS = 'cbTasks';
-export const CB_CONTACTS = 'cbContacts';
-// create: { m, n }, set by the New Lead / Deal / Activity buttons in the header to open that module's form.
-// recId: the account, deal or contact whose page is open. openRec(id, module, fromTab) opens another; backRec returns.
-// recTab: tab to show after returning. The list stays mounted behind it, so its filters and page are kept.
-export default function BDWorkspace({ module, onCreateLead, create, recId, recTab, openRec, backRec, profile }) {
-  const [msg, setMsg] = useState('');
-  const [taskFor, setTaskFor] = useState(null); // contact a task is being created for
-  const [outFor, setOutFor] = useState(null); // activity being checked out
-  const [visitFor, setVisitFor] = useState(null); // account an activity is being created for
-  useEffect(() => { if (!msg) return undefined; const t = setTimeout(() => setMsg(''), 2600); return () => clearTimeout(t); }, [msg]);
-  const actions = { createLead: onCreateLead, createTask: setTaskFor, createVisit: setVisitFor, checkOut: setOutFor, openRec: (r) => openRec(r.id) };
-  const deal = module === 'deals' && recId ? deals.find((x) => x.id === recId) : null;
-  const contact = module === 'contacts' && recId ? contacts.find((x) => x.id === recId) : null;
-  const account = module === 'accounts' && recId ? accounts.find((x) => x.id === recId) : null;
-  const now = create && create.m === module ? create.n : 0;
-  return (
-    <>
-      <div style={{ display: deal || contact || account ? 'none' : 'contents' }}><ListPage key={module + now} cfg={MODULES[module]} toast={setMsg} actions={actions} startForm={now > 0} mobile={module} profile={profile} /></div>
-      {deal ? <DealDetail key={deal.id} deal={deal} back={backRec} openRec={openRec} /> : null}
-      {contact ? <ContactDetail key={contact.id} contact={contact} back={backRec} toast={setMsg} openRec={openRec} startTab={recTab} /> : null}
-      {account ? <AccountDetail key={account.id} account={account} back={backRec} toast={setMsg} actions={actions} openRec={openRec} startTab={recTab} /> : null}
-      {outFor ? <BdCheckoutForm visit={outFor} onClose={() => setOutFor(null)} onCreate={(m) => { setMsg(m); setOutFor(null); }} /> : null}
-      {visitFor ? <BdVisitForm preset={{ account: visitFor.name }} onClose={() => setVisitFor(null)} onCreate={(m) => { setMsg(m); setVisitFor(null); }} /> : null}
-      {taskFor ? <CreateTask me={ME} leadId={leadsOf(taskFor)[0].lid} onClose={() => setTaskFor(null)} onCreate={(t) => { setMsg(saveTask(t)); setTaskFor(null); }} /> : null}
-      {msg ? <div className="toast" role="status">{msg}</div> : null}
     </>
   );
 }

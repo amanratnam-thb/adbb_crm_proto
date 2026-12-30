@@ -1,7 +1,9 @@
-// Phone and tablet version of the Business Development lists (up to 1023px): title and date, chips, field search,
-// compact cards and a floating create button. ListPage in bd.jsx keeps the state and does the filtering.
+// Phone and tablet version of the lists (up to 1023px): title and date, chips, field search,
+// compact cards and a floating create button. ListPage in bd.jsx (or logic.js, for Cord Blood
+// Leads and Enrollments) keeps the state and does the filtering.
 import React, { useEffect, useState } from 'react';
 import { Icon, Select, FilterButton } from './ui.jsx';
+import { Sheet } from './Mobile.jsx';
 import { TODAY } from './bdData.js';
 
 export const CARDS = '(max-width: 1023px)';
@@ -27,10 +29,11 @@ function Card({ c, open }) {
         <div className="mc-g">{c.tags.filter((t) => t[0]).map(([t, cls]) => <span key={t} className={`mt ${cls || 'p-inv'}`}>{t}</span>)}</div>
       </div>
       <div className="mc-b">{c.lines.filter(Boolean).map((l, i) => <p key={i}>{l}</p>)}</div>
-      {c.foot || c.side || c.action ? (
+      {c.foot || c.side || c.more || c.action ? (
         <div className="mc-f">
           {c.foot ? <span className={c.foot.red ? 'red' : ''}><Icon name={c.foot.icon || 'clock'} size={14} /><span>{c.foot.text}</span></span> : <span />}
           {c.side || null}
+          {c.more ? <button type="button" className="mb alt" onClick={c.more.go}>{c.more.label}</button> : null}
           {c.action ? <button type="button" className={`mb ${c.action.red ? 'red' : ''}`} onClick={c.action.go}>{c.action.label}</button> : null}
         </div>
       ) : null}
@@ -38,15 +41,20 @@ function Card({ c, open }) {
   );
 }
 
-// p: everything ListPage hands over. m: the module's mobile config, see bdCards.jsx.
+// Title and profile button, for pages without a list.
+export function MobileHead({ title, profile }) {
+  return <div className="ml-h"><div className="ml-r"><h1>{title}</h1><button type="button" className="ml-a" aria-label="Your profile" onClick={profile}><Icon name="user" size={20} color="#fff" /></button></div></div>;
+}
+
+// p: everything ListPage hands over. m: the module's mobile config, see bdCards.jsx. p.quick: toggles above the cards.
 export default function MobileList({ p }) {
   const { cfg, m, embed, rows, ctx, profile } = p;
-  const [n, setN] = useState(10);
-  const key = [p.scope, p.tab, p.q, p.field, p.range, JSON.stringify(p.f), JSON.stringify(p.sort)].join('|');
+  const [n, setN] = useState(10), [adding, setAdding] = useState(false);
+  const key = [p.scope, p.tab, p.q, p.field, p.range, JSON.stringify(p.f), JSON.stringify(p.sort), (p.quick || []).map((c) => c.on)].join('|');
   useEffect(() => { setN(10); }, [key]);
   const chips = m.scopeChips ? p.scopes.map(([k, l]) => ({ k, l, on: p.scope === k, go: () => p.setScope(k) })) : cfg.statusKey ? ['All'].concat(cfg.tabs).map((t) => ({ k: t, l: t, on: p.tab === t, go: () => p.setTab(t) })) : [];
   const date = <Select className="ml-d" value={p.range} text={rangeText(p.range)} onChange={(e) => p.setRange(e.target.value)}>{p.ranges.map((o) => <option key={o[0]} value={o[0]}>{o[1]}</option>)}</Select>;
-  const fields = m.search, cur = fields && fields[p.field];
+  const noun = m.noun || cfg.noun, fields = m.search, cur = fields && fields[p.field];
   const inSheet = !m.dateInHeader || embed;
   const extra = (!m.scopeChips && !cfg.noScopes && !embed && p.scope !== 'all' ? 1 : 0) + (inSheet && p.range !== 'all' ? 1 : 0);
   const seg = (label, el) => <div className="fp-f" key={label}><span className="fp-l">{label}</span>{el}</div>;
@@ -85,8 +93,9 @@ export default function MobileList({ p }) {
       )}
       <div className="ml-p">
         {embed ? search : null}
+        {p.quick && p.quick.length ? <div className="ml-q" role="group" aria-label="Needs attention">{p.quick.map((c) => <button key={c.label} type="button" className={`chip ${c.on ? 'on' : ''}`} aria-pressed={c.on} onClick={c.go}><Icon name={c.icon} size={14} />{c.label}<span className="n">{c.count}</span></button>)}</div> : null}
         <div className="ml-b">
-          <span role="status">{rows.length + ' ' + (rows.length === 1 ? cfg.noun.replace(/ies$/, 'y').replace(/s$/, '') : cfg.noun)}</span>
+          <span role="status">{rows.length + ' ' + (rows.length === 1 ? noun.replace(/ies$/, 'y').replace(/s$/, '') : noun)}</span>
           {p.anyFilter || extra ? <button type="button" className="lk2" onClick={p.clearAll}>{'Clear'}</button> : null}
           <FilterButton icon head={sheet} extra={extra} fields={p.fields} applied={p.f} onApply={p.setF} />
           {embed || m.noReport ? null : <button type="button" className="ml-x" onClick={p.sendReport}><Icon name="file" size={16} />{'Send Report'}</button>}
@@ -96,7 +105,8 @@ export default function MobileList({ p }) {
         )}
         {rows.length > n ? <button type="button" className="ml-m" onClick={() => setN(n + 10)}>{'Show more'}<span>{(rows.length - n) + ' left'}</span></button> : null}
       </div>
-      {embed || !cfg.create ? null : <button type="button" className="fab" aria-label={cfg.create} onClick={p.create}><Icon name="plus" size={28} width={2.2} /></button>}
+      {adding ? <Sheet title="Create new" items={p.createItems} onClose={() => setAdding(false)} /> : null}
+      {embed || !(cfg.create || p.createItems) ? null : <button type="button" className="fab" aria-label={cfg.create || 'Create new'} onClick={p.createItems ? () => setAdding(true) : p.create}><Icon name="plus" size={28} width={2.2} /></button>}
     </div>
   );
 }
