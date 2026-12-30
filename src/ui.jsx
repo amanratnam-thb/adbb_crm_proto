@@ -97,7 +97,8 @@ function useMenuInView(open, ref) {
 }
 
 // Drop-in replacement for <select>: same value/onChange/<option> API, in-app menu.
-export function Select({ id, className = '', style, value, onChange, children, disabled }) {
+// text: shown on the button instead of the chosen option's label.
+export function Select({ id, className = '', style, value, onChange, children, disabled, text }) {
   const [open, setOpen] = useState(false);
   const [hi, setHi] = useState(-1);
   const ref = useDismiss(open, setOpen);
@@ -118,7 +119,7 @@ export function Select({ id, className = '', style, value, onChange, children, d
     <div ref={ref} style={{ position: 'relative' }}>
       <button type="button" id={id} className={`${className} sel`} style={style} disabled={disabled} aria-haspopup="listbox" aria-expanded={open}
         onClick={() => { setOpen(!open); setHi(choices.indexOf(cur)); }} onKeyDown={onKey}>
-        <span className={cur ? '' : 'ph'}>{cur ? cur.label : placeholder}</span>
+        <span className={cur ? '' : 'ph'}>{text || (cur ? cur.label : placeholder)}</span>
       </button>
       {open ? (
         <ul role="listbox" className="menu">
@@ -166,21 +167,22 @@ export function MultiSelect({ label, options, value = [], onChange, locked, ph =
 }
 
 // "More Filters" button with its panel. fields: [{key, label, options, locked}]. applied: {key: [values]}.
-export function FilterButton({ fields, applied, onApply }) {
+// icon: only an icon on the button. head: controls above the fields that apply at once, extra: how many of them are set.
+export function FilterButton({ fields, applied, onApply, icon, head, extra = 0 }) {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(applied);
   const ref = useDismiss(open, setOpen);
-  const count = Object.keys(applied).filter((k) => (applied[k] || []).length).length;
+  const own = Object.keys(applied).filter((k) => (applied[k] || []).length).length, count = own + extra;
   const dirty = JSON.stringify(draft) !== JSON.stringify(applied);
   const anyDraft = Object.keys(draft).some((k) => (draft[k] || []).length);
   const show = () => { setDraft(applied); setOpen(!open); };
   return (
     <div ref={ref}>
-      <button type="button" className={`tb ${open || count ? 'on' : ''}`} aria-expanded={open} onClick={show}>
-        <Icon name="filter" size={14} />
-        {'More Filters'}
+      <button type="button" className={`tb ${icon ? 'fi' : ''} ${open || count ? 'on' : ''}`} aria-label={icon ? 'Filters' : undefined} aria-expanded={open} onClick={show}>
+        <Icon name="filter" size={icon ? 18 : 14} />
+        {icon ? null : 'More Filters'}
         {count ? <span className="bn">{count}</span> : null}
-        <Icon name="down" size={14} />
+        {icon ? null : <Icon name="down" size={14} />}
       </button>
       {open ? (
         <div className="fp" role="dialog" aria-label="Filters">
@@ -189,6 +191,7 @@ export function FilterButton({ fields, applied, onApply }) {
             <button type="button" aria-label="Close filters" className="ib" onClick={() => setOpen(false)}><Icon name="x" size={16} /></button>
           </div>
           <div className="fp-b">
+            {head}
             {fields.map((f) => (
               <div key={f.key} className="fp-f">
                 <span className="fp-l">{f.label}</span>
@@ -198,7 +201,7 @@ export function FilterButton({ fields, applied, onApply }) {
             ))}
           </div>
           <div className="fp-f2">
-            <button type="button" className="lk2" disabled={!anyDraft && !count} onClick={() => { setDraft({}); onApply({}); setOpen(false); }}>{'Clear Filters'}</button>
+            <button type="button" className="lk2" disabled={!anyDraft && !own} onClick={() => { setDraft({}); onApply({}); setOpen(false); }}>{'Clear Filters'}</button>
             <button type="button" className="btn" disabled={!dirty} onClick={() => { onApply(draft); setOpen(false); }}>{'Apply'}</button>
           </div>
         </div>

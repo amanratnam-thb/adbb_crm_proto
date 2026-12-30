@@ -5,6 +5,8 @@ import { ME, TEAM, TODAY, fmtD, fmtDT, accounts, contacts, b2bLeads, deals, visi
 import DealDetail from './DealDetail.jsx';
 import ContactDetail from './ContactDetail.jsx';
 import AccountDetail from './AccountDetail.jsx';
+import MobileList, { CARDS, useMedia } from './MobileList.jsx';
+import { MOBILE } from './bdCards.jsx';
 import { cbTasks, STATUSES as TK_STATUSES, OPEN_ST as TK_OPEN } from './cbTasksData.js';
 import CreateTask from './CreateTask.jsx';
 import CreateContact from './CreateContact.jsx';
@@ -44,12 +46,12 @@ const km = (n) => n.toLocaleString('en-US', { maximumFractionDigits: 1, minimumF
 const or = (v) => v || '—';
 
 export const ACC_ST = { 'Prospect': 'p-new', 'Empanelling': 'p-fu', 'Active Contracted': 'p-con', 'Inactive': 'p-inv' };
-const LEAD_ST = { 'New': 'p-new', 'Contacted': 'p-fu', 'Qualified': 'p-pur', 'Converted': 'p-con', 'Disqualified': 'p-den' };
-const TASK_ST = { 'Pending': 'p-fu', 'In Progress': 'p-new', 'Done': 'p-con', 'Cancelled': 'p-inv' };
-const OUT_ST = { 'Positive': 'p-con', 'Neutral': 'p-inv', 'Negative': 'p-den' };
+export const LEAD_ST = { 'New': 'p-new', 'Contacted': 'p-fu', 'Qualified': 'p-pur', 'Converted': 'p-con', 'Disqualified': 'p-den' };
+export const TASK_ST = { 'Pending': 'p-fu', 'In Progress': 'p-new', 'Done': 'p-con', 'Cancelled': 'p-inv' };
+export const OUT_ST = { 'Positive': 'p-con', 'Neutral': 'p-inv', 'Negative': 'p-den' };
 const TK_ST = { 'Open': 'p-new', 'In Progress': 'p-fu', 'On Hold': 'p-pur', 'Completed': 'p-con', 'Cancelled': 'p-inv' };
 const tkOverdue = (r) => TK_OPEN.includes(r.status) && r.due < TODAY;
-const REF_ST = { 'New': 'p-new', 'Valid': 'p-pur', 'Follow Up': 'p-fu', 'Converted': 'p-con', 'Denied': 'p-den', 'Invalid': 'p-inv' };
+export const REF_ST = { 'New': 'p-new', 'Valid': 'p-pur', 'Follow Up': 'p-fu', 'Converted': 'p-con', 'Denied': 'p-den', 'Invalid': 'p-inv' };
 
 // ---------- module configs ----------
 // col: { label, cell(r, ctx), sort?: key, sticky?: 'r' }
@@ -255,13 +257,23 @@ function paginate(rows, page, size, set) {
   for (let i = 1; i <= pages; i++) { if (i === 1 || i === pages || Math.abs(i - p) <= 1) nums.push(i); else if (nums[nums.length - 1] !== '…') nums.push('…'); }
   return { rows: rows.slice((p - 1) * size, p * size), pager: { total, page: p, pages, size, from: total ? (p - 1) * size + 1 : 0, to: Math.min(p * size, total), nums, go: (n) => set({ page: n, size }), setSize: (n) => set({ page: 1, size: n }) } };
 }
-function downloadCsv(name, cols, rows) {
+const csvBlob = (cols, rows) => {
   const esc = (v) => { v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
   const csv = [cols.map((c) => esc(c[0])).join(',')].concat(rows.map((r) => cols.map((c) => esc(c[1](r))).join(','))).join('\n');
+  return new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
+};
+const csvName = (cfg) => cfg.title.toLowerCase().replace(/ /g, '-') + '-report';
+function saveBlob(name, blob) {
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
+  a.href = URL.createObjectURL(blob);
   a.download = name + '-' + TODAY.toISOString().slice(0, 10) + '.csv';
   document.body.appendChild(a); a.click(); a.remove();
+}
+// Phones open their share sheet (mail, WhatsApp, files). Browsers that can't share files download the report instead.
+function shareCsv(cfg, rows, toast) {
+  const blob = csvBlob(cfg.csv, rows), file = new File([blob], csvName(cfg) + '.csv', { type: 'text/csv' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file], title: cfg.title + ' report' }).catch((e) => { if (e.name !== 'AbortError') saveBlob(csvName(cfg), blob); });
+  else { saveBlob(csvName(cfg), blob); toast('Report downloaded'); }
 }
 const uniqOf = (rows, k) => Array.from(new Set([].concat(...rows.map((r) => r[k])).filter(Boolean))).sort();
 
@@ -300,7 +312,10 @@ const fmtDob = (iso) => (iso ? new Date(iso + 'T00:00').toLocaleDateString('en-G
 // ---------- list page ----------
 // action: replaces the standard create button. A config without `create` has no button.
 // startForm: open the create form straight away. embed: only the toolbar and table, for a tab of a details page.
-export function ListPage({ cfg, toast, actions, action, startForm, embed }) {
+// mobile: key in MOBILE (bdCards.jsx) of the list used on phones and tablets. Without it, table rows become cards by CSS.
+export function ListPage({ cfg, toast, actions, action, startForm, embed, mobile, profile }) {
+  const small = useMedia(CARDS), m = small && mobile ? MOBILE[mobile] : null;
+  const [field, setField] = useState(0); // which field the mobile search looks in
   const [scope, setScope0] = useState('all');
   const [tab, setTab0] = useState('All');
   const [q, setQ0] = useState('');
@@ -316,7 +331,7 @@ export function ListPage({ cfg, toast, actions, action, startForm, embed }) {
   const [setScope, setTab, setQ, setQid, setRange, setF, setChip] = [setScope0, setTab0, setQ0, setQid0, setRange0, setF0, setChip0].map(first);
 
   const passF = (r) => Object.keys(f).every((k) => { const v = f[k] || []; if (!v.length) return true; const x = r[k]; return Array.isArray(x) ? x.some((y) => v.includes(y)) : v.includes(x); });
-  const base = data.filter((r) => (!q || (r.id + ' ' + cfg.searchOf(r)).toLowerCase().includes(q.trim().toLowerCase()))
+  const base = data.filter((r) => (!q || (m && m.search ? String(m.search[field][1](r) || '') : r.id + ' ' + cfg.searchOf(r)).toLowerCase().includes(q.trim().toLowerCase()))
     && (!qid || r.id.toLowerCase().includes(qid.trim().toLowerCase().replace('#', '')))
     && inRange(r[cfg.dateKey], range) && passF(r));
   const chips = cfg.chips || [];
@@ -340,6 +355,13 @@ export function ListPage({ cfg, toast, actions, action, startForm, embed }) {
     toast(msg);
   };
   const scopes = [['my', 'My ' + cfg.noun], ['team', 'Team ' + cfg.noun], ['all', 'All ' + cfg.noun]];
+
+  const createForm = form && cfg.CreateForm ? <cfg.CreateForm me={ME} onClose={() => setForm(false)} onCreate={onCreate} /> : null;
+  if (m) {
+    const p = { cfg, m, embed, rows, ctx, profile, scopes, scope, setScope, tab, setTab, q, setQ, field, setField: (i) => { setField(i); setQ(''); }, range, setRange, ranges: RANGES[cfg.dateDir], f, setF, fields, sort, setSort, sorts,
+      anyFilter, clearAll: () => { clear(); setTab0('All'); setScope0('all'); setSort(cfg.sort); }, sendReport: () => shareCsv(cfg, rows, toast), create: () => setForm(true) };
+    return <><MobileList p={p} />{createForm}</>;
+  }
 
   return (
     <>
@@ -391,7 +413,7 @@ export function ListPage({ cfg, toast, actions, action, startForm, embed }) {
         ) : null}
       </div>
       )}
-      {form && cfg.CreateForm ? <cfg.CreateForm me={ME} onClose={() => setForm(false)} onCreate={onCreate} /> : null}
+      {createForm}
       <div className="pg" style={embed ? { padding: '16px 20px 20px' } : null}>
         <div className="tbar">
           <label className="srch">
@@ -405,7 +427,7 @@ export function ListPage({ cfg, toast, actions, action, startForm, embed }) {
           ) : null}
           <DateRange label={cfg.dateLabel} dir={cfg.dateDir} value={range} onChange={setRange} />
           <FilterButton fields={fields} applied={f} onApply={setF} />
-          {embed ? null : <button type="button" className="tb" onClick={() => downloadCsv(cfg.title.toLowerCase().replace(/ /g, '-') + '-report', cfg.csv, rows)}><Icon name="download" size={14} />{'Download report'}</button>}
+          {embed ? null : <button type="button" className="tb" onClick={() => saveBlob(csvName(cfg), csvBlob(cfg.csv, rows))}><Icon name="download" size={14} />{'Download report'}</button>}
           {anyFilter ? <button className="lk2" onClick={clear}>{'Clear all'}</button> : null}
           {sorts.length ? (
             <div className="m-only m-sort">
@@ -461,7 +483,7 @@ export const CB_CONTACTS = 'cbContacts';
 // create: { m, n }, set by the New Lead / Deal / Activity buttons in the header to open that module's form.
 // recId: the account, deal or contact whose page is open. openRec(id, module, fromTab) opens another; backRec returns.
 // recTab: tab to show after returning. The list stays mounted behind it, so its filters and page are kept.
-export default function BDWorkspace({ module, onCreateLead, create, recId, recTab, openRec, backRec }) {
+export default function BDWorkspace({ module, onCreateLead, create, recId, recTab, openRec, backRec, profile }) {
   const [msg, setMsg] = useState('');
   const [taskFor, setTaskFor] = useState(null); // contact a task is being created for
   const [outFor, setOutFor] = useState(null); // activity being checked out
@@ -474,7 +496,7 @@ export default function BDWorkspace({ module, onCreateLead, create, recId, recTa
   const now = create && create.m === module ? create.n : 0;
   return (
     <>
-      <div style={{ display: deal || contact || account ? 'none' : 'contents' }}><ListPage key={module + now} cfg={MODULES[module]} toast={setMsg} actions={actions} startForm={now > 0} /></div>
+      <div style={{ display: deal || contact || account ? 'none' : 'contents' }}><ListPage key={module + now} cfg={MODULES[module]} toast={setMsg} actions={actions} startForm={now > 0} mobile={module} profile={profile} /></div>
       {deal ? <DealDetail key={deal.id} deal={deal} back={backRec} openRec={openRec} /> : null}
       {contact ? <ContactDetail key={contact.id} contact={contact} back={backRec} toast={setMsg} openRec={openRec} startTab={recTab} /> : null}
       {account ? <AccountDetail key={account.id} account={account} back={backRec} toast={setMsg} actions={actions} openRec={openRec} startTab={recTab} /> : null}

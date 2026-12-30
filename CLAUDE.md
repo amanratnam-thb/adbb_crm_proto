@@ -44,6 +44,7 @@ Deep links (they match the design artboards):
 | `src/form.jsx` | Form fields shared by the create modals: `Field`, `Pick`, `PhoneField`. |
 | `src/ui.jsx` | In-app dropdowns (`Select`, `MultiSelect`), the More Filters panel, the workspace switcher and icons. Never use OS-native `<select>` menus. |
 | `src/styles.css` | Shared classes (chips, pills, tables, tabs, journey strip, modal). Most other styling is inline. |
+| `src/MobileList.jsx`, `src/bdCards.jsx` | Business Development lists on phones and tablets. |
 | `src/responsive.css`, `src/Mobile.jsx` | Phone and tablet styles, and the bottom menu, sheets, profile page and signed-out screen. |
 | `src/App.jsx`, `src/main.jsx`, `src/dclogic.js` | Thin React wrapper. `DCLogic` is a plain `React.Component`. |
 | `design/` | The original design canvas files (`Main.dc.html` plus wrapper artboards). Reference only; they need the canvas runtime to render. |
@@ -68,7 +69,10 @@ All rules are in `src/responsive.css`, loaded after `styles.css`. Desktop (1200p
 
 - Up to 1199px: the sidebar becomes a bottom menu (`BottomNav`), and the avatar opens a profile page with workspace switching and Sign out. Inputs are 16px, because iOS zooms into smaller ones.
 - Up to 1023px: every `table.t` row becomes a card, two per row on tablets. `watchTables()` copies the column headings onto the cells, so new tables need no extra markup. Lists get a Sort menu and pagination below the cards. The ID search is hidden, since the main search also matches IDs.
-- Up to 719px: one column, full-screen forms and panels. The bottom menu shows four modules (`PRIMARY` in `template.jsx`) plus More. Details pages show the update form before the history.
+- Up to 719px: one column, full-screen forms and panels. In Cord Blood the bottom menu shows four modules (`PRIMARY` in `template.jsx`) plus More. Details pages show the update form before the history.
+- Business Development lists have their own design up to 1023px, from reference screenshots: `src/MobileList.jsx` draws it, `src/bdCards.jsx` says what each module's card and search show, and `ListPage` keeps the state. It has chips (My / Team / All for accounts, statuses elsewhere), a search field picker, a filter sheet that also holds ownership, date and sort, Show more instead of pages, and a floating + button. Send Report shares the CSV through the phone's share sheet, or downloads it. Cord Blood lists still use the table-to-card rules.
+- The bottom menu shows six Business Development modules (`BD_BAR` in `template.jsx`). Referral Leads is on the profile page.
+- On these cards priority is red, cyan and grey, as in the references. Desktop keeps the shades of blue.
 - Details pages use the classes `dt`, `dt-h` (header), `dt-l` (summary column), `dt-b` (tab body), `dt-m` (main) and `dt-p` (update panel) as hooks for these rules.
 - Sign out shows a placeholder screen. There is no real sign-in.
 
