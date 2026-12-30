@@ -1,6 +1,7 @@
 // Bulk Upload for Cord Blood Operations. Files are really checked here: one error rejects the whole file,
 // otherwise the records are created. The Output file lists the result of every row.
 import React, { useRef, useState } from 'react';
+import { CARDS, useMedia, MobileHead } from './MobileList.jsx';
 import { Icon, Pager } from './ui.jsx';
 import { EMAIL_OK } from './form.jsx';
 import { ME, TODAY, fmtDT } from './bdData.js';
@@ -85,7 +86,8 @@ const history = [
   { profile: 'Leads', at: ago(12, 9, 45), by: 'Sara Al Hosani', file: 'al_ain_awareness_day.csv', rows: 67, created: 0 }
 ];
 
-export default function BulkUpload({ addLead }) {
+export default function BulkUpload({ addLead, onProfile }) {
+  const small = useMedia(CARDS);
   const profile = 'Leads';
   const [drag, setDrag] = useState(false);
   const [res, setRes] = useState(null); // result of the last upload
@@ -117,11 +119,13 @@ export default function BulkUpload({ addLead }) {
 
   return (
     <>
+      {small ? <MobileHead title="Bulk Upload" profile={onProfile} /> : (
       <div className="ph-bar" style={{ paddingBottom: '14px' }}>
         <div className="ph-row">
           <h1 className="h1">{'Bulk Upload'}</h1>
         </div>
       </div>
+      )}
       <div className="bu">
         <div className="bu-g">
           <section className="bu-c">

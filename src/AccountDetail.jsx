@@ -6,8 +6,8 @@ import { Pick } from './form.jsx';
 import { InfoCard, SideCard, AuditTrail, Tabs, EmptyTab } from './parts.jsx';
 import LocationPicker from './LocationPicker.jsx';
 import { useForm, accountRules, ACC_TYPES, CATEGORIES, ACC_STATUS, DATA_QUALITY, GEO, UAE } from './bdForms.jsx';
-import { MODULES, ACC_ST, ListPage, DateRange, inRange } from './bd.jsx';
-import { ME, TODAY, ASSIGNEES, REGIONS, contacts, deals, visits, b2bLeads, tasks, contactsOf, renameAccount, fmtD, fmtDT } from './bdData.js';
+import { MODULES, ListPage, DateRange, inRange } from './bd.jsx';
+import { ME, TODAY, ACC_ST, ASSIGNEES, REGIONS, contacts, deals, visits, b2bLeads, tasks, contactsOf, renameAccount, fmtD, fmtDT } from './bdData.js';
 
 const TABS = [['details', 'Details'], ['contacts', 'Contacts'], ['deals', 'Deals'], ['visits', 'Activity'], ['leads', 'Leads'], ['tasks', 'Tasks'], ['eng', 'Engagement History']];
 // icon, tint and tab of each kind of record in the histories

@@ -7,7 +7,7 @@ export const SMALL = '(max-width: 1199px)';
 export const isSmall = () => window.matchMedia(SMALL).matches;
 
 // Slide-up menu. items: [{ id, label, icon, on, go }].
-function Sheet({ title, items, onClose }) {
+export function Sheet({ title, items, onClose }) {
   useEffect(() => { const k = (e) => { if (e.key === 'Escape') onClose(); }; document.addEventListener('keydown', k); return () => document.removeEventListener('keydown', k); }, [onClose]);
   return (
     <div className="sh-ov" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
@@ -19,21 +19,12 @@ function Sheet({ title, items, onClose }) {
   );
 }
 
-// items: the workspace's modules. primary: ids shown on phones, where the rest go under More. Tablets show them all.
-export function BottomNav({ items, primary }) {
-  const [more, setMore] = useState(false);
-  const keep = (n) => !primary || primary.includes(n.id), rest = items.filter((n) => !keep(n));
-  const shown = items.slice().sort((a, b) => (primary ? (keep(a) ? primary.indexOf(a.id) : 9) - (keep(b) ? primary.indexOf(b.id) : 9) : 0));
+// items: the modules on the menu. The others are on the profile page.
+export function BottomNav({ items }) {
   return (
-    <>
-      <nav className="bnav" aria-label="Main menu">
-        {shown.map((n) => (
-          <button key={n.id} type="button" className={`bn-i ${n.on ? 'on' : ''} ${keep(n) ? '' : 'ex'}`} aria-current={n.on ? 'page' : undefined} onClick={n.go}><i><Icon name={n.icon} size={22} width={1.8} /></i><span>{n.label}</span></button>
-        ))}
-        {rest.length ? <button type="button" className={`bn-i bn-m ${rest.some((n) => n.on) ? 'on' : ''}`} aria-haspopup="dialog" aria-expanded={more} onClick={() => setMore(true)}><i><Icon name="more" size={22} /></i><span>{'More'}</span></button> : null}
-      </nav>
-      {more ? <Sheet title="More" items={rest} onClose={() => setMore(false)} /> : null}
-    </>
+    <nav className="bnav" aria-label="Main menu">
+      {items.map((n) => <button key={n.id} type="button" className={`bn-i ${n.on ? 'on' : ''}`} aria-current={n.on ? 'page' : undefined} onClick={n.go}><i><Icon name={n.icon} size={22} width={1.8} /></i><span>{n.label}</span></button>)}
+    </nav>
   );
 }
 

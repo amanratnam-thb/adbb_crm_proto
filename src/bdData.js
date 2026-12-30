@@ -8,6 +8,13 @@ const pickN = (a, n) => { const c = a.slice(), out = []; while (out.length < n &
 const int = (lo, hi) => lo + Math.floor(rnd() * (hi - lo + 1));
 const pad = (n, w) => String(n).padStart(w, '0');
 
+// Status colours (pill classes).
+export const ACC_ST = { 'Prospect': 'p-new', 'Empanelling': 'p-fu', 'Active Contracted': 'p-con', 'Inactive': 'p-inv' };
+export const LEAD_ST = { 'New': 'p-new', 'Contacted': 'p-fu', 'Qualified': 'p-pur', 'Converted': 'p-con', 'Disqualified': 'p-den' };
+export const TASK_ST = { 'Pending': 'p-fu', 'In Progress': 'p-new', 'Done': 'p-con', 'Cancelled': 'p-inv' };
+export const OUT_ST = { 'Positive': 'p-con', 'Neutral': 'p-inv', 'Negative': 'p-den' };
+export const REF_ST = { 'New': 'p-new', 'Valid': 'p-pur', 'Follow Up': 'p-fu', 'Converted': 'p-con', 'Denied': 'p-den', 'Invalid': 'p-inv' };
+
 export const TODAY = new Date(2026, 11, 16, 10, 0);
 const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 export function fmtD(d) { return d ? pad(d.getDate(), 2) + ' ' + MON[d.getMonth()] + '’' + String(d.getFullYear()).slice(2) : '—'; }
