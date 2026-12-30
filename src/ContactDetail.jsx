@@ -78,8 +78,8 @@ export default function ContactDetail({ contact: c, back, toast, openRec, startT
           {c.status ? <span className={`pill ${c.status === 'Active' ? 'p-con' : 'p-inv'}`}>{c.status}</span> : null}
         </div>
       </div>
-      <div style={{ padding: '16px 24px 32px', display: 'flex', gap: '16px', flexWrap: 'wrap', alignItems: 'flex-start' }}>
-        <div style={{ flex: '1 1 270px', minWidth: 0 }}>
+      <div className="dt" style={{ padding: '16px 24px 32px', display: 'flex', gap: '16px', flexWrap: 'wrap', alignItems: 'flex-start' }}>
+        <div className="dt-l" style={{ flex: '1 1 270px', minWidth: 0 }}>
           <SideCard title="Demographics" rows={[
             ['Full Name', c.name],
             ['Mobile', <span className="num" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>{c.mobile}<button type="button" className="cpy" aria-label="Copy mobile number" title="Copy" onClick={copy}><Icon name="copy" size={14} /></button></span>],
@@ -94,7 +94,7 @@ export default function ContactDetail({ contact: c, back, toast, openRec, startT
         <div style={{ flex: '999 1 640px', minWidth: 0, boxSizing: 'border-box', background: '#fff', border: '1px solid #E5E7EB', borderRadius: '6px' }}>
           <Tabs tabs={TABS} value={tab} onChange={setTab} label="Contact sections" />
           {tab === 'accounts' ? (
-            <div style={{ padding: '20px' }}>
+            <div className="dt-b" style={{ padding: '20px' }}>
               <div style={{ border: '1px solid #E5E7EB', borderRadius: '8px', overflowX: 'auto' }}>
                 <table className="t" style={{ minWidth: '720px' }}>
                   <thead><tr>{['Account', 'Type', 'Status', 'Region', 'Assignee', 'Frequency of visit'].map((h) => <th key={h} scope="col">{h}</th>)}</tr></thead>
@@ -107,8 +107,8 @@ export default function ContactDetail({ contact: c, back, toast, openRec, startT
               </div>
             </div>
           ) : (
-            <div style={{ padding: '20px', display: 'flex', gap: '20px', flexWrap: 'wrap', alignItems: 'flex-start' }}>
-              <div style={{ flex: '999 1 340px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            <div className="dt-b" style={{ padding: '20px', display: 'flex', gap: '20px', flexWrap: 'wrap', alignItems: 'flex-start' }}>
+              <div className="dt-m" style={{ flex: '999 1 340px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '16px' }}>
                 <InfoCard title="Contact Information" cols={[[
                   ['Contact ID', <span className="num">{c.id}</span>], ['Last Contacted', last ? fmtDT(last.at) : '—'], ['Status', c.status ? <span className={`pill ${c.status === 'Active' ? 'p-con' : 'p-inv'}`}>{c.status}</span> : '—'],
                   ['Role Type', or(c.roleType)], ['Speciality', or(c.speciality)], ['Qualifications', or(c.qualifications)], ['Decision Authority', or(c.authority)], ['Is KOL', c.kol ? 'Yes' : 'No'],
@@ -116,7 +116,7 @@ export default function ContactDetail({ contact: c, back, toast, openRec, startT
                 ]]} />
                 <AuditTrail title="Contact History" history={events.map(show)} />
               </div>
-              <div ref={panel} style={{ flex: '1 1 270px', minWidth: 0, border: '1px solid #E5E7EB', borderRadius: '8px' }}>
+              <div className="dt-p" ref={panel} style={{ flex: '1 1 270px', minWidth: 0, border: '1px solid #E5E7EB', borderRadius: '8px' }}>
                 <div style={{ padding: '18px 22px', background: '#EAF8FC', fontSize: '15px', fontWeight: 600, borderRadius: '8px 8px 0 0' }}>{'Update Contact'}</div>
                 <div style={{ padding: '22px', display: 'flex', flexDirection: 'column', gap: '18px' }}>
                   {head('Identity')}

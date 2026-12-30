@@ -58,8 +58,8 @@ export default function DealDetail({ deal: r, back, openRec }) {
           <div><dt>{'Sub-status'}</dt><dd className={SUB_ST[r.sub]}>{r.sub}</dd></div>
         </dl>
       </div>
-      <div style={{ padding: '16px 24px 32px', display: 'flex', gap: '16px', flexWrap: 'wrap', alignItems: 'flex-start' }}>
-        <div style={{ flex: '1 1 270px', minWidth: 0 }}>
+      <div className="dt" style={{ padding: '16px 24px 32px', display: 'flex', gap: '16px', flexWrap: 'wrap', alignItems: 'flex-start' }}>
+        <div className="dt-l" style={{ flex: '1 1 270px', minWidth: 0 }}>
           <SideCard title="Account" rows={[
             ['Account', acc.id ? <button type="button" className="lk2" style={{ padding: 0, textAlign: 'right' }} onClick={() => openRec(acc.id, 'accounts')}>{r.account}</button> : r.account], ['Type', acc.type || '—'], ['Status', acc.status || '—'], ['Region', acc.region || '—'], ['Area', acc.area || '—'],
             ['Primary Contact', r.contact || '—'], ['Mobile', con ? con.mobile : '—'], ['Email', (con && con.email) || '—', true]
@@ -69,9 +69,9 @@ export default function DealDetail({ deal: r, back, openRec }) {
           <Tabs tabs={TABS} value={tab} onChange={setTab} label="Deal sections" />
           {tab === 'act' ? <ActivityHistory history={history} /> : null}
           {tab === 'details' ? (
-            <div style={{ padding: '20px', display: 'flex', gap: '20px', flexWrap: 'wrap', alignItems: 'flex-start' }}>
+            <div className="dt-b" style={{ padding: '20px', display: 'flex', gap: '20px', flexWrap: 'wrap', alignItems: 'flex-start' }}>
               <Strip steps={pathOf(r)} label="Deal progress" />
-              <div style={{ flex: '999 1 340px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              <div className="dt-m" style={{ flex: '999 1 340px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '16px' }}>
                 <InfoCard title="Deal Information" cols={[
                   [
                     ['Deal Type', r.type], ['Operating Unit', r.unit], ['Service Lines', r.lines.join(', ') || '—'], ['Assignee', r.assignee],
@@ -86,7 +86,7 @@ export default function DealDetail({ deal: r, back, openRec }) {
                 <Attachments files={r.files || []} />
                 <AuditTrail history={history} />
               </div>
-              <div style={{ flex: '1 1 270px', minWidth: 0, border: '1px solid #E5E7EB', borderRadius: '8px' }}>
+              <div className="dt-p" style={{ flex: '1 1 270px', minWidth: 0, border: '1px solid #E5E7EB', borderRadius: '8px' }}>
                 <div style={{ padding: '18px 22px', background: '#EAF8FC', fontSize: '15px', fontWeight: 600, borderRadius: '8px 8px 0 0' }}>{'Update Deal'}</div>
                 <div style={{ padding: '22px', display: 'flex', flexDirection: 'column', gap: '18px' }}>
                   {f.pick('stage', 'Deal Stage', STAGES, { req: true })}

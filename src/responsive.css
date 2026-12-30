@@ -1,0 +1,104 @@
+/* Phones and tablets. Loaded after styles.css.
+   up to 1199px: bottom menu instead of the sidebar, larger touch targets (phones and tablets, portrait and landscape)
+   up to 1023px: table rows become cards (two per row on tablets)
+   up to  719px: phones. One column, full-screen forms and panels
+   Many layouts use inline styles, which is why some rules need !important. */
+.bnav,.sh-ov,.qc,.pf,.m-only{display:none}
+.so{min-height:100vh;min-height:100dvh;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;background:#fff}.so p{margin:0 0 8px;color:#4B5563}.so .btn{min-width:200px;height:44px}.so .pf-p{margin-top:32px}
+.pf-p{display:flex;align-items:center;justify-content:center;gap:8px;font-size:11px;color:#6B7280}
+
+@media (max-width:1199px){
+  :root{--nav:60px;--safe:env(safe-area-inset-bottom,0px);--foot:calc(var(--nav) + var(--safe) + var(--badge,0px))}
+  body:has(#nl-badge-frame){--foot:calc(var(--nav) + var(--safe) + var(--badge))}
+  html{-webkit-text-size-adjust:100%}
+  .app{min-height:100dvh}.side,.tgl{display:none}
+  main{padding-bottom:var(--foot) !important}
+  .hdr{position:sticky;top:0;z-index:30;flex-wrap:nowrap !important}.crumbs{flex-wrap:nowrap !important;min-width:0;white-space:nowrap}.crumbs>span{overflow:hidden;text-overflow:ellipsis}
+
+  /* Bottom menu. With Netlify's badge on the page, the menu sits above it. */
+  .bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:36;box-sizing:border-box;height:var(--foot);padding-bottom:calc(var(--foot) - var(--nav));background:#fff;border-top:1px solid #E5E7EB;box-shadow:0 -4px 16px rgba(17,24,39,.06)}
+  .bn-i{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0 2px;border:0;background:none;color:#6B7280;font-size:11px;font-weight:500;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .bn-i span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bn-i.on{color:#0E7490;font-weight:600}.bn-i.on::before{content:"";position:absolute;top:-1px;width:32px;height:3px;border-radius:0 0 3px 3px;background:#1AB4D8}.bn-m{display:none}
+
+  .sh-ov{display:flex;align-items:flex-end;justify-content:center;position:fixed;inset:0;z-index:60;background:rgba(17,24,39,.45);animation:fade .18s ease-out}
+  .sh-md{width:100%;max-width:560px;max-height:80dvh;overflow-y:auto;box-sizing:border-box;padding:8px 12px calc(16px + var(--safe) + var(--badge,0px));background:#fff;border-radius:16px 16px 0 0;animation:up .2s ease-out}
+  .sh-t{display:flex;align-items:center;justify-content:space-between;padding:8px 8px 8px 12px;font-size:15px}.sh-t b{font-weight:600}.sh-t .ib{border:0}
+  .sh-i{display:flex;align-items:center;gap:14px;width:100%;min-height:52px;padding:0 12px;border:0;border-radius:10px;background:none;color:#111827;font-size:15px;font-weight:500;text-align:left;cursor:pointer}.sh-i svg{color:#4B5563}.sh-i.on{background:#E6F7FB;color:#0E7490}.sh-i.on svg{color:#0E7490}
+  @keyframes up{from{transform:translateY(100%)}to{transform:none}}
+
+  /* Profile page */
+  .pf{display:block;position:fixed;inset:0 0 var(--foot);z-index:35;overflow-y:auto;background:#F7F7F8}
+  .pf-h{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:10px;height:56px;padding:0 16px;box-sizing:border-box;background:#fff;border-bottom:1px solid #E5E7EB}
+  .pf-b{max-width:640px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+  .pf-u,.pf-c{background:#fff;border:1px solid #E5E7EB;border-radius:12px}.pf-u{display:flex;align-items:center;gap:14px;padding:16px}.pf-u b{display:block;font-size:15px;font-weight:600}.pf-u div{min-width:0}.pf-u div span{color:#6B7280;overflow-wrap:anywhere}
+  .pf-a{flex:none;display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;background:#DDF4FA;font-size:20px;font-weight:600}
+  .pf-l{margin:8px 4px -4px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#6B7280}
+  .pf-r{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;padding:0 16px;border:0;background:none;color:#111827;font-size:15px;font-weight:500;text-align:left;cursor:pointer}.pf-r+.pf-r{border-top:1px solid #EEF0F2}.pf-r>span:not(.wt){flex:1}.pf-r.on{color:#0E7490}
+  .pf-o{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;border:1px solid #FECACA;border-radius:12px;background:#fff;color:#B91C1C;font-size:15px;font-weight:600;cursor:pointer}.pf .pf-p{padding:12px 0 4px}
+
+  /* Touch targets. Inputs are 16px because iOS zooms into anything smaller. */
+  .in,.ms,.phn,.phn input,.phn-s,.phn-b,.srch{height:44px}.in,.ms,.srch input,.phn input,.en-b .in{font-size:16px}.in.ta{height:96px}.cl-md .ms,.en-b .in,.rng,.asc-b .in{height:44px}.sw .cv,.en-b .cv,.asc-b .sw .cv{top:15px}.x{top:8px}.clr,.en-b .clr{top:12px}.lp-s{top:15px}
+  .btn,.btn2,.hb{min-height:40px}.tb,.chip,.btn-red{min-height:38px}.pb{min-width:36px;height:36px}.pgr-n{height:42px}.pgr-s .tb{height:42px}.ib{width:38px;height:38px}.pm-b{width:38px;height:38px;font-size:14px}
+  .mi{min-height:42px;font-size:15px}.tab{padding:13px 2px 12px}.seg button{height:34px}.lk2{padding:8px 4px}.fl-a{min-height:28px}.lnk{font-size:15px}.lid{font-size:12px}
+  .tabs,.seg,[role=tablist]{scrollbar-width:none}.tabs::-webkit-scrollbar,.seg::-webkit-scrollbar,[role=tablist]::-webkit-scrollbar{display:none}.seg{max-width:100%;overflow-x:auto}
+  .toast{bottom:calc(var(--foot) + 12px);max-width:calc(100vw - 32px);box-sizing:border-box}.resume{bottom:calc(var(--foot) + 12px) !important}
+  .ov .cl-md{max-height:calc(100dvh - 48px)}.md.dr{height:100dvh}
+  .hb{display:none}.qc{display:flex;align-items:center;justify-content:center;width:38px;height:38px;border:0;border-radius:50%;background:#1AB4D8;color:#fff;cursor:pointer}
+  html{scroll-padding:64px 0 calc(var(--foot) + 12px)}
+  .dt-m{flex-basis:340px !important}.dt-p{flex-basis:270px !important}
+}
+/* The summary card is full width here, so its rows go side by side. */
+@media (min-width:720px) and (max-width:973px){.dt-l :has(> .kv){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px}}
+
+/* Table rows as cards */
+@media (max-width:1023px){
+  .tw,div:has(> table.t){overflow:visible !important;border:0 !important;background:none !important}
+  .t,.t tbody{display:block;min-width:0 !important;overflow:visible}.t thead{display:none}
+  .t tbody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .t tbody tr{position:relative;display:block;min-width:0;padding:12px 14px;background:#fff;border:1px solid #E5E7EB;border-radius:12px}
+  .t tbody td,.t.sk tbody td:first-child,.t.sk tbody td:last-child,.t.sk.bd tbody td.stk-r{position:static;display:flow-root;min-width:0;max-width:none;padding:5px 0;border:0;box-shadow:none;background:none !important;white-space:normal;text-align:right !important;overflow-wrap:anywhere;color:#111827}
+  .t tbody td::before{content:attr(data-label);float:left;margin-right:16px;color:#6B7280;text-align:left}
+  .t tbody td:first-child,.t.sk tbody td:first-child{margin-bottom:6px;padding:0 0 10px;border-bottom:1px solid #EEF0F2;text-align:left !important}.t tbody td:first-child::before{content:none}
+  .t tbody td>div,.t tbody td:not(:first-child) .tags{justify-content:flex-end}.t td .wrap{display:inline;max-width:none}.t td .bu-d{margin-left:auto}.t td .meta{overflow-wrap:anywhere}
+  /* Status sits in the top right corner of the card, actions along the bottom. */
+  .t.sk tbody tr:has(> td:last-child[data-label*="tatus"])>td:first-child{padding-right:128px}
+  .t.sk tbody td:last-child[data-label*="tatus"]{position:absolute;top:12px;right:14px;padding:0}.t.sk tbody td:last-child[data-label*="tatus"]::before{content:none}
+  .t tbody td[data-label=""]:not(:first-child){margin-top:6px;padding:8px 0 0;border-top:1px solid #EEF0F2;text-align:left !important}
+  .m-only{display:block}.m-sort .sel::before{content:"Sort:";margin-right:4px;color:#6B7280}.tbar .pgr-n,.tbar .pgr-s{display:none}.pgr{gap:8px}.pg>.m-only .pgr{justify-content:space-between;margin:0}
+  .bu-h .pgr{width:100%}.bu-c>div:has(> table.t){padding:12px;border-top:1px solid #E5E7EB !important}.bu-h{flex-wrap:wrap}.bu-h>div{min-width:0;flex:1}
+  .fp-b{grid-template-columns:repeat(2,minmax(0,1fr))}.srch{flex:1 1 320px}.srch.sm{display:none}
+}
+
+/* Phones */
+@media (max-width:719px){
+  .hdr{padding:0 12px !important;min-height:56px !important}.crumbs>*{display:none !important}.crumbs>.hd-l{display:block !important}.crumbs>.ws-n{display:block !important;font-size:15px;font-weight:600;color:#111827 !important}.hd-x{display:none !important}
+  .bn-i.ex{display:none}.bn-m{display:flex}
+  .ph-bar{padding:12px 12px 0}.pg{padding:12px !important}.t tbody{grid-template-columns:minmax(0,1fr)}
+  .ph-row{gap:10px}.ph-row>div:first-child{display:contents !important}.ph-row .h1{flex:1;min-width:0}.ph-row .seg{order:3;flex:1 0 100%;box-sizing:border-box}.ph-row .seg button{flex:1 0 auto;justify-content:center}
+  .att{flex-wrap:nowrap;margin:0 -12px;padding:6px 12px 4px;overflow-x:auto;scrollbar-width:none}.att .chip,.att .lab{flex:none}.tabs{margin:0 -12px -1px;padding:0 12px}.tab{flex:none}
+  .srch{flex:1 1 100%}.tbar .tb,.tbar>div{flex:0 0 auto}.pgr{margin-left:0}.tbar>.pgr{width:100%}
+  .fp{scroll-padding:64px 0 76px;position:fixed;left:0;right:0;top:auto;bottom:0;z-index:60;width:auto;max-height:88dvh;overflow-y:auto;border-radius:16px 16px 0 0;box-shadow:0 0 0 100vmax rgba(17,24,39,.45)}.fp-b{grid-template-columns:minmax(0,1fr);min-height:240px;align-content:start}.fp-h{position:sticky;top:0;z-index:2;background:#fff}.fp-f2{position:sticky;bottom:0;z-index:2;padding-bottom:calc(10px + var(--safe) + var(--badge,0px))}
+
+  /* Details pages: summary, details, update form, then the history */
+  .dl-h,.dt-h{padding:12px !important;gap:12px !important}.dt-h>div:last-child{width:100%;flex-wrap:wrap}.dt-h>div:last-child .btn,.dt-h>div:last-child .btn2{flex:1 1 140px}.dt-h>div:last-child>div{flex:1 1 140px;display:flex}
+  .dl-s{width:100%;gap:12px}.dl-s>div{flex:1 1 0;min-width:0}.dl-s dd{text-align:center}
+  .dt{padding:12px !important;gap:12px !important}.dt>div,.dt-w>div{flex-basis:100% !important}.dt-b{padding:12px !important;gap:12px !important}
+  .dt-b>.dt-m{display:contents !important}.dt-b>.dt-m>*{flex:1 1 100%;min-width:0;order:1}.dt-b>.dt-p{order:2;flex-basis:100% !important}.dt-b>.dt-m>.hist{order:3}
+  [role=tablist]:not(.tabs):not(.seg){padding:0 12px !important}.tab-e{margin:12px;padding:36px 16px}
+  .path ol{overflow-x:auto;scrollbar-width:none}.path ol::-webkit-scrollbar{display:none}.path li{flex:0 0 auto !important;min-width:128px;box-sizing:border-box;font-size:12px !important}
+  .ah{grid-template-columns:24px minmax(0,1fr) !important;gap:8px 14px !important}.ah>div:nth-child(2){display:flex;align-items:baseline;gap:10px}.ah>div:nth-child(3){grid-column:2}.tl{padding:12px 12px 0 16px}.tl::before{left:27px}
+  .en-b>div{width:100% !important}.en-r{grid-template-columns:36px minmax(0,1fr);gap:4px 12px;align-items:start}.en-i{grid-row:span 2}.en-t{text-align:left}.en-t br{display:none}.en-c{grid-column:2}.en-c>div>span{margin-left:0;width:100%}
+  .cs-g,.bu-f{grid-template-columns:minmax(0,1fr)}.bu{padding:12px}.bu-c{padding:16px}
+
+  /* Forms and side panels fill the screen */
+  .ov:not(.dr){padding:0 0 var(--badge,0px)}.ov .cl-md{max-width:none !important;height:calc(100dvh - var(--badge,0px));max-height:none;border-radius:0}body:has(#nl-badge-frame) .cl-md{max-height:none}.cl-md .cl-bd{flex:1}.cl-hd,.cl-bd,.cl-ft{padding-left:16px;padding-right:16px}.cl-ft{border-radius:0;padding-bottom:calc(14px + var(--safe))}
+  .cl-g,.cl-g.two{grid-template-columns:minmax(0,1fr)}.cl-g>.fl{grid-column:auto !important}.md.dr{max-width:none}
+  .md.dr span[style*="width: 32px"]{display:none}
+  .dr-bd>div[style*="grid-template-columns"]{grid-template-columns:minmax(0,1fr) !important}.rc{min-height:48px;box-sizing:border-box}
+  .lk-r{grid-template-columns:minmax(0,1fr) 44px}.lk-r>:nth-child(2){grid-column:1}.lk-r>:nth-child(3){grid-column:2;grid-row:1}.eid{flex-wrap:wrap}.eid .btn,.eid .btn2{width:100%}
+  .toast{left:16px;right:16px;transform:none;text-align:center;justify-content:center}.resume{left:12px;right:12px;flex-wrap:wrap}.resume>span{width:100%}.resume button{flex:1}
+  .dup{overflow-x:auto}.empty{margin:0;padding:32px 16px}
+}
+
+/* Phones held sideways: save height */
+@media (max-width:1199px) and (max-height:500px){:root{--nav:50px}.hdr{position:static}.bn-i{gap:2px}}

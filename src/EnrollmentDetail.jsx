@@ -32,7 +32,7 @@ function ServicesCard({ s }) {
 export default function EnrollmentDetail({ e, svc, statuses, dsp, path, tab, setTab, txs, history, d, set, save, saved, openLead, back, hospitals, assignees, atts, upl, setUpl }) {
   return (
     <>
-      <div style={{ background: '#fff', borderBottom: '1px solid #E5E7EB', padding: '16px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap' }}>
+      <div className="dt-h" style={{ background: '#fff', borderBottom: '1px solid #E5E7EB', padding: '16px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
           <button aria-label="Back to enrollments" onClick={back} style={{ border: 0, background: 'none', color: '#374151', cursor: 'pointer', display: 'flex', padding: '4px' }}><Icon name="left" size={22} /></button>
           <h1 style={{ margin: 0, fontSize: '20px', fontWeight: 500, color: '#1F2937' }}>{e.name}</h1>
@@ -45,8 +45,8 @@ export default function EnrollmentDetail({ e, svc, statuses, dsp, path, tab, set
           <button className={svc.has ? 'btn' : 'btn2'} onClick={dsp.show} disabled={!e.settled} title={e.settled ? undefined : 'Available once payment is done'}><Icon name="truck" size={16} />{'Create Dispatch'}</button>
         </div>
       </div>
-      <div style={{ padding: '16px 24px 32px', display: 'flex', gap: '16px', flexWrap: 'wrap', alignItems: 'flex-start' }}>
-        <div style={{ flex: '1 1 270px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '16px' }}>
+      <div className="dt" style={{ padding: '16px 24px 32px', display: 'flex', gap: '16px', flexWrap: 'wrap', alignItems: 'flex-start' }}>
+        <div className="dt-l" style={{ flex: '1 1 270px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '16px' }}>
           <SideCard title="Demographics" rows={[
             ['Salutation', e.salutation || '—'], ['Full Name', e.name], ['Emirates ID', e.eid || '—', true], ['Date of Birth', e.dobD], ['Gender', e.gender || '—'], ['Nationality', e.nationality || '—'],
             ['Phone', e.phone], ['Email', e.email || '—', true], ['Address', e.address || '—']
@@ -60,9 +60,9 @@ export default function EnrollmentDetail({ e, svc, statuses, dsp, path, tab, set
           {tab === 'tx' ? <Transactions txs={txs} name={e.name} /> : null}
           {tab === 'comms' ? <EmptyTab title="No communication history yet" text={'Calls and messages with ' + e.name + ' will show here.'} /> : null}
           {tab === 'details' ? (
-          <div style={{ padding: '20px', display: 'flex', gap: '20px', flexWrap: 'wrap', alignItems: 'flex-start' }}>
+          <div className="dt-b" style={{ padding: '20px', display: 'flex', gap: '20px', flexWrap: 'wrap', alignItems: 'flex-start' }}>
           <Strip steps={path} label="Enrollment progress" />
-          <div style={{ flex: '999 1 440px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          <div className="dt-m" style={{ flex: '999 1 440px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <InfoCard title="Enrollment Information" cols={[
               [
                 ['Enrollment ID', <span className="num">{e.id}</span>],
@@ -82,7 +82,7 @@ export default function EnrollmentDetail({ e, svc, statuses, dsp, path, tab, set
             <Attachments files={atts} />
             <AuditTrail history={history} />
           </div>
-          <div style={{ flex: '1 1 300px', minWidth: 0, border: '1px solid #E5E7EB', borderRadius: '8px' }}>
+          <div className="dt-p" style={{ flex: '1 1 300px', minWidth: 0, border: '1px solid #E5E7EB', borderRadius: '8px' }}>
             <div style={{ padding: '18px 22px', background: '#EAF8FC', fontSize: '15px', fontWeight: 600, borderRadius: '8px 8px 0 0' }}>{'Update Enrollment'}</div>
             <div style={{ padding: '22px', display: 'flex', flexDirection: 'column', gap: '18px' }}>
               <Field id="e-st" label="Enrollment Status"><Pick id="e-st" value={d.status} onChange={(v) => set('status', v)} ph="Select status" opts={statuses} locked={!e.settled} />{e.settled ? null : <span className="fl-h">{svc.has ? 'Moves to Consent pending once payment is done.' : 'Book services to take the payment.'}</span>}</Field>

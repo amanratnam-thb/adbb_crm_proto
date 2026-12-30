@@ -428,6 +428,9 @@ class Component extends DCLogic {
       // Opening a record of another module remembers where it was opened from, so Back returns there.
       openRec: function (id, mod, tab) { var cross = mod && mod !== bdMod; self.setState({ bdRec: id, bdMod: mod || bdMod, bdTab: '', bdNew: null, bdFrom: cross ? { mod: bdMod, id: bdRec0, tab: tab, prev: st.bdFrom } : null }); window.scrollTo(0, 0); },
       backRec: function () { var f = st.bdFrom; self.setState(f ? { bdMod: f.mod, bdRec: f.id, bdTab: f.tab, bdFrom: f.prev } : { bdRec: '', bdTab: '' }); window.scrollTo(0, 0); },
+      // Phone and tablet profile page, and the signed-out screen.
+      prof: !!st.prof, openProf: function () { self.setState({ prof: true }); }, closeProf: function () { if (st.prof) self.setState({ prof: false }); },
+      out: !!st.out, signOut: function () { self.setState({ out: true, prof: false }); }, signIn: function () { self.setState({ out: false }); },
       navC: !!st.navC, toggleNav: function () { self.setState({ navC: !st.navC }); },
       lChips: lChips, leadFilterFields: leadFilterFields, lf: lf, setLf: function (f) { self.setState({ lf: f , lp: Object.assign({}, st.lp, { page: 1 }) }); },
       enrFilterFields: enrFilterFields, ef: ef, setEf: function (f) { self.setState({ ef: f , ep: Object.assign({}, st.ep, { page: 1 }) }); },
