@@ -7,7 +7,7 @@ import { CallList, CallDetail } from './CallLogs.jsx';
 import BulkUpload from './BulkUpload.jsx';
 import CreateEnrollment from './CreateEnrollment.jsx';
 import EnrollmentDetail from './EnrollmentDetail.jsx';
-import { Strip, InfoCard, Attachments, AttachField, AuditTrail, Transactions, ActivityHistory, EmptyTab } from './parts.jsx';
+import { InfoCard, Attachments, AttachField, AuditTrail, ActivityHistory, EmptyTab } from './parts.jsx';
 
 export default function template(v) {
   return (
@@ -297,17 +297,7 @@ export default function template(v) {
               <div style={{"display": "flex", "alignItems": "center", "gap": "10px", "flexWrap": "wrap"}}>
                 {v.ld.enrHint ? <span style={{"fontSize": "12px", "color": "#6B7280"}}>{"Create Enrollment: " + v.ld.enrHint.charAt(0).toLowerCase() + v.ld.enrHint.slice(1)}</span> : null}
                 {v.viewEnr ? <button className="btn" onClick={v.viewEnr}>{"View Enrollment"}</button> : (
-                  <>
-                    <button className="btn2" onClick={v.openBook} disabled={v.ld.noBook} title={v.ld.bookHint} style={{"opacity": v.ld.bookOpacity}}>
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <circle cx="8" cy="21" r="1"></circle>
-                        <circle cx="19" cy="21" r="1"></circle>
-                        <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path>
-                      </svg>
-                      {"Book Services"}
-                    </button>
                     <button className="btn" onClick={v.openEnroll} disabled={!v.ld.enrPending} title={v.ld.enrHint || undefined}><Icon name="userplus" size={16} />{"Create Enrollment"}</button>
-                  </>
                 )}
               </div>
             </div>
@@ -385,80 +375,6 @@ export default function template(v) {
                       </div>
                     </div>
                   </div>
-                  {v.svc.has ? (
-                    <>
-                      <div style={{"background": "#FFFFFF", "border": "1px solid #E5E7EB", "borderRadius": "6px"}}>
-                        <div style={{"padding": "14px 18px", "borderBottom": "1px solid #E5E7EB", "display": "flex", "justifyContent": "space-between", "alignItems": "center", "gap": "8px"}}>
-                          <span style={{"fontSize": "15px", "fontWeight": "600"}}>
-                            {"Services"}
-                          </span>
-                          <span className={`pill ${v.svc.payCls}`}>
-                            {v.svc.payLabel}
-                          </span>
-                        </div>
-                        <div style={{"padding": "8px 18px 12px"}}>
-                          <div className="kv">
-                            <span>
-                              {"Booking ref"}
-                            </span>
-                            <span style={{"fontVariantNumeric": "tabular-nums"}}>
-                              {v.svc.ref}
-                            </span>
-                          </div>
-                          <div className="kv">
-                            <span>
-                              {"Booked on"}
-                            </span>
-                            <span>
-                              {v.svc.bookedOn}
-                            </span>
-                          </div>
-                          <div className="kv">
-                            <span>
-                              {"Banking"}
-                            </span>
-                            <span>
-                              {v.svc.bank}
-                            </span>
-                          </div>
-                          <div className="kv">
-                            <span>
-                              {"Plan"}
-                            </span>
-                            <span>
-                              {v.svc.planName}
-                            </span>
-                          </div>
-                          <div className="kv">
-                            <span>
-                              {"Add-ons"}
-                            </span>
-                            <span>
-                              {v.svc.addons}
-                            </span>
-                          </div>
-                          <div className="kv" style={{"borderTop": "1px solid #E5E7EB", "marginTop": "4px", "paddingTop": "10px"}}>
-                            <span style={{"color": "#111827", "fontWeight": "600"}}>
-                              {"Total"}
-                            </span>
-                            <span style={{"fontWeight": "600", "fontVariantNumeric": "tabular-nums"}}>
-                              {v.svc.total}
-                            </span>
-                          </div>
-                        </div>
-                        {v.svc.canResend ? (
-                          <>
-                            <div style={{"padding": "0 18px 16px"}}>
-                              <button className="btn2" style={{"width": "100%", "height": "38px", "fontSize": "13px"}}>
-                                {"Resend payment link"}
-                              </button>
-                              <button className="btn2" style={{"width": "100%", "height": "38px", "marginTop": "8px"}} onClick={v.markPaid}>{"Mark as paid"}</button>
-                            </div>
-                          </>
-                        ) : null}
-                      </div>
-                    </>
-                  ) : null}
                 </div>
                 <div style={{"flex": "999 1 640px", "minWidth": "0", "background": "#FFFFFF", "border": "1px solid #E5E7EB", "borderRadius": "6px"}}>
                   <div role="tablist" style={{"display": "flex", "padding": "0 20px", "borderBottom": "1px solid #E5E7EB", "overflowX": "auto"}}>
@@ -473,7 +389,6 @@ export default function template(v) {
                   {v.tabDetails ? (
                     <>
                       <div style={{"padding": "20px", "display": "flex", "gap": "20px", "flexWrap": "wrap", "alignItems": "flex-start"}}>
-                        <Strip steps={v.path} note={v.journeyNote} label="Lead journey" />
                         <div style={{"flex": "999 1 440px", "minWidth": "0", "display": "flex", "flexDirection": "column", "gap": "16px"}}>
                           <InfoCard title="Lead Information" cols={[
                             [
@@ -481,14 +396,12 @@ export default function template(v) {
                               ['Lead Type', v.ld.leadTypeD],
                               ['Lead Score', v.ld.score],
                               ['Hospital', v.ld.hospitalD],
-                              ['EDD', <>{v.ld.eddS}{v.ld.soon ? <span className="soon">{v.ld.soonLabel}</span> : null}</>],
-                              ['Services', v.ld.planD]
+                              ['EDD', <>{v.ld.eddS}{v.ld.soon ? <span className="soon">{v.ld.soonLabel}</span> : null}</>]
                             ],
                             [
                               ['Lead Status', <span className={`pill ${v.ld.cls}`}>{v.ld.status}</span>],
                               ['Lead Sub-status', v.ld.subStatusD],
                               ['Priority', <span className="pd" style={{"--c": v.ld.prioColor}}>{v.ld.priority}</span>],
-                              ['Payment Status', <span className={`pill ${v.ld.payCls}`}>{v.ld.payD}</span>],
                               ['Enrollment', v.viewEnr ? <button className="lk2 num" style={{"padding": "0"}} onClick={v.viewEnr}>{v.ld.enrId}</button> : 'Not created']
                             ]
                           ]} />
@@ -686,7 +599,6 @@ export default function template(v) {
                       </div>
                     </>
                   ) : null}
-                  {v.tabTx ? <Transactions txs={v.txs} name={v.ld.name} /> : null}
                   {v.tabAct ? <ActivityHistory history={v.history} /> : null}
                   {v.tabOther ? <EmptyTab title={"No " + v.tabEmpty + " yet"} text={"They will show here once they are added for " + v.ld.name + "."} /> : null}
                 </div>
@@ -810,7 +722,7 @@ export default function template(v) {
                       {"Book Services"}
                     </h2>
                     <div style={{"marginTop": "4px", "fontSize": "13px", "color": "#4B5563"}}>
-                      {v.ld.name}{" \u00b7 Lead #"}{v.ld.lid}
+                      {v.bk.p.name}{" \u00b7 Enrollment #"}{v.bk.p.id}
                     </div>
                   </div>
                   <button aria-label="Close" onClick={v.bk.close} style={{"width": "36px", "height": "36px", "border": "0", "borderRadius": "6px", "background": "none", "color": "#4B5563", "cursor": "pointer", "display": "flex", "alignItems": "center", "justifyContent": "center"}}>
@@ -852,10 +764,10 @@ export default function template(v) {
                           <span style={{"flex": "1", "fontSize": "13px", "fontWeight": "600"}}>
                             {"Private banking"}
                           </span>
-                          {v.bk.leadPriv ? (
+                          {v.bk.prefPriv ? (
                             <>
                               <span className="pill p-new">
-                                {"From lead"}
+                                {"From enrollment"}
                               </span>
                             </>
                           ) : null}
@@ -865,10 +777,10 @@ export default function template(v) {
                           <span style={{"flex": "1", "fontSize": "13px", "fontWeight": "600"}}>
                             {"Public banking"}
                           </span>
-                          {v.bk.leadPub ? (
+                          {v.bk.prefPub ? (
                             <>
                               <span className="pill p-new">
-                                {"From lead"}
+                                {"From enrollment"}
                               </span>
                             </>
                           ) : null}
@@ -930,13 +842,13 @@ export default function template(v) {
                             {"Patient"}
                           </span>
                           <b style={{"fontWeight": "600"}}>
-                            {v.ld.name}
+                            {v.bk.p.name}
                           </b>
                           <span style={{"color": "#4B5563"}}>
-                            {v.ld.phone}
+                            {v.bk.p.phone}
                           </span>
                           <span style={{"color": "#4B5563", "overflow": "hidden", "textOverflow": "ellipsis"}}>
-                            {v.ld.emailD}
+                            {v.bk.p.email}
                           </span>
                         </div>
                         <div style={{"border": "1px solid #E5E7EB", "borderRadius": "8px", "padding": "12px 14px", "display": "flex", "flexDirection": "column", "gap": "4px", "fontSize": "13px", "minWidth": "0"}}>
@@ -947,10 +859,10 @@ export default function template(v) {
                             {v.bk.bankLabel}
                           </b>
                           <span style={{"color": "#4B5563"}}>
-                            {v.ld.hospitalD}
+                            {v.bk.p.hospital}
                           </span>
                           <span style={{"color": "#4B5563"}}>
-                            {"EDD "}{v.ld.eddS}
+                            {"EDD "}{v.bk.p.eddD}
                           </span>
                         </div>
                       </div>
@@ -1026,7 +938,7 @@ export default function template(v) {
                       {v.bk.isPub ? (
                         <>
                           <div style={{"padding": "10px 14px", "borderRadius": "8px", "background": "#ECFDF5", "color": "#065F46", "fontSize": "13px"}}>
-                            {"No payment needed. After confirming, create the enrollment from this lead."}
+                            {"No payment needed. After confirming, the enrollment moves to Consent pending."}
                           </div>
                         </>
                       ) : null}
@@ -1056,7 +968,7 @@ export default function template(v) {
                             {"Patient"}
                           </span>
                           <span>
-                            {v.ld.name}{" \u00b7 "}{v.ld.lid}
+                            {v.bk.p.name}{" \u00b7 "}{v.bk.p.id}
                           </span>
                         </div>
                         <div className="kv" style={{"fontSize": "13px"}}>

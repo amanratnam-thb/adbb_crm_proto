@@ -68,7 +68,7 @@ export function duplicateLeads(c) {
     const id = 'dup-' + c.id + '-' + k;
     if (!BYID[id]) {
       BYID[id] = Object.assign({ id, lid: 'LD-26-' + String(200 + n * 2 + k).padStart(4, '0'), contactId: c.id, name: c.name, phone: c.phone, email: c.email, emiratesId: c.eid, status, leadType: 'Cord Blood',
-        banking: 'Private', payment: 'Not applicable', hospital: 'Corniche Hospital' }, x);
+        banking: 'Private', hospital: 'Corniche Hospital' }, x);
     }
     return id;
   };

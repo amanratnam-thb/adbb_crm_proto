@@ -45,13 +45,13 @@ export const RULE_OF = TASK_RULES.reduce((m, r) => { m[r[0]] = { trigger: r[1], 
 const leadRef = (l) => ({ leadId: l.lid, leadName: l.name, leadCreated: l.created.split(',')[0] });
 export const leadOptions = () => BASE.map((l) => Object.assign(leadRef(l), { label: [l.name, l.lid, l.created.split(',')[0]].join(' · ') }));
 
-const enrolled = (ok) => BASE.filter((l) => { const e = enrOf(l.id); return e && e.status !== 'Consent pending' && ok(e); });
+const enrolled = (ok) => BASE.filter((l) => { const e = enrOf(l.id); return e && e.status !== 'Payment pending' && e.status !== 'Consent pending' && ok(e); });
 const lost = (e) => e.status === 'Sample rejected' || e.status === 'Refund processed';
 const POOL = {
   Enrolled: enrolled(() => true),
   Certificate: enrolled((e) => !lost(e)),
   Refund: enrolled((e) => e.banking === 'Private' && e.status !== 'Sample approved'), // only paying clients
-  Unpaid: BASE.filter((l) => l.payment === 'Pending'), Lead: BASE.filter((l) => !enrOf(l.id))
+  Unpaid: BASE.filter((l) => (enrOf(l.id) || {}).payment === 'Pending'), Lead: BASE.filter((l) => !enrOf(l.id))
 };
 export const cbTasks = [];
 const turn = {}; // walks through the leads per type, so one lead doesn't collect the same task many times

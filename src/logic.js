@@ -3,28 +3,27 @@ import { DCLogic } from './dclogic.js';
 import { maskPhone } from './phone.js';
 import { ENR, enrOf, nextEnrId, seedEnrollments, enrPath, E_STATUS, E_CLS } from './enrollments.js';
 
-var NA = 'Not applicable';
 var BASE = [
-  {id:'priya', lid:'LD-26-0431', name:'Mariam Al Mazrouei', score:82, status:'New', subStatus:'Enquiry', banking:'Private', leadType:'Cord Blood', payment:NA, edd:'2026-12-28', hospital:'Danat Al Emarat Hospital', source:'Website', assignee:'Maryam Al Blooshi', priority:'High', created:'14 Dec 2026, 10:42', upd:'14 Dec 2026, 10:42', phone:'+971 50 ••• 1204', email:'mariam.almazrouei@example.com'},
-  {id:'ananya', emiratesId:'784-1994-3827164-5', lid:'LD-26-0398', name:'Fatima Al Nuaimi', score:91, status:'Follow-up', subStatus:'Ready to enroll', banking:'Private', leadType:'Cord Blood', payment:'Pending', edd:'2027-01-02', hospital:'Corniche Hospital', source:'DRO', assignee:'Khalid Al Marri', priority:'High', created:'02 Dec 2026, 16:05', upd:'14 Dec 2026, 11:30', phone:'+971 52 ••• 3871', email:'fatima.alnuaimi@example.com', bkDate:'14 Dec 2026', plan:'Silver', amt:9975},
-  {id:'fatima', lid:'LD-26-0420', name:'Noura Al Ketbi', score:64, status:'Converted', subStatus:'Enrollment pending', banking:'Private', leadType:'Cord Blood', payment:'Done', edd:'2027-02-20', hospital:'NMC Royal Hospital – Khalifa City', source:'Facebook', assignee:'Maryam Al Blooshi', priority:'Medium', created:'09 Dec 2026, 11:20', upd:'13 Dec 2026, 17:45', phone:'+971 55 ••• 6620', email:'noura.alketbi@example.com', bkDate:'11 Dec 2026', plan:'Bronze', amt:6825},
-  {id:'sneha', emiratesId:'784-1991-6042938-2', mrn:'MRN-204118', lid:'LD-26-0367', name:'Hessa Al Shamsi', score:96, status:'Converted', subStatus:'Enrolled', banking:'Private', leadType:'Cord Blood', payment:'Done', edd:'2026-12-24', hospital:'Danat Al Emarat Hospital', source:'Hospital Database', assignee:'Saif Al Nuaimi', priority:'High', created:'18 Nov 2026, 09:15', upd:'10 Dec 2026, 12:05', phone:'+971 50 ••• 9145', email:'hessa.alshamsi@example.com', bkDate:'10 Dec 2026', plan:'Silver', amt:9975},
-  {id:'kavya', mrn:'MRN-204097', lid:'LD-26-0372', name:'Shamma Al Hammadi', score:88, status:'Converted', subStatus:'Enrolled', banking:'Private', leadType:'Cord Blood', payment:'Done', edd:'2027-01-10', hospital:'NMC Royal Hospital – Abu Dhabi', source:'Telesales', assignee:'Khalid Al Marri', priority:'Medium', created:'25 Nov 2026, 14:48', upd:'12 Dec 2026, 10:20', phone:'+971 56 ••• 2038', email:'shamma.alhammadi@example.com', bkDate:'04 Dec 2026', plan:'Gold + Cord tissue', amt:17850},
-  {id:'aisha', lid:'LD-26-0428', name:'Aisha Al Mansoori', score:73, status:'Follow-up', subStatus:'Ready to enroll', banking:'Private', leadType:'Cord Blood', payment:NA, edd:'2026-12-30', hospital:'Kanad Hospital', source:'Instagram', assignee:'Saif Al Nuaimi', priority:'High', created:'11 Dec 2026, 18:30', upd:'15 Dec 2026, 09:10', phone:'+971 50 ••• 4421', email:'aisha.almansoori@example.com'},
-  {id:'meera', lid:'LD-26-0433', name:'Maitha Al Suwaidi', score:47, status:'New', subStatus:'Enquiry', banking:'Public', leadType:'Cord Blood', payment:NA, edd:'2027-03-15', hospital:'Corniche Hospital', source:'Website', assignee:'Maryam Al Blooshi', priority:'Low', created:'15 Dec 2026, 08:55', upd:'15 Dec 2026, 08:55', phone:'+971 54 ••• 7702', email:'maitha.alsuwaidi@example.com'},
-  {id:'sana', lid:'LD-26-0425', name:'Latifa Al Dhaheri', score:58, status:'New', subStatus:'Counselling booked', banking:'Private', leadType:'Cord Blood', payment:NA, edd:'2027-01-08', hospital:'NMC Royal Hospital – MBZ City', source:'Facebook', assignee:'Khalid Al Marri', priority:'Medium', created:'13 Dec 2026, 12:10', upd:'13 Dec 2026, 12:10', phone:'+971 58 ••• 1196', email:'latifa.aldhaheri@example.com'},
-  {id:'ritika', mrn:'MRN-203865', lid:'LD-26-0351', name:'Amna Al Kaabi', score:94, status:'Converted', subStatus:'Enrolled', banking:'Private', leadType:'Cord Blood', payment:'Done', edd:'2026-11-30', hospital:'NMC Royal Hospital – Abu Dhabi', source:'Hospital Database', assignee:'Saif Al Nuaimi', priority:'High', created:'05 Nov 2026, 10:00', upd:'28 Nov 2026, 15:40', phone:'+971 50 ••• 5583', email:'amna.alkaabi@example.com', bkDate:'21 Nov 2026', plan:'Bronze', amt:6825},
-  {id:'lakshmi', mrn:'MRN-204072', lid:'LD-26-0369', name:'Alia Al Falasi', score:79, status:'Converted', subStatus:'Enrolled', banking:'Public', leadType:'Cord Blood', payment:NA, edd:'2027-01-05', hospital:'Corniche Hospital', source:'Hospital Database', assignee:'Maryam Al Blooshi', priority:'Medium', created:'20 Nov 2026, 11:00', upd:'09 Dec 2026, 16:10', phone:'+971 52 ••• 8047', email:'alia.alfalasi@example.com', bkDate:'09 Dec 2026', plan:'Public (AED 0)', amt:0},
-  {id:'nadia', lid:'LD-26-0394', name:'Reem Al Qubaisi', score:67, status:'Follow-up', subStatus:'Patient unreachable', banking:'Private', leadType:'Cord Blood', payment:'Pending', edd:'2027-01-22', hospital:'Kanad Hospital', source:'DRO', assignee:'Saif Al Nuaimi', priority:'Medium', created:'01 Dec 2026, 13:25', upd:'15 Dec 2026, 18:00', phone:'+971 55 ••• 7310', email:'reem.alqubaisi@example.com', bkDate:'09 Dec 2026', plan:'Bronze', amt:6825},
-  {id:'pooja', mrn:'MRN-204156', lid:'LD-26-0371', name:'Moza Al Mheiri', score:85, status:'Converted', subStatus:'Enrolled', banking:'Private', leadType:'Cord Blood', payment:'Done', edd:'2027-01-14', hospital:'NMC Royal Hospital – Abu Dhabi', source:'Website', assignee:'Khalid Al Marri', priority:'High', created:'22 Nov 2026, 17:05', upd:'14 Dec 2026, 14:35', phone:'+971 56 ••• 4419', email:'moza.almheiri@example.com', bkDate:'14 Dec 2026', plan:'Gold + Cord tissue', amt:17850},
-  {id:'harini', mrn:'MRN-203944', lid:'LD-26-0358', name:'Sheikha Al Remeithi', score:71, status:'Converted', subStatus:'Enrolled', banking:'Public', leadType:'Cord Blood', payment:NA, edd:'2026-12-12', hospital:'NMC Specialty Hospital – Al Ain', source:'WhatsApp', assignee:'Maryam Al Blooshi', priority:'Medium', created:'12 Nov 2026, 10:30', upd:'06 Dec 2026, 11:50', phone:'+971 50 ••• 6672', email:'sheikha.alremeithi@example.com', bkDate:'01 Dec 2026', plan:'Public (AED 0)', amt:0},
-  {id:'salama', mrn:'MRN-203791', lid:'LD-26-0344', name:'Salama Al Ameri', score:76, status:'Converted', subStatus:'Enrolled', banking:'Private', leadType:'Cord Blood', payment:'Done', edd:'2026-12-09', hospital:'Kanad Hospital', source:'DRO', assignee:'Saif Al Nuaimi', priority:'Medium', created:'30 Oct 2026, 12:40', upd:'11 Dec 2026, 09:30', phone:'+971 56 ••• 8813', email:'salama.alameri@example.com', bkDate:'14 Nov 2026', plan:'Silver', amt:9975},
-  {id:'zoya', lid:'LD-26-0415', name:'Hind Al Zaabi', score:54, status:'Converted', subStatus:'Enrollment pending', banking:'Public', leadType:'Cord Blood', payment:NA, edd:'2027-01-18', hospital:'Danat Al Emarat Hospital', source:'Instagram', assignee:'Khalid Al Marri', priority:'Medium', created:'07 Dec 2026, 15:15', upd:'15 Dec 2026, 12:40', phone:'+971 54 ••• 3925', email:'hind.alzaabi@example.com', bkDate:'15 Dec 2026', plan:'Public (AED 0)', amt:0},
-  {id:'divya', lid:'LD-26-0377', name:'Khawla Al Marzooqi', score:35, status:'Denied', subStatus:'Chose another bank', banking:'Private', leadType:'Cord Blood', payment:NA, edd:'2027-02-05', hospital:'NMC Royal Hospital – Khalifa City', source:'Website', assignee:'Maryam Al Blooshi', priority:'Low', created:'28 Nov 2026, 15:22', upd:'08 Dec 2026, 13:00', phone:'+971 52 ••• 0758', email:'khawla.almarzooqi@example.com'},
-  {id:'unknown', lid:'LD-26-0422', name:'Unknown caller', score:31, status:'Invalid', subStatus:'Wrong number', banking:'', leadType:'', payment:NA, edd:'', hospital:'', source:'Telesales', assignee:'Khalid Al Marri', priority:'Low', created:'10 Dec 2026, 21:03', upd:'11 Dec 2026, 10:15', phone:'+971 50 ••• 0000', email:''},
-  {id:'ameena', mrn:'MRN-203902', lid:'LD-26-0355', name:'Ameena Al Marar', score:87, status:'Converted', subStatus:'Enrolled', banking:'Private', leadType:'Cord Blood', payment:'Done', edd:'2026-12-14', hospital:'Danat Al Emarat Hospital', source:'Website', assignee:'Sara Al Hosani', priority:'High', created:'10 Nov 2026, 09:40', upd:'26 Nov 2026, 10:30', phone:'+971 55 ••• 2917', email:'ameena.almarar@example.com', bkDate:'26 Nov 2026', plan:'Silver', amt:9975},
-  {id:'salma', mrn:'MRN-203878', lid:'LD-26-0349', name:'Salma Al Kindi', score:83, status:'Converted', subStatus:'Enrolled', banking:'Private', leadType:'Cord Blood', payment:'Done', edd:'2026-12-11', hospital:'Corniche Hospital', source:'DRO', assignee:'Khalid Al Marri', priority:'Medium', created:'04 Nov 2026, 13:20', upd:'23 Nov 2026, 10:30', phone:'+971 58 ••• 6054', email:'salma.alkindi@example.com', bkDate:'23 Nov 2026', plan:'Bronze', amt:6825},
-  {id:'nouf', mrn:'MRN-203740', lid:'LD-26-0338', name:'Nouf Al Jaberi', score:78, status:'Converted', subStatus:'Enrolled', banking:'Private', leadType:'Cord Blood', payment:'Done', edd:'2026-12-06', hospital:'NMC Royal Hospital – MBZ City', source:'Instagram', assignee:'Saif Al Nuaimi', priority:'Medium', created:'26 Oct 2026, 16:15', upd:'10 Nov 2026, 10:30', phone:'+971 50 ••• 3386', email:'nouf.aljaberi@example.com', bkDate:'10 Nov 2026', plan:'Silver', amt:9975}
+  {id:'priya', lid:'LD-26-0431', name:'Mariam Al Mazrouei', score:82, status:'New', subStatus:'Enquiry', banking:'Private', leadType:'Cord Blood', edd:'2026-12-28', hospital:'Danat Al Emarat Hospital', source:'Website', assignee:'Maryam Al Blooshi', priority:'High', created:'14 Dec 2026, 10:42', upd:'14 Dec 2026, 10:42', phone:'+971 50 ••• 1204', email:'mariam.almazrouei@example.com'},
+  {id:'ananya', emiratesId:'784-1994-3827164-5', lid:'LD-26-0398', name:'Fatima Al Nuaimi', score:91, status:'Follow-up', subStatus:'Ready to enroll', banking:'Private', leadType:'Cord Blood', edd:'2027-01-02', hospital:'Corniche Hospital', source:'DRO', assignee:'Khalid Al Marri', priority:'High', created:'02 Dec 2026, 16:05', upd:'14 Dec 2026, 11:30', phone:'+971 52 ••• 3871', email:'fatima.alnuaimi@example.com'},
+  {id:'fatima', lid:'LD-26-0420', name:'Noura Al Ketbi', score:64, status:'Converted', subStatus:'Enrollment pending', banking:'Private', leadType:'Cord Blood', edd:'2027-02-20', hospital:'NMC Royal Hospital – Khalifa City', source:'Facebook', assignee:'Maryam Al Blooshi', priority:'Medium', created:'09 Dec 2026, 11:20', upd:'13 Dec 2026, 17:45', phone:'+971 55 ••• 6620', email:'noura.alketbi@example.com'},
+  {id:'sneha', emiratesId:'784-1991-6042938-2', mrn:'MRN-204118', lid:'LD-26-0367', name:'Hessa Al Shamsi', score:96, status:'Converted', subStatus:'Enrolled', banking:'Private', leadType:'Cord Blood', edd:'2026-12-24', hospital:'Danat Al Emarat Hospital', source:'Hospital Database', assignee:'Saif Al Nuaimi', priority:'High', created:'18 Nov 2026, 09:15', upd:'10 Dec 2026, 12:05', phone:'+971 50 ••• 9145', email:'hessa.alshamsi@example.com'},
+  {id:'kavya', mrn:'MRN-204097', lid:'LD-26-0372', name:'Shamma Al Hammadi', score:88, status:'Converted', subStatus:'Enrolled', banking:'Private', leadType:'Cord Blood', edd:'2027-01-10', hospital:'NMC Royal Hospital – Abu Dhabi', source:'Telesales', assignee:'Khalid Al Marri', priority:'Medium', created:'25 Nov 2026, 14:48', upd:'12 Dec 2026, 10:20', phone:'+971 56 ••• 2038', email:'shamma.alhammadi@example.com'},
+  {id:'aisha', lid:'LD-26-0428', name:'Aisha Al Mansoori', score:73, status:'Follow-up', subStatus:'Ready to enroll', banking:'Private', leadType:'Cord Blood', edd:'2026-12-30', hospital:'Kanad Hospital', source:'Instagram', assignee:'Saif Al Nuaimi', priority:'High', created:'11 Dec 2026, 18:30', upd:'15 Dec 2026, 09:10', phone:'+971 50 ••• 4421', email:'aisha.almansoori@example.com'},
+  {id:'meera', lid:'LD-26-0433', name:'Maitha Al Suwaidi', score:47, status:'New', subStatus:'Enquiry', banking:'Public', leadType:'Cord Blood', edd:'2027-03-15', hospital:'Corniche Hospital', source:'Website', assignee:'Maryam Al Blooshi', priority:'Low', created:'15 Dec 2026, 08:55', upd:'15 Dec 2026, 08:55', phone:'+971 54 ••• 7702', email:'maitha.alsuwaidi@example.com'},
+  {id:'sana', lid:'LD-26-0425', name:'Latifa Al Dhaheri', score:58, status:'New', subStatus:'Counselling booked', banking:'Private', leadType:'Cord Blood', edd:'2027-01-08', hospital:'NMC Royal Hospital – MBZ City', source:'Facebook', assignee:'Khalid Al Marri', priority:'Medium', created:'13 Dec 2026, 12:10', upd:'13 Dec 2026, 12:10', phone:'+971 58 ••• 1196', email:'latifa.aldhaheri@example.com'},
+  {id:'ritika', mrn:'MRN-203865', lid:'LD-26-0351', name:'Amna Al Kaabi', score:94, status:'Converted', subStatus:'Enrolled', banking:'Private', leadType:'Cord Blood', edd:'2026-11-30', hospital:'NMC Royal Hospital – Abu Dhabi', source:'Hospital Database', assignee:'Saif Al Nuaimi', priority:'High', created:'05 Nov 2026, 10:00', upd:'28 Nov 2026, 15:40', phone:'+971 50 ••• 5583', email:'amna.alkaabi@example.com'},
+  {id:'lakshmi', mrn:'MRN-204072', lid:'LD-26-0369', name:'Alia Al Falasi', score:79, status:'Converted', subStatus:'Enrolled', banking:'Public', leadType:'Cord Blood', edd:'2027-01-05', hospital:'Corniche Hospital', source:'Hospital Database', assignee:'Maryam Al Blooshi', priority:'Medium', created:'20 Nov 2026, 11:00', upd:'09 Dec 2026, 16:10', phone:'+971 52 ••• 8047', email:'alia.alfalasi@example.com'},
+  {id:'nadia', lid:'LD-26-0394', name:'Reem Al Qubaisi', score:67, status:'Converted', subStatus:'Enrolled', banking:'Private', leadType:'Cord Blood', edd:'2027-01-22', hospital:'Kanad Hospital', source:'DRO', assignee:'Saif Al Nuaimi', priority:'Medium', created:'01 Dec 2026, 13:25', upd:'15 Dec 2026, 18:00', phone:'+971 55 ••• 7310', email:'reem.alqubaisi@example.com'},
+  {id:'pooja', mrn:'MRN-204156', lid:'LD-26-0371', name:'Moza Al Mheiri', score:85, status:'Converted', subStatus:'Enrolled', banking:'Private', leadType:'Cord Blood', edd:'2027-01-14', hospital:'NMC Royal Hospital – Abu Dhabi', source:'Website', assignee:'Khalid Al Marri', priority:'High', created:'22 Nov 2026, 17:05', upd:'14 Dec 2026, 14:35', phone:'+971 56 ••• 4419', email:'moza.almheiri@example.com'},
+  {id:'harini', mrn:'MRN-203944', lid:'LD-26-0358', name:'Sheikha Al Remeithi', score:71, status:'Converted', subStatus:'Enrolled', banking:'Public', leadType:'Cord Blood', edd:'2026-12-12', hospital:'NMC Specialty Hospital – Al Ain', source:'WhatsApp', assignee:'Maryam Al Blooshi', priority:'Medium', created:'12 Nov 2026, 10:30', upd:'06 Dec 2026, 11:50', phone:'+971 50 ••• 6672', email:'sheikha.alremeithi@example.com'},
+  {id:'salama', mrn:'MRN-203791', lid:'LD-26-0344', name:'Salama Al Ameri', score:76, status:'Converted', subStatus:'Enrolled', banking:'Private', leadType:'Cord Blood', edd:'2026-12-09', hospital:'Kanad Hospital', source:'DRO', assignee:'Saif Al Nuaimi', priority:'Medium', created:'30 Oct 2026, 12:40', upd:'11 Dec 2026, 09:30', phone:'+971 56 ••• 8813', email:'salama.alameri@example.com'},
+  {id:'zoya', lid:'LD-26-0415', name:'Hind Al Zaabi', score:54, status:'Converted', subStatus:'Enrolled', banking:'Private', leadType:'Cord Blood', edd:'2027-01-18', hospital:'Danat Al Emarat Hospital', source:'Instagram', assignee:'Khalid Al Marri', priority:'Medium', created:'07 Dec 2026, 15:15', upd:'15 Dec 2026, 12:40', phone:'+971 54 ••• 3925', email:'hind.alzaabi@example.com'},
+  {id:'divya', lid:'LD-26-0377', name:'Khawla Al Marzooqi', score:35, status:'Denied', subStatus:'Chose another bank', banking:'Private', leadType:'Cord Blood', edd:'2027-02-05', hospital:'NMC Royal Hospital – Khalifa City', source:'Website', assignee:'Maryam Al Blooshi', priority:'Low', created:'28 Nov 2026, 15:22', upd:'08 Dec 2026, 13:00', phone:'+971 52 ••• 0758', email:'khawla.almarzooqi@example.com'},
+  {id:'unknown', lid:'LD-26-0422', name:'Unknown caller', score:31, status:'Invalid', subStatus:'Wrong number', banking:'', leadType:'', edd:'', hospital:'', source:'Telesales', assignee:'Khalid Al Marri', priority:'Low', created:'10 Dec 2026, 21:03', upd:'11 Dec 2026, 10:15', phone:'+971 50 ••• 0000', email:''},
+  {id:'ameena', mrn:'MRN-203902', lid:'LD-26-0355', name:'Ameena Al Marar', score:87, status:'Converted', subStatus:'Enrolled', banking:'Private', leadType:'Cord Blood', edd:'2026-12-14', hospital:'Danat Al Emarat Hospital', source:'Website', assignee:'Sara Al Hosani', priority:'High', created:'10 Nov 2026, 09:40', upd:'26 Nov 2026, 10:30', phone:'+971 55 ••• 2917', email:'ameena.almarar@example.com'},
+  {id:'salma', mrn:'MRN-203878', lid:'LD-26-0349', name:'Salma Al Kindi', score:83, status:'Converted', subStatus:'Enrolled', banking:'Private', leadType:'Cord Blood', edd:'2026-12-11', hospital:'Corniche Hospital', source:'DRO', assignee:'Khalid Al Marri', priority:'Medium', created:'04 Nov 2026, 13:20', upd:'23 Nov 2026, 10:30', phone:'+971 58 ••• 6054', email:'salma.alkindi@example.com'},
+  {id:'nouf', mrn:'MRN-203740', lid:'LD-26-0338', name:'Nouf Al Jaberi', score:78, status:'Converted', subStatus:'Enrolled', banking:'Private', leadType:'Cord Blood', edd:'2026-12-06', hospital:'NMC Royal Hospital – MBZ City', source:'Instagram', assignee:'Saif Al Nuaimi', priority:'Medium', created:'26 Oct 2026, 16:15', upd:'10 Nov 2026, 10:30', phone:'+971 50 ••• 3386', email:'nouf.aljaberi@example.com'}
 ];
 // Sample Emirates IDs for leads that don't have one written in above.
 BASE.forEach(function (l, i) {
@@ -33,8 +32,7 @@ BASE.forEach(function (l, i) {
 });
 var BYID = {}; BASE.forEach(function (l) { BYID[l.id] = l; });
 seedEnrollments(BYID);
-// Fields the Update Lead form can change. Lead type, Emirates ID and source are read-only. Payment is set by the
-// booking and payment flow, and consent belongs to the enrollment.
+// Fields the Update Lead form can change. Lead type, Emirates ID and source are read-only.
 var FIELDS = ['banking','hospital','edd','status','subStatus','priority','assignee'];
 var E_FIELDS = ['status','banking','hospital','edd','assignee'];
 var E_LBL = { status: 'Enrollment status', banking: 'Banking type', hospital: 'Hospital', edd: 'EDD', assignee: 'Assignee' };
@@ -120,64 +118,46 @@ function aed(n) { return 'AED ' + String(Math.round(n)).replace(/\B(?=(\d{3})+(?
 function isSoon(l) { var d = daysTo(l.edd); return !!(OPEN[l.status] && d !== null && d >= 0 && d < 21); }
 // Banking follows the booked plan, since that is what was paid for.
 function isPubPlan(l) { return /^Public/.test(l.plan || ''); }
-// An enrollment can be created once payment is done. Public banking has no payment.
-function canEnroll(l) { return !isClosed(l) && !!l.plan && (l.payment === 'Done' || isPubPlan(l)); }
+// The lead ends when the patient agrees to go ahead with the collection. From then on it can be enrolled.
+// Services, payment, consent and sample belong to the enrollment.
+function canEnroll(l) { return l.status === 'Converted' || l.subStatus === 'Ready to enroll'; }
 function decorate(l) {
-  var days = daysTo(l.edd), enr = enrOf(l.id), ready = canEnroll(l), noBook = isClosed(l) || ready || !!enr;
+  var days = daysTo(l.edd), enr = enrOf(l.id), ready = canEnroll(l);
   return Object.assign({}, l, {
     cls: CLS[l.status], scoreCls: l.score > 80 ? 'sc-hi' : (l.score >= 50 ? 'sc-mid' : 'sc-lo'), prioColor: PRIO[l.priority] || '#D1D5DB', enrId: enr ? enr.id : '', enrPending: ready && !enr,
-    enrHint: enr || ready ? '' : (isClosed(l) ? 'A ' + l.status.toLowerCase() + ' lead can’t be enrolled' : (l.plan ? 'Available once payment is done' : 'Book services first, then take payment')),
-    subStatusD: l.subStatus || '—', planD: l.plan || 'Not booked', eidD: l.emiratesId || '—',
-    payD: l.payment === NA ? 'N/A' : l.payment, payCls: l.payment === 'Done' ? 'p-con' : (l.payment === 'Pending' ? 'p-fu' : 'p-inv'),
+    enrHint: enr || ready ? '' : (isClosed(l) ? 'A ' + l.status.toLowerCase() + ' lead can’t be enrolled' : 'Available once the patient agrees to go ahead'),
+    subStatusD: l.subStatus || '—', eidD: l.emiratesId || '—',
     soon: isSoon(l), soonLabel: days === 0 ? 'today' : 'in ' + days + 'd',
     eddD: fmt(l.edd), eddS: fmtS(l.edd), hospitalD: l.hospital || '—', bankingD: l.banking || '—', leadTypeD: l.leadType || '—', emailD: l.email || '—',
-    noBook: noBook, bookOpacity: noBook ? 0.5 : 1, bookHint: isClosed(l) ? 'Services can’t be booked for a ' + l.status.toLowerCase() + ' lead' : (noBook ? 'Services are already booked' : 'Book cord blood collection'),
     ini: initials(l.assignee)
   });
 }
 function initials(n) { return n.split(' ').map(function (p) { return p[0]; }).filter(function (c, i, a) { return i === 0 || i === a.length - 1; }).join(''); }
 function decorateEnr(e) {
-  var days = daysTo(e.edd), l = BYID[e.leadId], waiting = E_STATUS.indexOf(e.status) < 3;
+  var days = daysTo(e.edd), l = BYID[e.leadId], waiting = E_STATUS.indexOf(e.status) < 4, pub = isPubPlan(e), paid = e.payment === 'Done';
   var tags = [];
   if (e.collection === 'Missed') tags.push({ label: 'Missed collection', cls: 'tg-mis' });
   if (e.cert === 'Issued') tags.push({ label: 'Certificate issued', cls: 'tg-cert' });
-  return Object.assign({}, e, { dispatches: (e.dispatches || []).map(function (x) { var s = stamp(x.at); return Object.assign({ atD: s.d + ' · ' + s.t }, x); }), cls: E_CLS[e.status], lid: l.lid, leadName: l.name, mrnD: e.mrn || 'MRN pending', planD: e.plan || '—', amtD: aed(e.amt || 0), tags: tags, ini: initials(e.assignee),
-    payLabel: isPubPlan(e) ? 'Not required' : 'Paid', payCls: isPubPlan(e) ? 'p-inv' : 'p-con', eddD: fmt(e.edd), dobD: fmt(e.dob), createdD: e.created.split(',')[0],
+  return Object.assign({}, e, { dispatches: (e.dispatches || []).map(function (x) { var s = stamp(x.at); return Object.assign({ atD: s.d + ' · ' + s.t }, x); }), cls: E_CLS[e.status], lid: l.lid, leadName: l.name, mrnD: e.mrn || 'MRN pending', planD: e.plan || 'Not booked', settled: pub || paid, amtD: aed(e.amt || 0), tags: tags, ini: initials(e.assignee),
+    payLabel: paid ? 'Paid' : (pub ? 'Not required' : (e.plan ? 'Link sent' : 'Not booked')), payCls: paid ? 'p-con' : (!pub && e.plan ? 'p-fu' : 'p-inv'), eddD: fmt(e.edd), dobD: fmt(e.dob), createdD: e.created.split(',')[0],
     soon: waiting && days !== null && days >= 0 && days < 21, soonLabel: days === 0 ? 'today' : 'in ' + days + 'd' });
 }
 function dispatchNote(x) { return x.kits.join(', ') + ' handed to ' + x.driver; }
 function enrHistory(e) {
   var c = stamp(e.created), u = stamp(e.upd), l = BYID[e.leadId], out = [];
-  if (e.status !== 'Consent pending') out.push({ d: u.d, t: u.t, fl: 'Enrollment status', fv: e.status, rm: 'No Remarks', by: e.assignee });
+  if (E_STATUS.indexOf(e.status) > 1) out.push({ d: u.d, t: u.t, fl: 'Enrollment status', fv: e.status, rm: 'No Remarks', by: e.assignee });
   (e.dispatches || []).forEach(function (x) { var s = stamp(x.at); out.push({ d: s.d, t: s.t, ti: 'Kit Dispatched', rm: dispatchNote(x), by: e.assignee }); });
-  out.push({ d: c.d, t: c.t, ti: 'Enrollment Created', rm: 'From lead ' + l.lid + '. Status: Consent pending', by: e.by || e.assignee });
+  if (e.payment === 'Done') { var p = stamp(e.bkDate + ', 11:20'); out.push({ d: p.d, t: p.t, ti: 'Payment Received', rm: e.plan + ' · ' + aed(e.amt), by: 'System' }); }
+  if (e.plan) { var b = stamp(e.bkDate + ', 10:45'); out.push({ d: b.d, t: b.t, ti: 'Services Booked', rm: e.plan + ' · ' + aed(e.amt), by: e.assignee }); }
+  out.push({ d: c.d, t: c.t, ti: 'Enrollment Created', rm: 'From lead ' + l.lid + '. Status: Payment pending', by: e.by || e.assignee });
   return out;
 }
-var PATH = ['Enquiry','Follow-up','Banking Selection','Payment','Recruitment'];
 function isClosed(l) { return l.status === 'Denied' || l.status === 'Invalid'; }
-// The lead ends at Recruitment, which is complete once its enrollment is created.
-function stageIdx(l) {
-  if (enrOf(l.id) || canEnroll(l)) return 4;
-  if (l.plan) return 3;
-  if (l.status === 'Converted' || l.subStatus === 'Ready to enroll') return 2;
-  return l.status === 'New' ? 0 : 1;
-}
-function pathOf(l) {
-  var i = stageIdx(l), won = !!enrOf(l.id), shut = isClosed(l) && !won, last = shut ? (l.status === 'Invalid' ? 0 : Math.max(1, i - 1)) : i - 1;
-  return PATH.map(function (p, k) {
-    var na = k === 3 && isPubPlan(l), cls = '';
-    if (k === 4 && won) cls = 'ok';
-    else if (na) cls = 'skip';
-    else if (k <= last) cls = 'done';
-    else if (k === i && !shut) cls = 'cur';
-    return { label: na ? 'Payment (N/A)' : p, cls: cls, done: cls === 'done' || cls === 'ok', lost: false, cur: k === i && !shut ? 'step' : 'false' };
-  });
-}
 function history(l) {
   var c = stamp(l.created), u = stamp(l.upd || l.created), out = [];
   if (l.status === 'Follow-up') out.push({ d: u.d, t: u.t, fl: 'Lead status', fv: 'follow_up', rm: 'Sub-status: ' + l.subStatus, by: l.assignee });
   if (l.status === 'Converted') {
-    out.push({ d: u.d, t: u.t, ti: 'Lead Converted', rm: 'Services booked, ready for enrollment', by: 'System' });
+    out.push({ d: u.d, t: u.t, ti: 'Lead Converted', rm: 'Patient agreed to go ahead with the collection', by: 'System' });
     out.push({ d: u.d, t: u.t, fl: 'Lead sub-status', fv: snake(l.subStatus), rm: 'No Remarks', by: l.assignee });
   }
   if (l.status === 'Denied' || l.status === 'Invalid') out.push({ d: u.d, t: u.t, fl: 'Lead status', fv: snake(l.status), rm: 'Sub-status: ' + l.subStatus, by: l.assignee });
@@ -187,6 +167,11 @@ function history(l) {
 function initBk(l, step, preset) {
   return { open: true, step: step === 'plan' ? 'bank' : (step || 'bank'), banking: l.banking === 'Public' ? 'Public' : 'Private', plan: preset ? 'silver' : '',
     addons: preset ? { tissue: true } : {}, ch: { sms: true, wa: true, email: true } };
+}
+// Transactions of a decorated enrollment. Empty until services are booked. Also used on call details.
+function enrTx(e) {
+  var pub = isPubPlan(e), paid = e.payment === 'Done';
+  return e.plan ? [{ ref: 'TXN-' + e.id.slice(4), date: e.bkDate || '—', desc: 'Cord blood banking · ' + e.plan, amt: e.amtD, status: paid ? 'Paid' : (pub ? 'No charge' : 'Link sent'), cls: paid ? 'p-con' : (pub ? 'p-inv' : 'p-fu') }] : [];
 }
 class Component extends DCLogic {
   eff(id) { var ov = (this.state && this.state.ov) || {}; return Object.assign({ emiratesId: '' }, BYID[id], ov[id]); }
@@ -209,11 +194,11 @@ class Component extends DCLogic {
 
     // Leads list
     var status = st.status || 'All', rf = st.rf || 'All', q = st.quick || {};
-    var passQ = function (l) { return (!q.edd || l.soon) && (!q.pay || l.payment === 'Pending') && (!q.enr || l.enrPending); };
+    var passQ = function (l) { return (!q.edd || l.soon) && (!q.enr || l.enrPending); };
     var passS = function (l) { return status === 'All' || l.status === status; };
     var passR = function (l) { return status === 'All' || rf === 'All' || l.subStatus === rf; };
     var rowsQ = allL.filter(passQ), rowsS = allL.filter(function (l) { return passS(l) && passR(l); });
-    var rows = allL.filter(function (l) { return passQ(l) && passS(l) && passR(l); }).map(function (l) { var tg = []; if (l.payment === 'Pending') tg.push({ label: 'Payment pending', cls: 'tg-flag' }); if (l.enrPending) tg.push({ label: 'Enrollment pending', cls: 'tg-flag' }); return Object.assign({}, l, { open: open(l.id), tags: tg, hasTags: tg.length > 0 }); });
+    var rows = allL.filter(function (l) { return passQ(l) && passS(l) && passR(l); }).map(function (l) { var tg = []; if (l.enrPending) tg.push({ label: 'Enrollment pending', cls: 'tg-flag' }); return Object.assign({}, l, { open: open(l.id), tags: tg, hasTags: tg.length > 0 }); });
     var toggle = function (k) { return function () { var n = Object.assign({}, q); n[k] = !n[k]; self.setState({ quick: n , lp: Object.assign({}, st.lp, { page: 1 }) }); }; };
     var statusChips = ['All','New','Follow-up','Converted','Denied','Invalid'].map(function (s) {
       return { label: s, on: status === s, cls: on(status === s), count: s === 'All' ? rowsQ.length : rowsQ.filter(function (l) { return l.status === s; }).length, pick: function () { self.setState({ status: s, rf: 'All' , lp: Object.assign({}, st.lp, { page: 1 }) }); } };
@@ -248,80 +233,9 @@ class Component extends DCLogic {
     };
     var hist = ((st.hx || {})[leadId] || []).concat(history(BYID[leadId])).map(function (e, i) { return Object.assign({ ti: '', fl: '', fv: '' }, e, { top: i === 0 ? 'top' : '' }); });
     var tab = st.tab || 'details';
-    var TABS = [['details','Lead Details'],['tx','Transactions'],['assoc','Associated Leads'],['comms','Communication History'],['tasks','Associated Tasks'],['act','Activity History']];
+    var TABS = [['details','Lead Details'],['assoc','Associated Leads'],['comms','Communication History'],['tasks','Associated Tasks'],['act','Activity History']];
     var dTabs = TABS.map(function (t) { return { label: t[1], on: tab === t[0], cls: on(tab === t[0]), pick: function () { self.setState({ tab: t[0] }); } }; });
     var EMPTY = { assoc: 'associated leads', comms: 'communication history', tasks: 'associated tasks' };
-    var txs = cur.plan ? [{ ref: cur.txRef || 'TXN-' + cur.lid.slice(3), date: cur.bkDate || '—', desc: 'Cord blood banking · ' + cur.plan, amt: aed(cur.amt || 0),
-      status: cur.payment === 'Done' ? 'Paid' : (isPubPlan(cur) ? 'No charge' : 'Link sent'), cls: cur.payment === 'Done' ? 'p-con' : (isPubPlan(cur) ? 'p-inv' : 'p-fu') }] : [];
-
-    var parts = (cur.plan || '').split(' + '), pubPlan = isPubPlan(cur);
-    var svc = { has: !!cur.plan, ref: cur.txRef || 'BK-' + cur.lid.slice(3), bookedOn: cur.bkDate || '—', bank: pubPlan ? 'Public' : 'Private',
-      planName: pubPlan ? 'Public (AED 0)' : parts[0], addons: pubPlan ? '—' : (parts.slice(1).join(', ') || 'None'), total: aed(cur.amt || 0),
-      payLabel: cur.payment === 'Done' ? 'Paid' : (cur.payment === 'Pending' ? 'Awaiting payment' : 'No charge'),
-      payCls: cur.payment === 'Done' ? 'p-con' : (cur.payment === 'Pending' ? 'p-fu' : 'p-inv'), canResend: cur.payment === 'Pending' };
-
-    // Book services
-    var B = st.bk !== undefined ? st.bk : (this.props.startModal && ['create', 'enroll'].indexOf(this.props.startModal) < 0 ? initBk(cur, this.props.startModal, true) : { open: false });
-    var setB = function (p) { self.setState({ bk: Object.assign({}, B, p) }); };
-    var isPriv = B.banking !== 'Public';
-    var plan = PLANS.filter(function (p) { return p.id === B.plan; })[0];
-    var adds = ADDONS.filter(function (a) { return (B.addons || {})[a.id]; });
-    var steps = isPriv ? [['bank','Banking & plan'],['addons','Add-ons'],['summary','Review']] : [['bank','Banking type'],['summary','Review']];
-    var idx = B.step === 'done' ? steps.length : steps.map(function (x) { return x[0]; }).indexOf(B.step);
-    var lines = isPriv
-      ? (plan ? [{ label: plan.name + ' plan', amt: aed(plan.price) }] : []).concat(adds.map(function (a) { return { label: a.name, amt: aed(a.price) }; }))
-      : [{ label: 'Public banking plan', amt: aed(0) }];
-    var sub = isPriv ? (plan ? plan.price : 0) + adds.reduce(function (t, a) { return t + a.price; }, 0) : 0;
-    var vat = Math.round(sub * VAT), total = sub + vat;
-    var chOn = B.ch || {}, chNames = CHANS.filter(function (x) { return chOn[x[0]]; }).map(function (x) { return x[1]; });
-    var planLabel = isPriv ? (plan ? plan.name : '') + (adds.length ? ' + ' + adds.map(function (a) { return a.name; }).join(' + ') : '') : 'Public (AED 0)';
-    var ref = 'BK-' + cur.lid.slice(3);
-    var commit = function () {
-      var ov = Object.assign({}, st.ov), hx = Object.assign({}, st.hx), s = nowStamp();
-      ov[leadId] = Object.assign({}, ov[leadId], { banking: B.banking, plan: planLabel, amt: total, txRef: ref, bkDate: TODAY_D, payment: isPriv ? 'Pending' : NA },
-        isPriv ? null : { status: 'Converted', subStatus: 'Enrollment pending' });
-      hx[leadId] = [{ d: s.d, t: s.t, ti: 'Services Booked', rm: planLabel + ' · ' + aed(total) + (isPriv ? '. Payment link sent via ' + chNames.join(', ') : ''), by: 'You' }].concat(hx[leadId] || []);
-      self.setState({ ov: ov, hx: hx, draft: null, draftFor: null, bk: Object.assign({}, B, { step: 'done' }) });
-    };
-    var nextStep = function () {
-      if (B.step === 'bank') return setB({ step: isPriv ? 'addons' : 'summary' });
-      if (B.step === 'addons') return setB({ step: 'summary' });
-      if (B.step === 'summary') return commit();
-      setB({ open: false });
-    };
-    var backStep = function () { setB({ step: B.step === 'summary' && isPriv ? 'addons' : 'bank' }); };
-    var bk = {
-      open: !!B.open, close: function () { setB({ open: false }); }, showSteps: B.step !== 'done',
-      steps: steps.map(function (x, i) { return { n: i + 1, label: x[1], cls: i < idx ? 'done' : (i === idx ? 'cur' : ''), more: i < steps.length - 1 }; }),
-      sBank: B.step === 'bank', sAdd: B.step === 'addons', sSum: B.step === 'summary', sDone: B.step === 'done',
-      isPriv: isPriv, isPub: !isPriv, privCls: isPriv ? 'rc on' : 'rc', pubCls: !isPriv ? 'rc on' : 'rc',
-      leadPriv: cur.banking === 'Private', leadPub: cur.banking === 'Public',
-      pickPriv: function () { setB({ banking: 'Private' }); }, pickPub: function () { setB({ banking: 'Public' }); },
-      plans: PLANS.map(function (p) { return Object.assign({}, p, { priceD: aed(p.price), on: B.plan === p.id, cls: B.plan === p.id ? 'rc on' : 'rc', pick: function () { setB({ plan: p.id }); } }); }),
-      addons: ADDONS.map(function (a) { var o = !!(B.addons || {})[a.id]; return Object.assign({}, a, { priceD: aed(a.price), on: o, cls: o ? 'rc on' : 'rc', toggle: function () { var n = Object.assign({}, B.addons); n[a.id] = !n[a.id]; setB({ addons: n }); } }); }),
-      lines: lines, subD: aed(sub), vatD: aed(vat), totalD: aed(total), bankLabel: isPriv ? 'Private banking' : 'Public banking', planLabel: planLabel, ref: ref,
-      chans: CHANS.map(function (x) { var o = !!chOn[x[0]]; return { label: x[1], on: o, cls: on(o), toggle: function () { var n = Object.assign({}, chOn); n[x[0]] = !n[x[0]]; setB({ ch: n }); } }; }),
-      canBack: B.step === 'addons' || B.step === 'summary', back: backStep, next: nextStep,
-      canCopy: B.step === 'done' && isPriv, copyLabel: B.copied ? 'Link copied' : 'Copy payment link', copy: function () { setB({ copied: true }); },
-      showTotal: isPriv && B.step === 'addons',
-      cta: B.step === 'summary' ? (isPriv ? 'Send payment link' : 'Confirm booking') : (B.step === 'done' ? 'Done' : 'Continue'),
-      ctaDisabled: (B.step === 'bank' && isPriv && !plan) || (B.step === 'summary' && isPriv && !chNames.length),
-      doneTitle: isPriv ? 'Payment link sent' : 'Collection booked',
-      amtLabel: isPriv ? 'Amount due' : 'Amount', sentLabel: isPriv ? 'Link sent via' : 'Payment', sentTo: isPriv ? chNames.join(', ') : 'Not required',
-      statusLabel: isPriv ? 'Awaiting payment' : 'Enrollment pending',
-      nextSteps: (isPriv
-        ? ['The patient pays using the link.', 'Create the enrollment from this lead once payment is done.', 'Consent, kit and sample are then tracked in the enrollment.']
-        : ['Create the enrollment from this lead.', 'Consent, kit and sample are then tracked in the enrollment.']).map(function (t) { return { t: t }; })
-    };
-
-    // Payment is normally confirmed by the payment gateway. This lets staff record it by hand.
-    var markPaid = function () {
-      var ov = Object.assign({}, st.ov), hx = Object.assign({}, st.hx), s = nowStamp();
-      ov[leadId] = Object.assign({}, ov[leadId], { payment: 'Done', status: 'Converted', subStatus: 'Enrollment pending' });
-      hx[leadId] = [{ d: s.d, t: s.t, ti: 'Payment Received', rm: cur.plan + ' · ' + aed(cur.amt || 0), by: 'You' }].concat(hx[leadId] || []);
-      self.setState({ ov: ov, hx: hx, draft: null, draftFor: null });
-    };
-
     // Enrollments
     var effE = function (e) { return Object.assign({}, e, (st.eov || {})[e.id]); };
     var enrAll = ENR.map(function (e) { return decorateEnr(effE(e)); });
@@ -338,6 +252,75 @@ class Component extends DCLogic {
     // Enrollment details
     var selId = st.enrSel || this.props.startEnr, sel = enrAll.filter(function (e) { return e.id === selId; })[0] || enrAll[0];
     var ed = st.edraft || E_FIELDS.reduce(function (m, k) { m[k] = sel[k] || ''; return m; }, {});
+    // Changes the open enrollment, optionally with a new status, and writes one history entry.
+    var logEnr = function (patch, status, entry, more) {
+      var eov = Object.assign({}, st.eov), ehx = Object.assign({}, st.ehx), s = nowStamp();
+      eov[sel.id] = Object.assign({}, eov[sel.id], patch, status ? { status: status, reached: status } : null);
+      ehx[sel.id] = [Object.assign({ d: s.d, t: s.t, by: 'You' }, entry)].concat(ehx[sel.id] || []);
+      self.setState(Object.assign({ eov: eov, ehx: ehx, edraft: null, esaved: false }, more));
+    };
+    // Book services
+    var B = st.bk !== undefined ? st.bk : (screen === 'enrollment' && ['plan', 'summary', 'done'].indexOf(this.props.startModal) >= 0 ? initBk(sel, this.props.startModal, true) : { open: false });
+    var setB = function (p) { self.setState({ bk: Object.assign({}, B, p) }); };
+    var isPriv = B.banking !== 'Public';
+    var plan = PLANS.filter(function (p) { return p.id === B.plan; })[0];
+    var adds = ADDONS.filter(function (a) { return (B.addons || {})[a.id]; });
+    var steps = isPriv ? [['bank','Banking & plan'],['addons','Add-ons'],['summary','Review']] : [['bank','Banking type'],['summary','Review']];
+    var idx = B.step === 'done' ? steps.length : steps.map(function (x) { return x[0]; }).indexOf(B.step);
+    var lines = isPriv
+      ? (plan ? [{ label: plan.name + ' plan', amt: aed(plan.price) }] : []).concat(adds.map(function (a) { return { label: a.name, amt: aed(a.price) }; }))
+      : [{ label: 'Public banking plan', amt: aed(0) }];
+    var sub = isPriv ? (plan ? plan.price : 0) + adds.reduce(function (t, a) { return t + a.price; }, 0) : 0;
+    var vat = Math.round(sub * VAT), total = sub + vat;
+    var chOn = B.ch || {}, chNames = CHANS.filter(function (x) { return chOn[x[0]]; }).map(function (x) { return x[1]; });
+    var planLabel = isPriv ? (plan ? plan.name : '') + (adds.length ? ' + ' + adds.map(function (a) { return a.name; }).join(' + ') : '') : 'Public (AED 0)';
+    var ref = 'BK-' + sel.id.slice(4);
+    // Private banking waits for the payment. Public banking has none, so it goes straight to consent.
+    var commit = function () {
+      logEnr({ banking: B.banking, plan: planLabel, amt: total, bkRef: ref, bkDate: TODAY_D, payment: isPriv ? 'Pending' : 'None' }, isPriv ? null : 'Consent pending',
+        { ti: 'Services Booked', rm: planLabel + ' · ' + aed(total) + (isPriv ? '. Payment link sent via ' + chNames.join(', ') : '. No payment needed') }, { bk: Object.assign({}, B, { step: 'done' }) });
+    };
+    var nextStep = function () {
+      if (B.step === 'bank') return setB({ step: isPriv ? 'addons' : 'summary' });
+      if (B.step === 'addons') return setB({ step: 'summary' });
+      if (B.step === 'summary') return commit();
+      setB({ open: false });
+    };
+    var backStep = function () { setB({ step: B.step === 'summary' && isPriv ? 'addons' : 'bank' }); };
+    var bk = {
+      open: !!B.open, close: function () { setB({ open: false }); }, showSteps: B.step !== 'done',
+      steps: steps.map(function (x, i) { return { n: i + 1, label: x[1], cls: i < idx ? 'done' : (i === idx ? 'cur' : ''), more: i < steps.length - 1 }; }),
+      sBank: B.step === 'bank', sAdd: B.step === 'addons', sSum: B.step === 'summary', sDone: B.step === 'done',
+      isPriv: isPriv, isPub: !isPriv, privCls: isPriv ? 'rc on' : 'rc', pubCls: !isPriv ? 'rc on' : 'rc',
+      p: sel, prefPriv: sel.banking === 'Private', prefPub: sel.banking === 'Public',
+      pickPriv: function () { setB({ banking: 'Private' }); }, pickPub: function () { setB({ banking: 'Public' }); },
+      plans: PLANS.map(function (p) { return Object.assign({}, p, { priceD: aed(p.price), on: B.plan === p.id, cls: B.plan === p.id ? 'rc on' : 'rc', pick: function () { setB({ plan: p.id }); } }); }),
+      addons: ADDONS.map(function (a) { var o = !!(B.addons || {})[a.id]; return Object.assign({}, a, { priceD: aed(a.price), on: o, cls: o ? 'rc on' : 'rc', toggle: function () { var n = Object.assign({}, B.addons); n[a.id] = !n[a.id]; setB({ addons: n }); } }); }),
+      lines: lines, subD: aed(sub), vatD: aed(vat), totalD: aed(total), bankLabel: isPriv ? 'Private banking' : 'Public banking', planLabel: planLabel, ref: ref,
+      chans: CHANS.map(function (x) { var o = !!chOn[x[0]]; return { label: x[1], on: o, cls: on(o), toggle: function () { var n = Object.assign({}, chOn); n[x[0]] = !n[x[0]]; setB({ ch: n }); } }; }),
+      canBack: B.step === 'addons' || B.step === 'summary', back: backStep, next: nextStep,
+      canCopy: B.step === 'done' && isPriv, copyLabel: B.copied ? 'Link copied' : 'Copy payment link', copy: function () { setB({ copied: true }); },
+      showTotal: isPriv && B.step === 'addons',
+      cta: B.step === 'summary' ? (isPriv ? 'Send payment link' : 'Confirm booking') : (B.step === 'done' ? 'Done' : 'Continue'),
+      ctaDisabled: (B.step === 'bank' && isPriv && !plan) || (B.step === 'summary' && isPriv && !chNames.length),
+      doneTitle: isPriv ? 'Payment link sent' : 'Collection booked',
+      amtLabel: isPriv ? 'Amount due' : 'Amount', sentLabel: isPriv ? 'Link sent via' : 'Payment', sentTo: isPriv ? chNames.join(', ') : 'Not required',
+      statusLabel: isPriv ? 'Payment pending' : 'Consent pending',
+      nextSteps: (isPriv
+        ? ['The patient pays using the link.', 'Once payment is done, the enrollment moves to Consent pending.', 'Get the consent signed, then dispatch the kit.']
+        : ['The enrollment has moved to Consent pending.', 'Get the consent signed, then dispatch the kit.']).map(function (t) { return { t: t }; })
+    };
+
+    // Payment is normally confirmed by the payment gateway. This lets staff record it by hand.
+    var markPaid = function () {
+      logEnr({ payment: 'Done' }, 'Consent pending', { ti: 'Payment Received', rm: sel.plan + ' · ' + sel.amtD });
+      say('Payment recorded. The enrollment is now Consent pending');
+    };
+    var parts = (sel.plan || '').split(' + '), ePub = isPubPlan(sel);
+    var svc = { has: !!sel.plan, ref: sel.bkRef || 'BK-' + sel.id.slice(4), bookedOn: sel.bkDate || '—', bank: ePub ? 'Public' : 'Private', planName: ePub ? 'Public (AED 0)' : parts[0],
+      addons: ePub ? '—' : (parts.slice(1).join(', ') || 'None'), total: sel.amtD, payLabel: sel.payLabel, payCls: sel.payCls, unpaid: sel.payment === 'Pending', markPaid: markPaid,
+      book: function () { self.setState({ bk: initBk(sel, 'bank', false) }); }, resend: function () { say('Payment link sent again to ' + sel.name); } };
+
     var saveEnr = function () {
       var ch = E_FIELDS.filter(function (k) { return ed[k] !== (sel[k] || ''); }).map(function (k) { return E_LBL[k] + ': ' + (sel[k] || '—') + ' → ' + (ed[k] || '—'); }), files = st.upl || [];
       if (!ch.length && !files.length) { self.setState({ esaved: true }); return; }
@@ -355,20 +338,19 @@ class Component extends DCLogic {
       self.setState({ eov: eov, ehx: ehx, dsp: false });
       say('Dispatch saved for ' + sel.name);
     };
-    var eLead = self.eff(sel.leadId), eDesc = 'Cord blood banking · ' + sel.plan, ePub = isPubPlan(sel);
-    var eTx = [{ ref: eLead.txRef || 'TXN-' + sel.lid.slice(3), date: eLead.bkDate || '—', desc: eDesc, amt: sel.amtD, status: ePub ? 'No charge' : 'Paid', cls: ePub ? 'p-inv' : 'p-con' }];
-    if (sel.status === 'Refund processed' && !ePub) eTx.unshift({ ref: 'RFD-' + sel.lid.slice(3), date: sel.refundOn, desc: 'Refund · ' + sel.plan, amt: '- ' + sel.amtD, status: 'Refunded', cls: 'p-inv' });
+    var eTx = enrTx(sel);
+    if (sel.status === 'Refund processed' && !ePub) eTx.unshift({ ref: 'RFD-' + sel.id.slice(4), date: sel.refundOn, desc: 'Refund · ' + sel.plan, amt: '- ' + sel.amtD, status: 'Refunded', cls: 'p-inv' });
     var clock = nowS().slice(-5), DSP = { open: !!st.dsp, show: function () { self.setState({ dsp: true }); }, close: function () { self.setState({ dsp: false }); }, save: saveDispatch,
       now: { date: TODAY.getFullYear() + '-' + dd(TODAY.getMonth() + 1) + '-' + dd(TODAY.getDate()), time: clock },
       usedKits: enrAll.reduce(function (a, e) { return e.dispatches.reduce(function (b, x) { return b.concat(x.kits); }, a); }, []) };
-    var ENRV = { dsp: DSP, e: sel, txs: eTx, tab: st.etab || 'details', setTab: function (t) { self.setState({ etab: t }); }, path: enrPath(sel), history: ((st.ehx || {})[sel.id] || []).concat(enrHistory(ENR.filter(function (e) { return e.id === sel.id; })[0])).map(top),
+    var ENRV = { svc: svc, statuses: sel.settled ? E_STATUS.slice(1) : E_STATUS.slice(0, 1), dsp: DSP, e: sel, txs: eTx, tab: st.etab || 'details', setTab: function (t) { self.setState({ etab: t }); }, path: enrPath(sel), history: ((st.ehx || {})[sel.id] || []).concat(enrHistory(ENR.filter(function (e) { return e.id === sel.id; })[0])).map(top),
       d: ed, set: function (k, val) { var n = Object.assign({}, ed); n[k] = val; self.setState({ edraft: n, esaved: false }); }, save: saveEnr, saved: !!st.esaved,
       openLead: open(sel.leadId), back: function () { self.setState({ screen: 'enrollments' }); }, hospitals: HOSPITALS, assignees: AGENTS };
 
     // Create enrollment, from a lead
     var createEnr = function (x) {
       var id = nextEnrId(), at = nowS(), s = stamp(at), ov = Object.assign({}, st.ov), hx = Object.assign({}, st.hx);
-      ENR.unshift(Object.assign({}, x, { id: id, leadId: leadId, phone: cur.phone, mrn: cur.mrn || '', plan: cur.plan, amt: cur.amt || 0, status: 'Consent pending', reached: 'Consent pending', created: at, upd: at, by: 'You' }));
+      ENR.unshift(Object.assign({}, x, { id: id, leadId: leadId, phone: cur.phone, mrn: cur.mrn || '', plan: '', amt: 0, payment: '', status: 'Payment pending', reached: 'Payment pending', created: at, upd: at, by: 'You' }));
       ov[leadId] = Object.assign({}, ov[leadId], { status: 'Converted', subStatus: 'Enrolled' });
       hx[leadId] = [{ d: s.d, t: s.t, ti: 'Enrollment Created', rm: id, by: 'You' }].concat(hx[leadId] || []);
       openEnr(id)();
@@ -399,7 +381,7 @@ class Component extends DCLogic {
       { key: 'status', label: 'Enrollment status', options: E_STATUS },
       { key: 'hospital', label: 'Hospital', options: opts(enrAll, 'hospital') }
     ];
-    var Q = [['edd','EDD < 21 days','edd', function (l) { return l.soon; }], ['pay','Payment pending','pay', function (l) { return l.payment === 'Pending'; }], ['enr','Enrollment pending','userplus', function (l) { return l.enrPending; }]];
+    var Q = [['edd','EDD < 21 days','edd', function (l) { return l.soon; }], ['enr','Enrollment pending','userplus', function (l) { return l.enrPending; }]];
     var lChips = Q.map(function (x) { return { label: x[1], icon: x[2], on: !!q[x[0]], cls: on(q[x[0]]), count: rowsS.filter(x[3]).length, pick: toggle(x[0]) }; });
 
     var pgSet = function (k) { return function (p) { var n = Object.assign({ page: 1, size: 10 }, st[k], p); var o = {}; o[k] = n; self.setState(o); }; };
@@ -413,7 +395,7 @@ class Component extends DCLogic {
       var num = BASE.reduce(function (m, l) { return Math.max(m, +l.lid.slice(6)); }, 0) + 1, lid = 'LD-26-' + ('000' + num).slice(-4), id = 'n' + num;
       var sub = d.subStatus, made = nowS();
       var dg = d.digits, ph = maskPhone(d.code, dg);
-      var l = { id: id, lid: lid, name: d.name.trim(), score: newScore(d), status: d.status, subStatus: sub, banking: d.banking, leadType: 'Cord Blood', payment: NA, edd: d.edd, hospital: d.hospital,
+      var l = { id: id, lid: lid, name: d.name.trim(), score: newScore(d), status: d.status, subStatus: sub, banking: d.banking, leadType: 'Cord Blood', edd: d.edd, hospital: d.hospital,
         source: d.source, assignee: d.assignee || 'Unassigned', priority: d.priority, created: made, upd: made, phone: ph, email: d.email.trim(), emiratesId: d.eid.trim(), lang: d.lang };
       l.contactId = d.contactId; l.mrn = d.mrn;
       BASE.unshift(l); BYID[id] = l;
@@ -430,7 +412,7 @@ class Component extends DCLogic {
       cl: !!st.cl || (!st.clSeen && ws === 'cbo' && this.props.startModal === 'create'), openCreate: function () { self.setState({ cl: true, clSeen: true, clHide: false, clFor: st.clHide ? st.clFor : null }); }, closeCreate: function () { self.setState({ cl: false, clSeen: true, clHide: false }); }, clHide: !!st.clHide, clKey: st.clKey || 0,
       // Opening a lead from the form hides the form, so its draft is kept until it is resumed or discarded.
       peekLead: function (id) { open(id)(); self.setState({ clHide: true }); }, resumeCreate: function () { self.setState({ clHide: false }); }, createLead: createLead,
-      clOpts: { hospitals: HOSPITALS, sources: SOURCES, subs: SUBS, assignees: AGENTS, leadById: function (id) { return decorate(self.eff(id)); }, patient: st.clFor || null, me: 'Maryam Al Blooshi' },
+      clOpts: { hospitals: HOSPITALS, sources: SOURCES, subs: SUBS, assignees: AGENTS, leadById: function (id) { var e = enrAll.filter(function (x) { return x.leadId === id; })[0]; return Object.assign(decorate(self.eff(id)), { txs: e ? enrTx(e) : [] }); }, patient: st.clFor || null, me: 'Maryam Al Blooshi' },
       toast: st.toast || null, notify: say,
       user: { name: 'Aman Singh', email: 'aman.singh@thb.co.in' },
       openToastLead: st.toast && st.toast.lead ? open(st.toast.lead) : null, closeToast: function () { self.setState({ toast: null }); },
@@ -448,7 +430,7 @@ class Component extends DCLogic {
       eAny: !!(cnt(ef) || EQ.some(function (x) { return eq[x[0]]; })), eClear: function () { self.setState({ ef: {}, eq: {} , ep: Object.assign({}, st.ep, { page: 1 }) }); },
       isLeads: isCbo && screen === 'leads', isDetail: isCbo && screen === 'detail', isEnr: isCbo && screen === 'enrollments', isEnrDetail: isCbo && screen === 'enrollment', enr: ENRV,
       ce: isCbo && screen === 'detail' && ld.enrPending && (!!st.ce || (!st.ceSeen && this.props.startModal === 'enroll')), openEnroll: function () { self.setState({ ce: true, ceSeen: true }); }, closeEnroll: function () { self.setState({ ce: false, ceSeen: true }); }, createEnr: createEnr,
-      viewEnr: ld.enrId ? openEnr(ld.enrId) : null, markPaid: markPaid, upl: st.upl || [], setUpl: function (f) { self.setState({ upl: f, saved: false, esaved: false }); }, atts: (st.atts || {})[screen === 'enrollment' ? sel.id : leadId] || [],
+      viewEnr: ld.enrId ? openEnr(ld.enrId) : null, upl: st.upl || [], setUpl: function (f) { self.setState({ upl: f, saved: false, esaved: false }); }, atts: (st.atts || {})[screen === 'enrollment' ? sel.id : leadId] || [],
       cboNav: CBO_NAV.map(function (n) { return { id: n[0], label: n[1], icon: n[2], on: n[3].indexOf(screen) >= 0, go: function () { self.setState({ screen: n[0], bk: { open: false } }); } }; }),
       crumb: (CBO_NAV.filter(function (n) { return n[3].indexOf(screen) >= 0; })[0] || CBO_NAV[1])[1],
       isCalls: isCbo && screen === 'calls', isCall: isCbo && screen === 'call', isBulk: isCbo && screen === 'bulk', callId: st.callId || this.props.startCall || '',
@@ -456,12 +438,12 @@ class Component extends DCLogic {
       openLead: function (id) { open(id)(); }, addLead: addLead,
       goLeads: function () { self.setState({ screen: 'leads', bk: { open: false } }); }, goEnr: function () { self.setState({ screen: 'enrollments', bk: { open: false } }); },
       rows: lPg.rows, lPager: lPg.pager, isEmpty: rows.length === 0, statusChips: statusChips, subChips: subChips, subOpen: status !== 'All',
-      anyFilter: status !== 'All' || !!(q.edd || q.pay || q.enr) || cnt(lf) > 0,
+      anyFilter: status !== 'All' || !!(q.edd || q.enr) || cnt(lf) > 0,
       clearAll: function () { self.setState({ status: 'All', rf: 'All', quick: {}, lf: {} , lp: Object.assign({}, st.lp, { page: 1 }) }); },
-      ld: ld, svc: svc, d: d, h: h, c: c, saveLead: saveLead, saved: !!st.saved, history: hist,
+      ld: ld, d: d, h: h, c: c, saveLead: saveLead, saved: !!st.saved, history: hist,
       subOpts: (SUBS[d.status] || []).map(function (v) { return { v: v }; }),
-      openBook: function () { if (!ld.noBook) self.setState({ bk: initBk(self.eff(leadId), 'bank', false) }); }, bk: bk,
-      dTabs: dTabs, tabDetails: tab === 'details', tabTx: tab === 'tx', tabAct: tab === 'act', tabOther: !!EMPTY[tab], tabEmpty: EMPTY[tab] || '', txs: txs, path: pathOf(cur), journeyNote: isClosed(cur) && !ld.enrId ? cur.status : '',
+      bk: bk,
+      dTabs: dTabs, tabDetails: tab === 'details', tabAct: tab === 'act', tabOther: !!EMPTY[tab], tabEmpty: EMPTY[tab] || '',
 eTabs: eTabs, eChips: eChips, eRows: ePg.rows, ePager: ePg.pager, eEmpty: eRows.length === 0
     };
   }

@@ -14,7 +14,7 @@ Deep links (they match the design artboards):
 | URL | Screen |
 | --- | --- |
 | `/` | Leads list |
-| `/?screen=detail&lead=sneha` | Lead details (lead with booked services) |
+| `/?screen=detail&lead=ananya` | Lead details (ready to enroll) |
 | `/?screen=enrollments` | Enrollments |
 | `/?screen=enrollment&enr=ENR-26-0412` | Enrollment details |
 | `/?screen=detail&lead=fatima&modal=enroll` | Create Enrollment form |
@@ -23,9 +23,9 @@ Deep links (they match the design artboards):
 | `/?screen=contacts` | Contacts (patients) |
 | `/?screen=tasks` | Tasks |
 | `/?modal=create` | Create Lead modal |
-| `/?screen=detail&lead=ananya&modal=plan` | Book Services, step 1 |
-| `/?screen=detail&lead=ananya&modal=summary` | Book Services, review |
-| `/?screen=detail&lead=ananya&modal=done` | Book Services, confirmation |
+| `/?screen=enrollment&enr=ENR-26-0420&modal=plan` | Book Services, step 1 |
+| `/?screen=enrollment&enr=ENR-26-0420&modal=summary` | Book Services, review |
+| `/?screen=enrollment&enr=ENR-26-0420&modal=done` | Book Services, confirmation |
 
 ## Code layout
 
@@ -36,7 +36,7 @@ Deep links (they match the design artboards):
 | `src/CreateLead.jsx` | Create Lead modal (own draft state, validation). `createLead()` in `logic.js` adds the lead to the list. |
 | `src/enrollments.js` | Enrollment records, statuses and funnel. `enrOf(leadId)` finds a lead's enrollment. |
 | `src/CreateEnrollment.jsx`, `src/EnrollmentDetail.jsx` | Create Enrollment form (with simulated Emirates ID scan) and the enrollment details page. |
-| `src/parts.jsx` | Shared by the lead and enrollment pages: progress path (`Strip`, full-width chevrons), tab contents, info cards, attachments, audit trail. |
+| `src/parts.jsx` | Shared by the details pages: progress path (`Strip`, full-width chevrons, enrollments and deals only), tab contents, info cards, attachments, audit trail. |
 | `src/callLogs.js`, `src/CallLogs.jsx` | Call log sample data, the Call Logs list and the call details page. |
 | `src/BulkUpload.jsx` | Bulk Upload for Cord Blood Operations: template columns, file checks and record creation. |
 | `src/contacts.js`, `src/CreateContact.jsx` | Shared contacts (patients) list and the Create Contact modal. |
@@ -77,19 +77,18 @@ Left nav order (`CBO_NAV` in `logic.js`): Call Logs, Leads, Enrollments, Tasks, 
 - Cord Blood Operations only. Business Development has no Bulk Upload.
 
 **Leads list**
-- "Needs attention" chips: EDD < 21 days, Payment pending, Enrollment pending (paid or public, no enrollment yet). They combine with AND.
+- "Needs attention" chips: EDD < 21 days, Enrollment pending (patient agreed, no enrollment yet). They combine with AND.
 - Status chips: All, New, Follow-up, Converted, Denied, Invalid. Picking a status opens a Sub-status chip row for it.
 - Counts on every chip update with the other active filters.
 - The first column shows lead ID (clickable), name, phone and tags. That column is sticky on the left and Created at is sticky on the right.
 
 **Lead details**
-- Header: breadcrumb ending in `Lead #LD-26-XXXX`, name with status and sub-status, and the Book Services button.
-- Journey strip: on the Lead Details tab. Enquiry, Follow-up, Banking Selection, Payment, Recruitment. The lead ends at Recruitment, which turns green once its enrollment is created. Public banking shows Payment (N/A). See `stageIdx()` and `pathOf()`.
-- Create Enrollment: header button, enabled once services are booked and payment is done (or the plan is public). Payment comes from the payment link; Mark as paid in the Services card records it by hand. One enrollment per lead; afterwards the button becomes View Enrollment.
-- Left column: Demographics card, plus a Services card once services are booked.
-- Tabs: Lead Details, Transactions, Associated Leads, Communication History, Associated Tasks, Activity History.
-- Lead Details tab, middle column: one Lead Information card, a plain list of labels and values (source, type, score, hospital, EDD, services, then the statuses and priority), then a condensed Audit Trail.
-- Lead Details tab, right column: the Update Lead form (banking type, hospital, EDD, lead status, lead sub-status, priority, assignee, attachments). Payment and consent are not editable here. Lead type, lead source and Emirates ID are read-only: the first two show in Lead Information, the last in Demographics. Saving writes "Field: old → new" to the Audit Trail.
+- The lead ends when the patient agrees to go ahead with the collection: status Converted, or sub-status Ready to enroll (`canEnroll()`). Services and payment are not on the lead, and it has no progress strip.
+- Header: breadcrumb ending in `Lead #LD-26-XXXX`, name with status and sub-status, and Create Enrollment, enabled once the patient has agreed. One enrollment per lead; afterwards the button becomes View Enrollment.
+- Left column: Demographics card.
+- Tabs: Lead Details, Associated Leads, Communication History, Associated Tasks, Activity History.
+- Lead Details tab, middle column: one Lead Information card, a plain list of labels and values (source, type, score, hospital, EDD, then the statuses, priority and enrollment), then a condensed Audit Trail.
+- Lead Details tab, right column: the Update Lead form (banking type, hospital, EDD, lead status, lead sub-status, priority, assignee, attachments). Lead type, lead source and Emirates ID are read-only: the first two show in Lead Information, the last in Demographics. Saving writes "Field: old → new" to the Audit Trail.
 
 **Create Lead modal**
 - Opened from Create Lead on the Leads list. Sections: Patient details (phone with Search, Emirates ID, Select Patient), Other details, Clinical, Pipeline. Required: phone, patient, lead source, lead status, lead sub-status, priority. Sources are `SOURCES`, sub-statuses per status are `SUBS`, agents are `AGENTS` in `logic.js`. Lead type is locked to Cord Blood Bank.
@@ -98,20 +97,21 @@ Left nav order (`CBO_NAV` in `logic.js`): Call Logs, Leads, Enrollments, Tasks, 
 - The lead ID opens lead details. The form is hidden, not closed, and a bar offers Back to Create Lead or Discard.
 - Creating a lead adds it to the top of the list with the next `LD-26-XXXX` ID, the chosen status and sub-status, and a placeholder lead score (`newScore()`), then shows a toast with View lead.
 
-**Book Services drawer** (slides in from the right)
+**Book Services drawer** (slides in from the right, opened from an enrollment that has no services yet)
 - Private: Banking & plan (Bronze, Silver, Gold), then Add-ons, then Review, then Confirmation.
 - Public: Banking type, then Review with the AED 0 plan, then Confirmation.
 - Review shows Subtotal, VAT 5% and Total. Private sends a payment link by SMS, WhatsApp or Email; public confirms the booking.
-- Booking sets Payment to Pending (private) or makes the lead ready to enroll (public), fills the Services card and Transactions tab, and logs to the Audit Trail.
+- Private booking keeps the enrollment at Payment pending until payment is done (payment link, or Mark as paid in the Services card), then moves it to Consent pending. Public booking has no payment and moves straight to Consent pending. Each step is logged in the history.
 
 **Enrollments**
-- A separate entity from the lead, always linked to one lead (`leadId`). It starts once payment is done. Consent, kit, sample and refund are tracked here only.
-- Create form: name, phone, email, Emirates ID, banking type, plan, hospital, EDD and assignee come from the lead. Scan EID fills salutation, name, Emirates ID, date of birth, gender, nationality and address (simulated from the sample contact). Banking type and plan are locked to what was paid for.
+- A separate entity from the lead, always linked to one lead (`leadId`). It starts once the patient agrees to go ahead. Services, payment, consent, kit, sample and refund are tracked here only.
+- Create form: name, phone, email, Emirates ID, banking type, hospital, EDD and assignee come from the lead. Scan EID fills salutation, name, Emirates ID, date of birth, gender, nationality and address (simulated from the sample contact). Services are booked afterwards, from the enrollment.
 - Values are copied, so later edits on the lead do not change the enrollment, or the other way round.
-- Statuses (`E_STATUS`): Consent pending (default), Consent Signed, Kit Received, Sample Collected, Sample received at lab, Sample approved, Sample rejected, Refund processed.
+- Statuses (`E_STATUS`): Payment pending (default; locked until payment is done or public banking is booked), Consent pending, Consent Signed, Kit Received, Sample Collected, Sample received at lab, Sample approved, Sample rejected, Refund processed.
 - Funnel (`E_PATH`): Enrollment created, Payment Done, Consent Signed, Sample Collected, Sample received at lab, Sample approved / rejected (one step that shows the outcome once known). Kit Received and Refund processed are statuses without a step, so the funnel keeps the furthest step reached.
 - Details page tabs: Enrollment Details (starts with the progress path, as on the lead), Activity History, Transactions (payment, plus the refund once processed), Communication History (empty state only).
-- Create Dispatch (header button, `src/Dispatch.jsx`): right-side drawer with one or more sample kit numbers, driver name, handoff date and time. A kit number can't be dispatched twice. Saved dispatches show in the Dispatch card under Demographics, newest first, and in the history. Saving does not change the enrollment status.
+- Left column: Demographics, Services (booking and payment) and Dispatch cards.
+- Create Dispatch (header button, available once payment is done, `src/Dispatch.jsx`): right-side drawer with one or more sample kit numbers, driver name, handoff date and time. A kit number can't be dispatched twice. Saved dispatches show in the Dispatch card under Demographics, newest first, and in the history. Saving does not change the enrollment status.
 - Update Enrollment: status, banking type, hospital, EDD, assignee, attachments.
 - List: tabs per status, a Linked lead column, chips for EDD < 21 days, Missed collection, Certificate issued.
 
@@ -131,7 +131,7 @@ Left nav order (`CBO_NAV` in `logic.js`): Call Logs, Leads, Enrollments, Tasks, 
 
 ## Data notes
 
-- 20 sample leads (10 enrolled) with Emirati names, masked UAE mobile numbers (`+971 5X ••• XXXX`) and `example.com` emails.
+- 20 sample leads (12 enrolled, 2 of them at Payment pending: one with a link sent, one with no services booked) with Emirati names, masked UAE mobile numbers (`+971 5X ••• XXXX`) and `example.com` emails.
 - Hospitals are ADBB's publicly announced partners: Danat Al Emarat, Corniche, Kanad, and NMC Royal (Abu Dhabi, Khalifa City, MBZ City) and NMC Specialty (Abu Dhabi, Al Ain). Confirm NMC Specialty Al Ain is still active; NMC's own page does not list it.
 - All prices are AED placeholders: Bronze 6,500, Silver 9,500, Gold 13,500, and add-ons 2,000 to 4,000.
 - "Today" is fixed to 16 Dec 2026 (`TODAY` in `logic.js`) so EDD countdowns stay stable.
@@ -164,12 +164,12 @@ Switch workspace in the sidebar, or open `/?ws=bd&mod=accounts` (also `leads`, `
 2. Emirates ID scan: confirm the reader and which fields it returns. Address and salutation may not be available from the card.
 3. VAT at 5%: confirm whether cord blood banking is standard-rated or exempt.
 4. Audit Trail and Activity History show the same feed. Suggested split: Audit = field changes, Activity = calls, messages and tasks.
-5. Payment links need expiry and resend rules; an expired link should move the lead back to a Follow-up sub-status.
+5. Payment links need expiry and resend rules; what happens to an enrollment whose link expires?
 6. Rebooking: block, replace, or cancel an unpaid link first?
 7. Sub-status should be required on save so chip counts add up.
 8. Lead ID format (`LD-26-0398`): confirm and whether it resets yearly.
 9. Accessibility: white text on `#1AB4D8` is about 2.4:1, below WCAG AA. It matches the current brand, so it was kept.
-10. Lead sub-statuses changed with the split (Ready to enroll, Enrollment pending, Enrolled): confirm.
+10. Patient agreement is marked by status Converted or sub-status Ready to enroll: should there be only one way?
 11. Should enrollment-stage tasks (kit, collection, refund) link to the enrollment instead of the lead?
 12. Call dispositions, the Trace tab events and the upload template columns are assumptions: confirm with ADBB.
 13. Business Development forms: picklists not visible in the references (data quality, role type, relationship strength, contact status, frequency of visit) are assumptions.
